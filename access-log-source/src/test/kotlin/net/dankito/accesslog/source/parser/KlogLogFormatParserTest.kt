@@ -7,6 +7,8 @@ import assertk.assertions.isFalse
 import assertk.assertions.isNotNull
 import assertk.assertions.isTrue
 import net.dankito.accesslog.source.parser.model.KlogSeverity
+import net.dankito.datetime.LocalDate
+import net.dankito.datetime.LocalDateTime
 import kotlin.test.Test
 
 class KlogLogFormatParserTest {
@@ -49,11 +51,14 @@ class KlogLogFormatParserTest {
 
         assertThat(result).isNotNull()
         assertThat(result!!.severity).isEqualByComparingTo(KlogSeverity.Info)
-//        assertThat(result.timestamp).isEqualTo()
         assertThat(result.threadId).isEqualByComparingTo(8)
         assertThat(result.file).isEqualTo("main.go")
         assertThat(result.line).isEqualTo(107)
         assertThat(result.message).isEqualTo("starting NGINX process...")
+
+        val today = LocalDate.today()
+        val year = if (LocalDate(today.year, 8, 24) <= today) today.year else today.year - 1
+        assertThat(result.timestamp).isEqualTo(LocalDateTime(year, 8, 24, 13, 52, 31, 453_360_000).toInstantAtUtc())
     }
 
 }
