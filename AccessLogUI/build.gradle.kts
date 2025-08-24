@@ -17,6 +17,10 @@ kotlin {
 
 val quarkusVersion: String by project
 
+val klfVersion: String by project
+val logFormatterVersion: String by project
+val lokiLoggerVersion: String by project
+
 dependencies {
     implementation(enforcedPlatform("io.quarkus.platform:quarkus-bom:$quarkusVersion"))
 
@@ -30,6 +34,11 @@ dependencies {
     implementation("io.quarkus:quarkus-smallrye-health")
     implementation("io.quarkus:quarkus-micrometer-registry-prometheus")
     implementation("io.quarkus:quarkus-smallrye-openapi")
+
+    implementation("net.codinux.log:klf-graal:$klfVersion")
+    implementation("net.codinux.log:quarkus-log-formatter:$logFormatterVersion")
+    implementation("net.codinux.log:quarkus-loki-log-appender:$lokiLoggerVersion")
+    implementation("net.codinux.log.kubernetes:codinux-kubernetes-info-retriever:$lokiLoggerVersion")
 
 
     testImplementation("io.quarkus:quarkus-junit5")
