@@ -10,6 +10,7 @@ import net.dankito.accesslog.model.AccessLogEntry
 import net.dankito.accesslog.model.GetAccessLogOptions
 import net.dankito.accesslog.source.AccessLogSource
 import net.dankito.accesslog.source.parser.CriLogFormatParser
+import net.dankito.accesslog.source.parser.KlogLogFormatParser
 import net.dankito.datetime.Instant
 import net.dankito.web.client.JavaHttpClientWebClient
 import kotlin.concurrent.atomics.AtomicBoolean
@@ -19,6 +20,7 @@ import kotlin.concurrent.atomics.ExperimentalAtomicApi
 open class LokiAccessLogSource(
     protected val endpoint: LokiEndpoint,
     protected val criLogFormatParser: CriLogFormatParser = CriLogFormatParser.Default,
+    protected val klogLogFormatParser: KlogLogFormatParser = KlogLogFormatParser.Default,
 ) : AccessLogSource {
 
     protected val client: LokiClient = createClient(endpoint)
@@ -51,15 +53,18 @@ open class LokiAccessLogSource(
                 log.error { "We continue parsing with original log line. This message is only logged once." }
             }
 
-            mapToAccessLog(criLogLine?.timestamp ?: timestamp, criLogLine?.message ?: message, labels)
+            mapToAccessLog(criLogLine?.timestamp ?: timestamp, criLogLine?.message ?: message, labels, options)
         } else {
-            mapToAccessLog(timestamp, message, labels)
+            mapToAccessLog(timestamp, message, labels, options)
         }
 
-    protected open fun mapToAccessLog(timestamp: Instant, message: String, labels: Map<String, String>): AccessLogEntry? {
-        // TODO
-        return null
-    }
+    protected open fun mapToAccessLog(timestamp: Instant, message: String, labels: Map<String, String>, options: GetAccessLogOptions): AccessLogEntry? =
+        if (options.containsKlogLogLines && klogLogFormatParser.isProbablyKlogFormat(message)) {
+            null
+        } else {
+            // TODO
+            null
+        }
 
 
     protected open fun createClient(endpoint: LokiEndpoint) = LokiClient(
