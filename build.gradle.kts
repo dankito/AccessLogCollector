@@ -9,6 +9,7 @@ allprojects {
 
     repositories {
         mavenCentral()
+        mavenLocal() // TODO: remove as soon as LokiClient 0.5.1 is released
     }
 
 
