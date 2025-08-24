@@ -2,6 +2,7 @@ package net.dankito.accesslog.source
 
 import kotlinx.coroutines.runBlocking
 import net.dankito.accesslog.model.AccessLogEntry
+import net.dankito.accesslog.model.GetAccessLogOptions
 
 /**
  * Generic interface for a access log source, may it be a file, the Nginx stdout,
@@ -9,10 +10,10 @@ import net.dankito.accesslog.model.AccessLogEntry
  */
 interface AccessLogSource {
 
-    fun getAccessLog(): List<AccessLogEntry> = runBlocking {
-        getAccessLogAsync()
+    fun getAccessLog(options: GetAccessLogOptions = GetAccessLogOptions.Default): List<AccessLogEntry> = runBlocking {
+        getAccessLogAsync(options)
     }
 
-    suspend fun getAccessLogAsync(): List<AccessLogEntry>
+    suspend fun getAccessLogAsync(options: GetAccessLogOptions = GetAccessLogOptions.Default): List<AccessLogEntry>
 
 }

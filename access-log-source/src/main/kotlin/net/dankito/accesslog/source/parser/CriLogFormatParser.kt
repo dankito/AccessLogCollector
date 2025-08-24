@@ -23,6 +23,8 @@ open class CriLogFormatParser {
 
     companion object {
         private val validStreamValues = hashSetOf("stdout", "stderr")
+
+        val Default = CriLogFormatParser()
     }
 
 
