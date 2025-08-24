@@ -1,8 +1,12 @@
 package net.dankito.accesslog.source.parser
 
 import assertk.assertThat
+import assertk.assertions.isEqualByComparingTo
+import assertk.assertions.isEqualTo
 import assertk.assertions.isFalse
+import assertk.assertions.isNotNull
 import assertk.assertions.isTrue
+import net.dankito.accesslog.source.parser.model.KlogSeverity
 import kotlin.test.Test
 
 class KlogLogFormatParserTest {
@@ -36,6 +40,20 @@ class KlogLogFormatParserTest {
         val result = underTest.isProbablyKlogFormat("I0825 0")
 
         assertThat(result).isTrue()
+    }
+
+
+    @Test
+    fun parse() {
+        val result = underTest.parse("I0824 13:52:31.453360       8 main.go:107] starting NGINX process...")
+
+        assertThat(result).isNotNull()
+        assertThat(result!!.severity).isEqualByComparingTo(KlogSeverity.Info)
+//        assertThat(result.timestamp).isEqualTo()
+        assertThat(result.threadId).isEqualByComparingTo(8)
+        assertThat(result.file).isEqualTo("main.go")
+        assertThat(result.line).isEqualTo(107)
+        assertThat(result.message).isEqualTo("starting NGINX process...")
     }
 
 }
