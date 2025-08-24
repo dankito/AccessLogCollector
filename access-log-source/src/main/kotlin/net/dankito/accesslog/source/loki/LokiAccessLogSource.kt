@@ -72,4 +72,7 @@ open class LokiAccessLogSource(
         JavaHttpClientWebClient()
     )
 
+
+    override fun toString() = "Loki access log source for $endpoint"
+
 }

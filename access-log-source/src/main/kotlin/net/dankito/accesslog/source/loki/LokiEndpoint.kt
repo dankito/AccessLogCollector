@@ -8,4 +8,6 @@ data class LokiEndpoint(
 
     val authentication: Authentication? = null,
     val tenantId: String? = null,
-)
+) {
+    override fun toString() = baseUrl
+}
