@@ -20,3 +20,6 @@ plugins {
 
 
 rootProject.name = "AccessLogCollector"
+
+
+include("access-log-source")

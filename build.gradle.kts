@@ -3,20 +3,18 @@ plugins {
 }
 
 
-group = "net.codinux.accesslog"
-version = "1.0.0-SNAPSHOT"
+allprojects {
+    group = "net.dankito.accesslog"
+    version = "1.0.0-SNAPSHOT"
 
-repositories {
-    mavenCentral()
-}
+    repositories {
+        mavenCentral()
+    }
 
-dependencies {
-    testImplementation(kotlin("test"))
-}
 
-tasks.test {
-    useJUnitPlatform()
-}
-kotlin {
-    jvmToolchain(21)
+    ext["projectName"] = "Access Log"
+    ext["sourceCodeRepositoryBaseUrl"] = "github.com/dankito/AccessLog"
+    ext["projectInceptionYear"] = "2025"
+
+    ext["projectDescription"] = "Fetches and visualizes Nginx Access Logs"
 }
