@@ -6,9 +6,9 @@ data class AccessLogEntry(
     val timestamp: Instant,
 
     val callerIpAddress: String,
-    val userAgent: String,
+    val userAgent: String? = null,
     val path: String,
-    val responseStatus: Int,
+    val statusCode: Int,
 
     val username: String? = null,
     val upstream: String? = null,
