@@ -20,6 +20,10 @@ class AccessLogService {
     private val accessLogs = mutableListOf<AccessLogEntry>() // TODO: remove again and replace by database queries
 
 
+    fun getAccessLogs(): List<AccessLogEntry> =
+        accessLogs // TODO: read from database
+
+
     fun readNewAccessLogsOfAllSources() = try {
         val sources = getSources()
         sources.forEach { source ->
