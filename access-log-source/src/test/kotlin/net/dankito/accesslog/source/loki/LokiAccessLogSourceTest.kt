@@ -1,6 +1,7 @@
 package net.dankito.accesslog.source.loki
 
 import assertk.assertThat
+import assertk.assertions.isNotEmpty
 import assertk.assertions.isNull
 import net.dankito.accesslog.model.AccessLogEntry
 import net.dankito.accesslog.model.GetAccessLogOptions
@@ -45,6 +46,14 @@ class LokiAccessLogSourceTest {
         val result = underTest.mapToAccessLog(Instant.now(), klogLogLineInCriLogFormat, emptyMap(), options, AtomicBoolean(false))
 
         assertThat(result).isNull()
+    }
+
+
+    @Test
+    fun getAccessLogAsync() {
+        val result = underTest.getAccessLog(GetAccessLogOptions(true, true))
+
+        assertThat(result).isNotEmpty()
     }
 
 }

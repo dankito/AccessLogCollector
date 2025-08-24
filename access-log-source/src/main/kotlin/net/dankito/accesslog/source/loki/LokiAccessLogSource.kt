@@ -9,6 +9,7 @@ import net.codinux.log.loki.service.LokiService
 import net.dankito.accesslog.model.AccessLogEntry
 import net.dankito.accesslog.model.GetAccessLogOptions
 import net.dankito.accesslog.source.AccessLogSource
+import net.dankito.accesslog.source.parser.AccessLogParser
 import net.dankito.accesslog.source.parser.CriLogFormatParser
 import net.dankito.accesslog.source.parser.KlogLogFormatParser
 import net.dankito.datetime.Instant
@@ -19,6 +20,7 @@ import kotlin.concurrent.atomics.ExperimentalAtomicApi
 @OptIn(ExperimentalAtomicApi::class)
 open class LokiAccessLogSource(
     protected val endpoint: LokiEndpoint,
+    protected val accessLogParser: AccessLogParser = AccessLogParser.Default,
     protected val criLogFormatParser: CriLogFormatParser = CriLogFormatParser.Default,
     protected val klogLogFormatParser: KlogLogFormatParser = KlogLogFormatParser.Default,
 ) : AccessLogSource {
@@ -62,8 +64,7 @@ open class LokiAccessLogSource(
         if (options.containsKlogLogLines && klogLogFormatParser.isProbablyKlogFormat(message)) {
             null
         } else {
-            // TODO
-            null
+            accessLogParser.parse(message)
         }
 
 

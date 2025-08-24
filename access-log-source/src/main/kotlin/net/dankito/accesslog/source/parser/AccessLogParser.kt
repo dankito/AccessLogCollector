@@ -12,11 +12,13 @@ import net.dankito.datetime.UtcOffset
 open class AccessLogParser {
 
     companion object {
-        val logRegex = Regex(
+        private val logRegex = Regex(
             """^([\d.]+) - (\S+) \[([^\]]+)] "(.*?) (.*?) (.*?)" (\d{3}) (\d+) "(.*?)" "(.*?)""""
         )
 
         private val localTimeRegex = Regex("""(\d\d)/([A-Za-z]{3})/(\d{4}):(\d\d):(\d\d):(\d\d) \+(\d\d)(\d\d)""")
+
+        val Default = AccessLogParser()
     }
 
 
