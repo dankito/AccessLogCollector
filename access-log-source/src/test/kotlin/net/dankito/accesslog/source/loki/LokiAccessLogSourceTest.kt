@@ -3,10 +3,12 @@ package net.dankito.accesslog.source.loki
 import assertk.assertThat
 import assertk.assertions.isNotEmpty
 import assertk.assertions.isNull
+import assertk.assertions.isTrue
 import net.dankito.accesslog.model.AccessLogEntry
 import net.dankito.accesslog.model.GetAccessLogOptions
 import net.dankito.accesslog.test.TestInstances
 import net.dankito.datetime.Instant
+import net.dankito.datetime.LocalDate
 import kotlin.concurrent.atomics.AtomicBoolean
 import kotlin.concurrent.atomics.ExperimentalAtomicApi
 import kotlin.test.Test
@@ -49,10 +51,20 @@ class LokiAccessLogSourceTest {
 
 
     @Test
-    fun getAccessLogAsync() {
+    fun getAccessLogAsync_InitialRetrieval() {
         val result = underTest.getAccessLog(GetAccessLogOptions(true, true))
 
         assertThat(result).isNotEmpty()
+    }
+
+    @Test
+    fun getAccessLogAsync_ResumeFromLastRetrieval() {
+        val fourHoursAgo = LocalDate.today().atStartOfDay().toInstantAtUtc().minusHours(4)
+
+        val result = underTest.getAccessLog(GetAccessLogOptions(true, true, lastRetrievedEntryTimestamp = fourHoursAgo))
+
+        assertThat(result).isNotEmpty()
+        assertThat(result.none { it.timestamp < fourHoursAgo }).isTrue()
     }
 
 }
