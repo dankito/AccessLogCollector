@@ -18,11 +18,10 @@ class LokiAccessLogSourceTest {
         public override fun mapToAccessLog(
             timestamp: Instant,
             message: String,
-            labels: Map<String, String>,
             options: GetAccessLogOptions,
             hasLoggedInvalidCriLogFormatDetected: AtomicBoolean
         ): AccessLogEntry? {
-            return super.mapToAccessLog(timestamp, message, labels, options, hasLoggedInvalidCriLogFormatDetected)
+            return super.mapToAccessLog(timestamp, message, options, hasLoggedInvalidCriLogFormatDetected)
         }
     }
 
@@ -33,7 +32,7 @@ class LokiAccessLogSourceTest {
         val klogLogLine = "I0824 13:52:31.453360       8 main.go:107] \"successfully validated configuration, accepting\" ingress=\"monitoring/grafana\""
         val options = GetAccessLogOptions(containsKlogLogLines = true)
 
-        val result = underTest.mapToAccessLog(Instant.now(), klogLogLine, emptyMap(), options, AtomicBoolean(false))
+        val result = underTest.mapToAccessLog(Instant.now(), klogLogLine, options, AtomicBoolean(false))
 
         assertThat(result).isNull()
     }
@@ -43,7 +42,7 @@ class LokiAccessLogSourceTest {
         val klogLogLineInCriLogFormat = "2025-08-24T13:52:31.453634788Z stderr F I0824 13:52:31.453360       8 main.go:107] \"successfully validated configuration, accepting\" ingress=\"monitoring/grafana\""
         val options = GetAccessLogOptions(isInCriLogFormat = true, containsKlogLogLines = true)
 
-        val result = underTest.mapToAccessLog(Instant.now(), klogLogLineInCriLogFormat, emptyMap(), options, AtomicBoolean(false))
+        val result = underTest.mapToAccessLog(Instant.now(), klogLogLineInCriLogFormat, options, AtomicBoolean(false))
 
         assertThat(result).isNull()
     }
