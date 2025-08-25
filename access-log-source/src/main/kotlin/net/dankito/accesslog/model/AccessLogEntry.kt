@@ -21,6 +21,6 @@ data class AccessLogEntry(
     }
 
     override fun toString() = timestamp.toLocalDateTimeAtSystemTimeZone().let { date ->
-        "${DateTimeComponentFormatter.Default.format(date, toStringDateTimeFormatter)} $callerIpAddress $path"
+        "${DateTimeComponentFormatter.Default.format(date, toStringDateTimeFormatter)} $callerIpAddress $path ${userAgent ?: "-"}"
     }
 }
