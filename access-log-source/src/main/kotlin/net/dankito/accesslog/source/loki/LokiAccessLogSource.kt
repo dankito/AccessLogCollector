@@ -4,7 +4,7 @@ import net.codinux.log.logger
 import net.codinux.log.loki.client.LokiClient
 import net.codinux.log.loki.client.LokiConfig
 import net.codinux.log.loki.client.dto.SortOrder
-import net.codinux.log.loki.model.days
+import net.codinux.log.loki.model.PrometheusDuration
 import net.codinux.log.loki.service.LokiService
 import net.dankito.accesslog.model.AccessLogEntry
 import net.dankito.accesslog.model.GetAccessLogOptions
@@ -32,19 +32,15 @@ open class LokiAccessLogSource(
     protected val log by logger()
 
 
-    override suspend fun getAccessLogAsync(options: GetAccessLogOptions): List<AccessLogEntry> {
-        val response = lokiService.queryLogs(endpoint.accessLogLogQL, since = 30.days, direction = SortOrder.Backward, limit = LokiClient.LimitMaxValue)
+    override suspend fun getAccessLogAsync(options: GetAccessLogOptions): List<AccessLogEntry> =
+        lokiService.queryLogs(endpoint.accessLogLogQL, since = PrometheusDuration.SinceMaxValue, direction = SortOrder.Backward, limit = LokiClient.LimitMaxValue)
+            .mapBodyOnSuccess { body ->
+                val hasLoggedInvalidCriLogFormatDetected = AtomicBoolean(false)
 
-        if (response.successfulAndBodySet) {
-            val hasLoggedInvalidCriLogFormatDetected = AtomicBoolean(false)
-
-            return response.body!!.flatMap { result -> result.entries.mapNotNull {
-                mapToAccessLog(it.timestamp, it.message, result.stream, options, hasLoggedInvalidCriLogFormatDetected) }
-            }
-        }
-
-        return emptyList()
-    }
+                body.flatMap { result -> result.entries.mapNotNull {
+                    mapToAccessLog(it.timestamp, it.message, result.stream, options, hasLoggedInvalidCriLogFormatDetected) }
+                }
+            }.body ?: emptyList()
 
     protected open fun mapToAccessLog(timestamp: Instant, message: String, labels: Map<String, String>, options: GetAccessLogOptions,
                                       hasLoggedInvalidCriLogFormatDetected: AtomicBoolean): AccessLogEntry? =
