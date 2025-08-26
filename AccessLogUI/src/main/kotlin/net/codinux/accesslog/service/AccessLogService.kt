@@ -45,7 +45,7 @@ class AccessLogService(
                         log.info { "Retrieved and saved ${result.accessLogEntries.size} new access logs from source '$source'." }
                     }
                 } catch (e: Throwable) {
-                    log.error(e) { "Could not read access logs of source '$source'" }
+                    log.error(e) { "Could not read and save access logs of source '$source'" }
                 }
             }
         }
@@ -57,14 +57,11 @@ class AccessLogService(
         // TODO: make options configurable
         source.getAccessLogAsync(GetAccessLogOptions(true, true))
 
-    private fun saveAccessLogs(source: AccessLogSourceWithEntity, accessLogs: List<AccessLogEntry>) = try {
+    private fun saveAccessLogs(source: AccessLogSourceWithEntity, accessLogs: List<AccessLogEntry>) =
         repository.saveAll(accessLogs.map {
             val geoInformation = ipService.getGeoInformation(it.callerIpAddress)
             mapper.mapAccessLogEntry(it, geoInformation, source.entity)
         })
-    } catch (e: Throwable) {
-        log.error(e) { "Could not save ${accessLogs.size} access logs entries for source '$source'." }
-    }
 
 
     @Transactional
