@@ -33,6 +33,7 @@ dependencies {
 
     implementation("io.quarkus:quarkus-rest")
     implementation("io.quarkus:quarkus-rest-jackson")
+    implementation("io.quarkus:quarkus-hibernate-validator")
 
     implementation("jakarta.persistence:jakarta.persistence-api")
     implementation("io.quarkus:quarkus-hibernate-orm")

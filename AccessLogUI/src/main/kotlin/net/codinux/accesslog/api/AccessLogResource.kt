@@ -1,5 +1,6 @@
 package net.codinux.accesslog.api
 
+import jakarta.validation.Valid
 import jakarta.ws.rs.BeanParam
 import jakarta.ws.rs.Consumes
 import jakarta.ws.rs.GET
@@ -19,7 +20,7 @@ class AccessLogResource(
 
     @GET
     @Path("/log-entries")
-    fun getAccessLogs(@BeanParam filter: AccessLogEntryFilter): List<AccessLogEntryDto> =
+    fun getAccessLogs(@Valid @BeanParam filter: AccessLogEntryFilter): List<AccessLogEntryDto> =
         service.getAccessLogs(filter)
 
 }
