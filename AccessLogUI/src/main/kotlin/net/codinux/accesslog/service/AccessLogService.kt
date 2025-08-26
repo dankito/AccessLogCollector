@@ -16,6 +16,11 @@ import net.codinux.log.logger
 import net.dankito.accesslog.model.AccessLogEntry
 import net.dankito.accesslog.model.GetAccessLogOptions
 import net.dankito.accesslog.source.AccessLogSource
+import net.dankito.accesslog.source.loki.LokiAccessLogSource
+import net.dankito.accesslog.source.loki.LokiEndpoint
+import net.dankito.datetime.toJavaInstant
+import net.dankito.datetime.toKmpInstant
+import net.dankito.web.client.auth.BasicAuthAuthentication
 
 @Singleton
 class AccessLogService(
