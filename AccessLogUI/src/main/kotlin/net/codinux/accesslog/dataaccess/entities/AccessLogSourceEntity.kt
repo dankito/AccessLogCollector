@@ -7,7 +7,7 @@ import jakarta.persistence.Enumerated
 import jakarta.persistence.Id
 
 @Entity
-class AccessLogSource(
+class AccessLogSourceEntity(
     @Id
     val name: String,
     @Enumerated(EnumType.STRING)

@@ -9,6 +9,7 @@ import net.codinux.accesslog.dataaccess.AccessLogEntryRepository
 import net.codinux.accesslog.dataaccess.AccessLogSourceRepository
 import net.codinux.accesslog.dataaccess.entities.AccessLogEntryEntity
 import net.codinux.accesslog.dataaccess.entities.AccessLogSourceAuthentication
+import net.codinux.accesslog.dataaccess.entities.AccessLogSourceEntity
 import net.codinux.accesslog.dataaccess.entities.AccessLogSourceType
 import net.codinux.accesslog.model.IpGeoInformation
 import net.codinux.log.logger
@@ -86,7 +87,7 @@ class AccessLogService(
         return sources.map { mapSource(it) }
     }
 
-    private fun mapSource(source: net.codinux.accesslog.dataaccess.entities.AccessLogSource): AccessLogSource = when (source.type) {
+    private fun mapSource(source: AccessLogSourceEntity): AccessLogSource = when (source.type) {
         AccessLogSourceType.Loki -> LokiAccessLogSource(LokiEndpoint(
             source.name, source.sourceUrl, source.filter!!,
             mapSourceAuthentication(source),
@@ -94,7 +95,7 @@ class AccessLogService(
         ))
     }
 
-    private fun mapSourceAuthentication(source: net.codinux.accesslog.dataaccess.entities.AccessLogSource): BasicAuthAuthentication? =
+    private fun mapSourceAuthentication(source: AccessLogSourceEntity): BasicAuthAuthentication? =
         source.authentication?.let {
             if (it.basicAuthUsername != null && it.basicAuthPassword != null) {
                 BasicAuthAuthentication(it.basicAuthUsername!!, it.basicAuthPassword!!)
@@ -104,7 +105,7 @@ class AccessLogService(
         }
 
     fun saveNewLokiAccessLogSource(lokiEndpoint: LokiEndpoint) {
-        val source = net.codinux.accesslog.dataaccess.entities.AccessLogSource(
+        val source = AccessLogSourceEntity(
             lokiEndpoint.name, AccessLogSourceType.Loki,
             lokiEndpoint.baseUrl, lokiEndpoint.accessLogLogQL,
             (lokiEndpoint.authentication as? BasicAuthAuthentication)?.let { AccessLogSourceAuthentication(it.username, it.password) },
@@ -115,7 +116,7 @@ class AccessLogService(
     }
 
     @Transactional
-    fun saveSource(source: net.codinux.accesslog.dataaccess.entities.AccessLogSource) {
+    fun saveSource(source: AccessLogSourceEntity) {
         sourceRepository.persist(source)
     }
 
