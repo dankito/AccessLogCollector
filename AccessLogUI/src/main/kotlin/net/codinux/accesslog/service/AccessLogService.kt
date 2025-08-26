@@ -6,6 +6,7 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import net.codinux.accesslog.api.dto.AccessLogEntryDto
+import net.codinux.accesslog.api.dto.AccessLogEntryFilter
 import net.codinux.accesslog.dataaccess.AccessLogEntryRepository
 import net.codinux.accesslog.dataaccess.AccessLogSourceRepository
 import net.codinux.accesslog.dataaccess.entities.AccessLogSourceAuthentication
@@ -33,8 +34,8 @@ class AccessLogService(
     private val log by logger()
 
 
-    fun getAccessLogs(): List<AccessLogEntryDto> =
-        repository.getAll().map { mapper.mapAccessLogEntryToDto(it) }
+    fun getAccessLogs(filter: AccessLogEntryFilter): List<AccessLogEntryDto> =
+        repository.find(filter).map { mapper.mapAccessLogEntryToDto(it) }
 
 
     fun readNewAccessLogsOfAllSources() = try {

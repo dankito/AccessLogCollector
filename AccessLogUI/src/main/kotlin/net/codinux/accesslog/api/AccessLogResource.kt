@@ -1,11 +1,13 @@
 package net.codinux.accesslog.api
 
+import jakarta.ws.rs.BeanParam
 import jakarta.ws.rs.Consumes
 import jakarta.ws.rs.GET
 import jakarta.ws.rs.Path
 import jakarta.ws.rs.Produces
 import jakarta.ws.rs.core.MediaType
 import net.codinux.accesslog.api.dto.AccessLogEntryDto
+import net.codinux.accesslog.api.dto.AccessLogEntryFilter
 import net.codinux.accesslog.service.AccessLogService
 
 @Path(PathConfig.BasePath)
@@ -17,7 +19,7 @@ class AccessLogResource(
 
     @GET
     @Path("/log-entries")
-    fun getAccessLogs(): List<AccessLogEntryDto> =
-        service.getAccessLogs()
+    fun getAccessLogs(@BeanParam filter: AccessLogEntryFilter): List<AccessLogEntryDto> =
+        service.getAccessLogs(filter)
 
 }
