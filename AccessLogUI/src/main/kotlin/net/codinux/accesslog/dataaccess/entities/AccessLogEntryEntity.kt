@@ -12,7 +12,7 @@ import jakarta.persistence.Table
 import java.time.Instant
 
 @Entity
-@Table(indexes = [
+@Table(name = "AccessLogEntry", indexes = [
     Index(columnList = "timestamp", name = "timestamp_index"),
     Index(columnList = "callerIpAddress", name = "callerIpAddress_index"),
     Index(columnList = "userAgent", name = "userAgent_index"),
