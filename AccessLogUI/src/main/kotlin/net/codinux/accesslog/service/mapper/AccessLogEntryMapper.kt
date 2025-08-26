@@ -1,0 +1,58 @@
+package net.codinux.accesslog.service.mapper
+
+import jakarta.inject.Singleton
+import net.codinux.accesslog.dataaccess.entities.AccessLogEntryEntity
+import net.codinux.accesslog.dataaccess.entities.AccessLogSourceEntity
+import net.codinux.accesslog.dataaccess.entities.AccessLogSourceType
+import net.codinux.accesslog.dataaccess.entities.Location
+import net.codinux.accesslog.model.IpGeoInformation
+import net.dankito.accesslog.model.AccessLogEntry
+import net.dankito.accesslog.source.AccessLogSource
+import net.dankito.accesslog.source.loki.LokiAccessLogSource
+import net.dankito.accesslog.source.loki.LokiEndpoint
+import net.dankito.datetime.toJavaInstant
+import net.dankito.datetime.toKmpInstant
+import net.dankito.web.client.auth.BasicAuthAuthentication
+
+@Singleton
+class AccessLogEntryMapper {
+
+    fun mapAccessLogEntry(entry: AccessLogEntry, geo: IpGeoInformation?, source: AccessLogSourceEntity) = AccessLogEntryEntity(
+        entry.timestamp.toJavaInstant(),
+        entry.callerIpAddress, entry.userAgent, entry.path, entry.statusCode,
+        entry.username, entry.upstream, entry.bytesSent,
+        geo?.let { mapLocation(it) },
+        source,
+    )
+
+    private fun mapLocation(geo: IpGeoInformation) = Location(
+        geo.city, geo.countryIsoCode, geo.country,
+        geo.latitude, geo.longitude,
+    )
+
+    fun mapAccessLogEntry(entry: AccessLogEntryEntity) = AccessLogEntry(
+        entry.timestamp.toKmpInstant(),
+        entry.callerIpAddress, entry.userAgent, entry.path, entry.statusCode,
+        entry.username, entry.username, entry.bytesSent
+    )
+
+
+
+    fun mapSource(source: AccessLogSourceEntity): AccessLogSource = when (source.type) {
+        AccessLogSourceType.Loki -> LokiAccessLogSource(LokiEndpoint(
+            source.name, source.sourceUrl, source.filter!!,
+            mapSourceAuthentication(source),
+            source.lokiTenantId,
+        ))
+    }
+
+    private fun mapSourceAuthentication(source: AccessLogSourceEntity): BasicAuthAuthentication? =
+        source.authentication?.let {
+            if (it.basicAuthUsername != null && it.basicAuthPassword != null) {
+                BasicAuthAuthentication(it.basicAuthUsername!!, it.basicAuthPassword!!)
+            } else {
+                null
+            }
+        }
+
+}
