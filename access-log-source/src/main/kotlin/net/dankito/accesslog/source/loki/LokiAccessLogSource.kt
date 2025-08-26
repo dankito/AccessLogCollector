@@ -80,7 +80,7 @@ open class LokiAccessLogSource(
 
             allEntries.mapNotNull { mapToAccessLog(it.timestamp, it.message, options, context) }
                 .let { mapped ->
-                    log.info { "Retrieved page ${context.countRetrievedPages} which's ${allEntries.size} log lines contained ${mapped.size} access log entries" }
+                    log.info { "Retrieved page ${context.countRetrievedPages.toString().padStart(2, '0')}: Extracted ${mapped.size} access log entries from ${allEntries.size} log lines" }
 
                     mapped + (if (allEntries.size < context.pageSize) emptyList()
                                 else getAccessLogAsync(options, context))
