@@ -29,7 +29,5 @@ class AccessLogSourceEntity(
 
     var lokiTenantId: String? = null,
 ) {
-    constructor() : this("", AccessLogSourceType.Loki, "")
-
     override fun toString() = "$type $name"
 }

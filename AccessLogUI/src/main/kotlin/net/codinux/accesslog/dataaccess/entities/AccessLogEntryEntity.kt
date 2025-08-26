@@ -44,9 +44,6 @@ class AccessLogEntryEntity(
     val source: AccessLogSourceEntity,
 ) {
 
-    constructor() : this(Instant.MIN, "", null, "", Int.MIN_VALUE, source = AccessLogSourceEntity())
-
-
     @Id
     @GeneratedValue
     @JsonIgnore
