@@ -1,7 +1,7 @@
 package net.dankito.accesslog.source
 
 import kotlinx.coroutines.runBlocking
-import net.dankito.accesslog.model.AccessLogEntry
+import net.dankito.accesslog.model.GetAccessLogEntriesResult
 import net.dankito.accesslog.model.GetAccessLogOptions
 
 /**
@@ -10,10 +10,10 @@ import net.dankito.accesslog.model.GetAccessLogOptions
  */
 interface AccessLogSource {
 
-    fun getAccessLog(options: GetAccessLogOptions = GetAccessLogOptions.Default): List<AccessLogEntry> = runBlocking {
+    fun getAccessLog(options: GetAccessLogOptions = GetAccessLogOptions.Default): GetAccessLogEntriesResult = runBlocking {
         getAccessLogAsync(options)
     }
 
-    suspend fun getAccessLogAsync(options: GetAccessLogOptions = GetAccessLogOptions.Default): List<AccessLogEntry>
+    suspend fun getAccessLogAsync(options: GetAccessLogOptions = GetAccessLogOptions.Default): GetAccessLogEntriesResult
 
 }

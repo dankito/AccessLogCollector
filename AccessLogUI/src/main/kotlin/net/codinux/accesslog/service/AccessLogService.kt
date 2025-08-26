@@ -37,7 +37,7 @@ class AccessLogService(
         sources.forEach { source ->
             coroutineScope.launch {
                 try {
-                    val accessLogs = readAccessLogsOfSource(source.source)
+                    val accessLogs = readNewAccessLogsOfSource(source.source).accessLogEntries
                     saveAccessLogs(source, accessLogs)
 
                     log.info { "Retrieved and saved ${accessLogs.size} new access logs from source '$source'." }
@@ -50,7 +50,7 @@ class AccessLogService(
         log.error(e) { "Could not read access logs" }
     }
 
-    private suspend fun readAccessLogsOfSource(source: AccessLogSource) =
+    private suspend fun readNewAccessLogsOfSource(source: AccessLogSource) =
         // TODO: make options configurable
         source.getAccessLogAsync(GetAccessLogOptions(true, true))
 

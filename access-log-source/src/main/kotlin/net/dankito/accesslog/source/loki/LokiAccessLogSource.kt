@@ -9,6 +9,7 @@ import net.codinux.log.loki.model.PrometheusDuration
 import net.codinux.log.loki.model.QueryLogResult
 import net.codinux.log.loki.service.LokiService
 import net.dankito.accesslog.model.AccessLogEntry
+import net.dankito.accesslog.model.GetAccessLogEntriesResult
 import net.dankito.accesslog.model.GetAccessLogOptions
 import net.dankito.accesslog.source.AccessLogSource
 import net.dankito.accesslog.source.parser.AccessLogParser
@@ -17,7 +18,6 @@ import net.dankito.accesslog.source.parser.KlogLogFormatParser
 import net.dankito.datetime.Instant
 import net.dankito.web.client.JavaHttpClientWebClient
 import net.dankito.web.client.WebClientResult
-import kotlin.concurrent.atomics.AtomicBoolean
 import kotlin.concurrent.atomics.ExperimentalAtomicApi
 
 @OptIn(ExperimentalAtomicApi::class)
@@ -40,39 +40,51 @@ open class LokiAccessLogSource(
     protected val log by logger()
 
 
-    override suspend fun getAccessLogAsync(options: GetAccessLogOptions): List<AccessLogEntry> =
-        if (options.lastRetrievedEntryTimestamp == null) { // initial retrieval, no logs have been fetched before
+    override suspend fun getAccessLogAsync(options: GetAccessLogOptions): GetAccessLogEntriesResult {
+        val lastRetrievedEntryTimestamp = options.lastRetrievedEntryTimestamp
+        val context = LokiGetAccessLogContext(if (lastRetrievedEntryTimestamp == null) SortOrder.Backward else SortOrder.Forward)
+
+        val accessLogs = if (options.lastRetrievedEntryTimestamp == null) { // initial retrieval, no logs have been fetched before
             // as we cannot know the timestamp of the first log, on initial retrieval we have to search backward
-            mapResponse(lokiService.queryLogs(endpoint.accessLogLogQL, since = PrometheusDuration.SinceMaxValue, direction = SortOrder.Backward, limit = MaxResultsPerRequest),
-                options, SortOrder.Backward, AtomicBoolean(false))
+            mapResponse(lokiService.queryLogs(endpoint.accessLogLogQL, since = PrometheusDuration.SinceMaxValue, direction = context.direction, limit = context.pageSize),
+                options, context)
         } else { // logs have been retrieved before, fetch only the newer, not already fetched ones
-            getAccessLogAsync(options, SortOrder.Forward, AtomicBoolean(false))
+            getAccessLogAsync(options, context)
         }
 
-    protected open suspend fun getAccessLogAsync(options: GetAccessLogOptions, direction: SortOrder, hasLoggedInvalidCriLogFormatDetected: AtomicBoolean): List<AccessLogEntry> {
-        val start = if (direction == SortOrder.Forward) options.lastRetrievedEntryTimestamp!! else options.lastRetrievedEntryTimestamp!!.minusDays(PrometheusDuration.SinceMaxValue.duration.toLong())
-        val end = if (direction == SortOrder.Forward) start.plusDays(PrometheusDuration.SinceMaxValue.duration.toLong()).let { if (it > Instant.now()) Instant.now() else it }
-                    else options.lastRetrievedEntryTimestamp
-
-        return mapResponse(lokiService.queryLogs(endpoint.accessLogLogQL, start.toLokiTimestamp(), end.toLokiTimestamp(), direction = direction, limit = LokiClient.LimitMaxValue),
-            options, direction, hasLoggedInvalidCriLogFormatDetected)
+        return GetAccessLogEntriesResult(accessLogs, context.countRetrievedPages, context.countRetrievedLogLines)
     }
 
-    protected open suspend fun mapResponse(response: WebClientResult<List<QueryLogResult>>, options: GetAccessLogOptions, direction: SortOrder, hasLoggedInvalidCriLogFormatDetected: AtomicBoolean): List<AccessLogEntry> =
+    protected open suspend fun getAccessLogAsync(options: GetAccessLogOptions, context: LokiGetAccessLogContext): List<AccessLogEntry> {
+        val start = if (context.direction == SortOrder.Forward) options.lastRetrievedEntryTimestamp!! else options.lastRetrievedEntryTimestamp!!.minusDays(PrometheusDuration.SinceMaxValue.duration.toLong())
+        val end = if (context.direction == SortOrder.Forward) start.plusDays(PrometheusDuration.SinceMaxValue.duration.toLong()).let { if (it > Instant.now()) Instant.now() else it }
+                    else options.lastRetrievedEntryTimestamp
+
+        return mapResponse(lokiService.queryLogs(endpoint.accessLogLogQL, start.toLokiTimestamp(), end.toLokiTimestamp(), direction = context.direction, limit = context.pageSize),
+            options, context)
+    }
+
+    protected open suspend fun mapResponse(response: WebClientResult<List<QueryLogResult>>, options: GetAccessLogOptions, context: LokiGetAccessLogContext): List<AccessLogEntry> =
         response.mapBodyOnSuccess { body ->
             val allEntries = body.flatMap { it.entries }
-            allEntries.mapNotNull { mapToAccessLog(it.timestamp, it.message, options, hasLoggedInvalidCriLogFormatDetected) }
+
+            context.countRetrievedPages++
+            context.countRetrievedLogLines += allEntries.size
+
+            allEntries.mapNotNull { mapToAccessLog(it.timestamp, it.message, options, context) }
                 .let { mapped ->
+                    log.info { "Retrieved page ${context.countRetrievedPages} which's ${allEntries.size} log lines contained ${mapped.size} access log entries" }
+
                     mapped + (if (allEntries.size < MaxResultsPerRequest) emptyList()
-                        else getAccessLogAsync(options.copy(lastRetrievedEntryTimestamp = mapped.minOf { it.timestamp }), direction, hasLoggedInvalidCriLogFormatDetected))
+                        else getAccessLogAsync(options.copy(lastRetrievedEntryTimestamp = mapped.minOf { it.timestamp }), context))
             }
         }.body ?: emptyList()
 
-    protected open fun mapToAccessLog(timestamp: Instant, message: String, options: GetAccessLogOptions,
-                                      hasLoggedInvalidCriLogFormatDetected: AtomicBoolean): AccessLogEntry? =
+    protected open fun mapToAccessLog(timestamp: Instant, message: String, options: GetAccessLogOptions, context: LokiGetAccessLogContext): AccessLogEntry? =
         if (options.isInCriLogFormat) {
             val criLogLine = criLogFormatParser.parse(message)
-            if (criLogLine == null && hasLoggedInvalidCriLogFormatDetected.compareAndSet(false, true)) {
+            if (criLogLine == null && context.hasLoggedInvalidCriLogFormatDetected) {
+                context.hasLoggedInvalidCriLogFormatDetected = true
                 log.error { "Expected log line to be in CRI log format `<Timestamp ISO string> <stdout|stderr> <F|P> <message>`, but encountered invalid: $message" }
                 log.error { "We continue parsing with original log line. This message is only logged once." }
             }
