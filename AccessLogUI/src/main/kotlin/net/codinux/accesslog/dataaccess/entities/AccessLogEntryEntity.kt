@@ -3,9 +3,11 @@ package net.codinux.accesslog.dataaccess.entities
 import com.fasterxml.jackson.annotation.JsonIgnore
 import jakarta.persistence.Column
 import jakarta.persistence.Entity
+import jakarta.persistence.FetchType
 import jakarta.persistence.GeneratedValue
 import jakarta.persistence.Id
 import jakarta.persistence.Index
+import jakarta.persistence.ManyToOne
 import jakarta.persistence.Table
 import java.time.Instant
 
@@ -37,9 +39,12 @@ class AccessLogEntryEntity(
 
     val latitude: Double? = null,
     val longitude: Double? = null,
+
+    @ManyToOne(fetch = FetchType.EAGER)
+    val source: AccessLogSourceEntity,
 ) {
 
-    constructor() : this(Instant.MIN, "", null, "", Int.MIN_VALUE)
+    constructor() : this(Instant.MIN, "", null, "", Int.MIN_VALUE, source = AccessLogSourceEntity())
 
 
     @Id

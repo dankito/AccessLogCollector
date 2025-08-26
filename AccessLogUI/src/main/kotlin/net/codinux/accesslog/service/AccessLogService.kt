@@ -12,6 +12,7 @@ import net.codinux.accesslog.dataaccess.entities.AccessLogSourceAuthentication
 import net.codinux.accesslog.dataaccess.entities.AccessLogSourceEntity
 import net.codinux.accesslog.dataaccess.entities.AccessLogSourceType
 import net.codinux.accesslog.model.IpGeoInformation
+import net.codinux.accesslog.service.model.AccessLogSourceWithEntity
 import net.codinux.log.logger
 import net.dankito.accesslog.model.AccessLogEntry
 import net.dankito.accesslog.model.GetAccessLogOptions
@@ -43,7 +44,7 @@ class AccessLogService(
         sources.forEach { source ->
             coroutineScope.launch {
                 try {
-                    val accessLogs = readAccessLogsOfSource(source)
+                    val accessLogs = readAccessLogsOfSource(source.source)
                     saveAccessLogs(source, accessLogs)
 
                     log.info { "Retrieved and saved ${accessLogs.size} new access logs from source '$source'." }
@@ -60,22 +61,23 @@ class AccessLogService(
         // TODO: make options configurable
         source.getAccessLogAsync(GetAccessLogOptions(true, true))
 
-    private fun saveAccessLogs(source: AccessLogSource, accessLogs: List<AccessLogEntry>) = try {
+    private fun saveAccessLogs(source: AccessLogSourceWithEntity, accessLogs: List<AccessLogEntry>) = try {
         repository.saveAll(accessLogs.map {
             val geoInformation = ipService.getGeoInformation(it.callerIpAddress)
-            map(it, geoInformation, source)
+            map(it, geoInformation, source.entity)
         })
     } catch (e: Throwable) {
         log.error(e) { "Could not save ${accessLogs.size} access logs entries for source '$source'." }
     }
 
 
-    private fun map(entry: AccessLogEntry, geo: IpGeoInformation?, source: AccessLogSource) = AccessLogEntryEntity(
+    private fun map(entry: AccessLogEntry, geo: IpGeoInformation?, source: AccessLogSourceEntity) = AccessLogEntryEntity(
         entry.timestamp.toJavaInstant(),
         entry.callerIpAddress, entry.userAgent, entry.path, entry.statusCode,
         entry.username, entry.upstream, entry.bytesSent,
         geo?.country, geo?.countryIsoCode, geo?.city,
         geo?.latitude, geo?.longitude,
+        source,
     )
 
     private fun map(entry: AccessLogEntryEntity) = AccessLogEntry(
@@ -86,10 +88,12 @@ class AccessLogService(
 
 
     @Transactional
-    fun getSources(): List<AccessLogSource> {
+    fun getSources(): List<AccessLogSourceWithEntity> {
         val sources = sourceRepository.listAll()
 
-        return sources.map { mapSource(it) }
+        return sources.map {
+            AccessLogSourceWithEntity(it.name, mapSource(it), it)
+        }
     }
 
     private fun mapSource(source: AccessLogSourceEntity): AccessLogSource = when (source.type) {
