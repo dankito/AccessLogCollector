@@ -6,6 +6,7 @@ import jakarta.inject.Singleton
 import jakarta.transaction.Transactional
 import net.codinux.accesslog.api.dto.AccessLogEntryFilter
 import net.codinux.accesslog.dataaccess.entities.AccessLogEntryEntity
+import net.codinux.accesslog.model.PropertyDistribution
 
 @Singleton
 class AccessLogEntryRepository : PanacheRepository<AccessLogEntryEntity> {
@@ -18,6 +19,25 @@ class AccessLogEntryRepository : PanacheRepository<AccessLogEntryEntity> {
     fun find(filter: AccessLogEntryFilter): List<AccessLogEntryEntity> =
         findAll(Sort.descending("timestamp"))
             .page(filter.page, filter.pageSize)
+            .list()
+
+
+    fun getCountryDistribution(): List<PropertyDistribution> =
+        getPropertyDistribution("country")
+
+    fun getCityDistribution(): List<PropertyDistribution> =
+        getPropertyDistribution("city")
+
+    fun getIpDistribution(): List<PropertyDistribution> =
+        getPropertyDistribution("ip")
+
+    fun getUserAgentDistribution(): List<PropertyDistribution> =
+        getPropertyDistribution("userAgent")
+
+    @Transactional
+    internal fun getPropertyDistribution(propertyName: String): List<PropertyDistribution> =
+        find("#AccessLogEntry.${propertyName}Distribution")
+            .project(PropertyDistribution::class.java)
             .list()
 
 }

@@ -11,7 +11,7 @@ import net.codinux.accesslog.api.dto.AccessLogEntryDto
 import net.codinux.accesslog.api.dto.AccessLogEntryFilter
 import net.codinux.accesslog.service.AccessLogService
 
-@Path(PathConfig.BasePath)
+@Path(PathConfig.AccessLogEntriesPath)
 @Consumes(MediaType.APPLICATION_JSON)
 @Produces(MediaType.APPLICATION_JSON)
 class AccessLogResource(
@@ -19,7 +19,6 @@ class AccessLogResource(
 ) {
 
     @GET
-    @Path("/log-entries")
     fun getAccessLogs(@Valid @BeanParam filter: AccessLogEntryFilter): List<AccessLogEntryDto> =
         service.getAccessLogs(filter)
 
