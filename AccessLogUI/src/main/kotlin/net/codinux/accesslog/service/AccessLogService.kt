@@ -6,6 +6,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import net.codinux.accesslog.dataaccess.AccessLogEntryRepository
 import net.codinux.accesslog.dataaccess.entities.AccessLogEntryEntity
+import net.codinux.accesslog.model.IpGeoInformation
 import net.codinux.log.logger
 import net.dankito.accesslog.model.AccessLogEntry
 import net.dankito.accesslog.model.GetAccessLogOptions
@@ -13,7 +14,8 @@ import net.dankito.accesslog.source.AccessLogSource
 
 @Singleton
 class AccessLogService(
-    private val repository: AccessLogEntryRepository
+    private val ipService: IpService,
+    private val repository: AccessLogEntryRepository,
 ) {
 
     private val coroutineScope = CoroutineScope(Dispatchers.IO)
@@ -21,8 +23,8 @@ class AccessLogService(
     private val log by logger()
 
 
-    fun getAccessLogs(): List<AccessLogEntry> =
-        repository.getAll().map { map(it) }
+    fun getAccessLogs(): List<AccessLogEntryEntity> =
+        repository.getAll()//.map { map(it) }
 
 
     fun readNewAccessLogsOfAllSources() = try {
@@ -48,16 +50,21 @@ class AccessLogService(
         source.getAccessLogAsync(GetAccessLogOptions(true, true))
 
     private fun saveAccessLogs(source: AccessLogSource, accessLogs: List<AccessLogEntry>) = try {
-        repository.saveAll(accessLogs.map { map(it, source) })
+        repository.saveAll(accessLogs.map {
+            val geoInformation = ipService.getGeoInformation(it.callerIpAddress)
+            map(it, geoInformation, source)
+        })
     } catch (e: Throwable) {
         log.error(e) { "Could not save ${accessLogs.size} access logs entries for source '$source'." }
     }
 
 
-    private fun map(entry: AccessLogEntry, source: AccessLogSource) = AccessLogEntryEntity(
+    private fun map(entry: AccessLogEntry, geo: IpGeoInformation?, source: AccessLogSource) = AccessLogEntryEntity(
         entry.timestamp.toJavaInstant(),
         entry.callerIpAddress, entry.userAgent, entry.path, entry.statusCode,
-        entry.username, entry.upstream, entry.bytesSent
+        entry.username, entry.upstream, entry.bytesSent,
+        geo?.country, geo?.countryIsoCode, geo?.city,
+        geo?.latitude, geo?.longitude,
     )
 
     private fun map(entry: AccessLogEntryEntity) = AccessLogEntry(
