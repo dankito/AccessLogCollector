@@ -5,6 +5,7 @@ import jakarta.transaction.Transactional
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
+import net.codinux.accesslog.api.dto.AccessLogEntryDto
 import net.codinux.accesslog.dataaccess.AccessLogEntryRepository
 import net.codinux.accesslog.dataaccess.AccessLogSourceRepository
 import net.codinux.accesslog.dataaccess.entities.AccessLogSourceAuthentication
@@ -32,8 +33,8 @@ class AccessLogService(
     private val log by logger()
 
 
-    fun getAccessLogs(): List<AccessLogEntry> =
-        repository.getAll().map { mapper.mapAccessLogEntry(it) }
+    fun getAccessLogs(): List<AccessLogEntryDto> =
+        repository.getAll().map { mapper.mapAccessLogEntryToDto(it) }
 
 
     fun readNewAccessLogsOfAllSources() = try {

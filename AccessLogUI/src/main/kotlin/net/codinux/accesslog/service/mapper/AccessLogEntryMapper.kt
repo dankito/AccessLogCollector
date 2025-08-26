@@ -1,6 +1,8 @@
 package net.codinux.accesslog.service.mapper
 
 import jakarta.inject.Singleton
+import net.codinux.accesslog.api.dto.AccessLogEntryDto
+import net.codinux.accesslog.api.dto.LocationDto
 import net.codinux.accesslog.dataaccess.entities.AccessLogEntryEntity
 import net.codinux.accesslog.dataaccess.entities.AccessLogSourceEntity
 import net.codinux.accesslog.dataaccess.entities.AccessLogSourceType
@@ -11,7 +13,6 @@ import net.dankito.accesslog.source.AccessLogSource
 import net.dankito.accesslog.source.loki.LokiAccessLogSource
 import net.dankito.accesslog.source.loki.LokiEndpoint
 import net.dankito.datetime.toJavaInstant
-import net.dankito.datetime.toKmpInstant
 import net.dankito.web.client.auth.BasicAuthAuthentication
 
 @Singleton
@@ -30,12 +31,18 @@ class AccessLogEntryMapper {
         geo.latitude, geo.longitude,
     )
 
-    fun mapAccessLogEntry(entry: AccessLogEntryEntity) = AccessLogEntry(
-        entry.timestamp.toKmpInstant(),
+
+    fun mapAccessLogEntryToDto(entry: AccessLogEntryEntity) = AccessLogEntryDto(
+        entry.timestamp,
         entry.callerIpAddress, entry.userAgent, entry.path, entry.statusCode,
-        entry.username, entry.username, entry.bytesSent
+        entry.username, entry.username, entry.bytesSent,
+        mapLocationToDto(entry.location),
+        entry.source.name, entry.source.type,
     )
 
+    private fun mapLocationToDto(location: Location?): LocationDto? = location?.let {
+        LocationDto(it.city, it.countryIsoCode, it.country, it.latitude, it.longitude)
+    }
 
 
     fun mapSource(source: AccessLogSourceEntity): AccessLogSource = when (source.type) {
