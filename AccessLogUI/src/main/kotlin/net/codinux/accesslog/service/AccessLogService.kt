@@ -11,6 +11,7 @@ import net.codinux.accesslog.dataaccess.entities.AccessLogEntryEntity
 import net.codinux.accesslog.dataaccess.entities.AccessLogSourceAuthentication
 import net.codinux.accesslog.dataaccess.entities.AccessLogSourceEntity
 import net.codinux.accesslog.dataaccess.entities.AccessLogSourceType
+import net.codinux.accesslog.dataaccess.entities.Location
 import net.codinux.accesslog.model.IpGeoInformation
 import net.codinux.accesslog.service.model.AccessLogSourceWithEntity
 import net.codinux.log.logger
@@ -75,9 +76,13 @@ class AccessLogService(
         entry.timestamp.toJavaInstant(),
         entry.callerIpAddress, entry.userAgent, entry.path, entry.statusCode,
         entry.username, entry.upstream, entry.bytesSent,
-        geo?.country, geo?.countryIsoCode, geo?.city,
-        geo?.latitude, geo?.longitude,
+        geo?.let { mapLocation(it) },
         source,
+    )
+
+    private fun mapLocation(geo: IpGeoInformation) = Location(
+        geo.city, geo.countryIsoCode, geo.country,
+        geo.latitude, geo.longitude,
     )
 
     private fun map(entry: AccessLogEntryEntity) = AccessLogEntry(

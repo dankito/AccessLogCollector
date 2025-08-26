@@ -2,6 +2,7 @@ package net.codinux.accesslog.dataaccess.entities
 
 import com.fasterxml.jackson.annotation.JsonIgnore
 import jakarta.persistence.Column
+import jakarta.persistence.Embedded
 import jakarta.persistence.Entity
 import jakarta.persistence.FetchType
 import jakarta.persistence.GeneratedValue
@@ -33,12 +34,8 @@ class AccessLogEntryEntity(
     val upstream: String? = null,
     val bytesSent: Long? = null,
 
-    val country: String? = null,
-    val countryIsoCode: String? = null,
-    val city: String? = null,
-
-    val latitude: Double? = null,
-    val longitude: Double? = null,
+    @Embedded
+    val location: Location? = null,
 
     @ManyToOne(fetch = FetchType.EAGER)
     val source: AccessLogSourceEntity,
