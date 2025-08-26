@@ -28,11 +28,6 @@ open class LokiAccessLogSource(
     protected val klogLogFormatParser: KlogLogFormatParser = KlogLogFormatParser.Default,
 ) : AccessLogSource {
 
-    companion object {
-        private const val MaxResultsPerRequest = LokiClient.LimitMaxValue
-    }
-
-
     protected val client: LokiClient = createClient(endpoint)
 
     protected val lokiService: LokiService = LokiService(client)
@@ -75,7 +70,7 @@ open class LokiAccessLogSource(
                 .let { mapped ->
                     log.info { "Retrieved page ${context.countRetrievedPages} which's ${allEntries.size} log lines contained ${mapped.size} access log entries" }
 
-                    mapped + (if (allEntries.size < MaxResultsPerRequest) emptyList()
+                    mapped + (if (allEntries.size < context.pageSize) emptyList()
                         else getAccessLogAsync(options.copy(lastRetrievedEntryTimestamp = mapped.minOf { it.timestamp }), context))
             }
         }.body ?: emptyList()
