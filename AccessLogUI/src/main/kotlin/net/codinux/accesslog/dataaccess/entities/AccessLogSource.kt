@@ -1,0 +1,33 @@
+package net.codinux.accesslog.dataaccess.entities
+
+import jakarta.persistence.Embedded
+import jakarta.persistence.Entity
+import jakarta.persistence.EnumType
+import jakarta.persistence.Enumerated
+import jakarta.persistence.Id
+
+@Entity
+class AccessLogSource(
+    @Id
+    val name: String,
+    @Enumerated(EnumType.STRING)
+    val type: AccessLogSourceType,
+
+    /**
+     * E.g. Loki URL, the path of the log file, ...
+     */
+    var sourceUrl: String,
+    /**
+     * E.g. the LogQL for Loki or the filter to apply on log file entries.
+     */
+    var filter: String? = null,
+
+    @Embedded
+    var authentication: AccessLogSourceAuthentication? = null,
+
+    var lokiTenantId: String? = null,
+) {
+    constructor() : this("", AccessLogSourceType.Loki, "")
+
+    override fun toString() = "$type $name"
+}

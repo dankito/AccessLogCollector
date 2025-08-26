@@ -1,11 +1,15 @@
 package net.codinux.accesslog.service
 
 import jakarta.inject.Singleton
+import jakarta.transaction.Transactional
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import net.codinux.accesslog.dataaccess.AccessLogEntryRepository
+import net.codinux.accesslog.dataaccess.AccessLogSourceRepository
 import net.codinux.accesslog.dataaccess.entities.AccessLogEntryEntity
+import net.codinux.accesslog.dataaccess.entities.AccessLogSourceAuthentication
+import net.codinux.accesslog.dataaccess.entities.AccessLogSourceType
 import net.codinux.accesslog.model.IpGeoInformation
 import net.codinux.log.logger
 import net.dankito.accesslog.model.AccessLogEntry
@@ -16,6 +20,7 @@ import net.dankito.accesslog.source.AccessLogSource
 class AccessLogService(
     private val ipService: IpService,
     private val repository: AccessLogEntryRepository,
+    private val sourceRepository: AccessLogSourceRepository,
 ) {
 
     private val coroutineScope = CoroutineScope(Dispatchers.IO)
@@ -74,9 +79,44 @@ class AccessLogService(
     )
 
 
-    // TODO: read from database
-    private fun getSources(): List<AccessLogSource> = listOf(
+    @Transactional
+    fun getSources(): List<AccessLogSource> {
+        val sources = sourceRepository.listAll()
 
-    )
+        return sources.map { mapSource(it) }
+    }
+
+    private fun mapSource(source: net.codinux.accesslog.dataaccess.entities.AccessLogSource): AccessLogSource = when (source.type) {
+        AccessLogSourceType.Loki -> LokiAccessLogSource(LokiEndpoint(
+            source.name, source.sourceUrl, source.filter!!,
+            mapSourceAuthentication(source),
+            source.lokiTenantId,
+        ))
+    }
+
+    private fun mapSourceAuthentication(source: net.codinux.accesslog.dataaccess.entities.AccessLogSource): BasicAuthAuthentication? =
+        source.authentication?.let {
+            if (it.basicAuthUsername != null && it.basicAuthPassword != null) {
+                BasicAuthAuthentication(it.basicAuthUsername!!, it.basicAuthPassword!!)
+            } else {
+                null
+            }
+        }
+
+    fun saveNewLokiAccessLogSource(lokiEndpoint: LokiEndpoint) {
+        val source = net.codinux.accesslog.dataaccess.entities.AccessLogSource(
+            lokiEndpoint.name, AccessLogSourceType.Loki,
+            lokiEndpoint.baseUrl, lokiEndpoint.accessLogLogQL,
+            (lokiEndpoint.authentication as? BasicAuthAuthentication)?.let { AccessLogSourceAuthentication(it.username, it.password) },
+            lokiEndpoint.tenantId,
+        )
+
+        saveSource(source)
+    }
+
+    @Transactional
+    fun saveSource(source: net.codinux.accesslog.dataaccess.entities.AccessLogSource) {
+        sourceRepository.persist(source)
+    }
 
 }

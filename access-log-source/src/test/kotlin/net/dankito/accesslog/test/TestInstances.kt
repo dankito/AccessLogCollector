@@ -6,6 +6,7 @@ object TestInstances {
 
     // set your Loki connection data here
     val lokiEndpoint = LokiEndpoint(
+        name = "Test Loki",
         baseUrl = "",
         accessLogLogQL = """{namespace="ingress-nginx"}""",
 
