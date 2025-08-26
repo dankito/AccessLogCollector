@@ -30,6 +30,13 @@ class AccessLogEntryEntity(
     val username: String? = null,
     val upstream: String? = null,
     val bytesSent: Long? = null,
+
+    val country: String? = null,
+    val countryIsoCode: String? = null,
+    val city: String? = null,
+
+    val latitude: Double? = null,
+    val longitude: Double? = null,
 ) {
 
     constructor() : this(Instant.MIN, "", null, "", Int.MIN_VALUE)
