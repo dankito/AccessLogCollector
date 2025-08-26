@@ -37,10 +37,10 @@ open class LokiAccessLogSource(
 
     override suspend fun getAccessLogAsync(options: GetAccessLogOptions): GetAccessLogEntriesResult {
         val lastRetrievedEntryTimestamp = options.lastRetrievedEntryTimestamp
-        val context = LokiGetAccessLogContext(if (lastRetrievedEntryTimestamp == null) SortOrder.Backward else SortOrder.Forward)
+        val context = LokiGetAccessLogContext(if (lastRetrievedEntryTimestamp == null) SortOrder.Backward else SortOrder.Forward, lastRetrievedEntryTimestamp ?: Instant.now())
 
         return try {
-            val accessLogs = if (options.lastRetrievedEntryTimestamp == null) { // initial retrieval, no logs have been fetched before
+            val accessLogs = if (lastRetrievedEntryTimestamp == null) { // initial retrieval, no logs have been fetched before
                 // as we cannot know the timestamp of the first log, on initial retrieval we have to search backward
                 mapResponse(lokiService.queryLogs(endpoint.accessLogLogQL, since = PrometheusDuration.SinceMaxValue, direction = context.direction, limit = context.pageSize),
                     options, context)
@@ -48,17 +48,19 @@ open class LokiAccessLogSource(
                 getAccessLogAsync(options, context)
             }
 
-            GetAccessLogEntriesResult(true, accessLogs, null, context.countRetrievedPages, context.countRetrievedLogLines)
+            GetAccessLogEntriesResult(true, accessLogs, null, context.endTimestamp, null, context.countRetrievedPages, context.countRetrievedLogLines)
         } catch (e: Throwable) {
             log.error(e) { "Could not fetch access logs from Loki source ${endpoint.name} ${endpoint.baseUrl}. Failed at page ${context.countRetrievedPages + 1}" }
-            GetAccessLogEntriesResult(false, emptyList(), e, context.countRetrievedPages, context.countRetrievedLogLines)
+            GetAccessLogEntriesResult(false, emptyList(), e, context.endTimestamp, null, context.countRetrievedPages, context.countRetrievedLogLines)
         }
     }
 
     protected open suspend fun getAccessLogAsync(options: GetAccessLogOptions, context: LokiGetAccessLogContext): List<AccessLogEntry> {
-        val start = if (context.direction == SortOrder.Forward) options.lastRetrievedEntryTimestamp!! else options.lastRetrievedEntryTimestamp!!.minusDays(PrometheusDuration.SinceMaxValue.duration.toLong())
+        val start = if (context.direction == SortOrder.Forward) context.lastRetrievedEntryTimestamp else context.lastRetrievedEntryTimestamp.minusDays(PrometheusDuration.SinceMaxValue.duration.toLong())
         val end = if (context.direction == SortOrder.Forward) start.plusDays(PrometheusDuration.SinceMaxValue.duration.toLong()).let { if (it > Instant.now()) Instant.now() else it }
-                    else options.lastRetrievedEntryTimestamp
+                    else context.lastRetrievedEntryTimestamp
+
+        context.endTimestamp = if (context.direction == SortOrder.Forward) end else start
 
         return mapResponse(lokiService.queryLogs(endpoint.accessLogLogQL, start.toLokiTimestamp(), end.toLokiTimestamp(), direction = context.direction, limit = context.pageSize),
             options, context)
@@ -75,8 +77,11 @@ open class LokiAccessLogSource(
                 .let { mapped ->
                     log.info { "Retrieved page ${context.countRetrievedPages} which's ${allEntries.size} log lines contained ${mapped.size} access log entries" }
 
+                    context.lastRetrievedEntryTimestamp = (if (context.direction == SortOrder.Forward) mapped.maxOf { it.timestamp } else mapped.minOf { it.timestamp })
+                        .plusNanoseconds(if (context.direction == SortOrder.Forward) 1 else 0) // TODO: due to a bug in KmpDateTime we have to use 0 instead of -1
+
                     mapped + (if (allEntries.size < context.pageSize) emptyList()
-                        else getAccessLogAsync(options.copy(lastRetrievedEntryTimestamp = mapped.minOf { it.timestamp }), context))
+                        else getAccessLogAsync(options, context))
             }
         }.body ?: emptyList()
 

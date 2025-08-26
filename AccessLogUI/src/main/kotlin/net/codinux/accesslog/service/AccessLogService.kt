@@ -14,7 +14,7 @@ import net.codinux.log.logger
 import net.dankito.accesslog.model.AccessLogEntry
 import net.dankito.accesslog.model.GetAccessLogEntriesResult
 import net.dankito.accesslog.model.GetAccessLogOptions
-import net.dankito.accesslog.source.AccessLogSource
+import net.dankito.datetime.toKmpInstant
 
 @Singleton
 class AccessLogService(
@@ -38,14 +38,12 @@ class AccessLogService(
         sources.forEach { source ->
             coroutineScope.launch {
                 try {
-                    val result = readNewAccessLogsOfSource(source.source)
+                    val result = readNewAccessLogsOfSource(source)
                     if (result.successful) {
-                        saveAccessLogs(source, result.accessLogEntries)
-
-                        log.info { "Retrieved and saved ${result.accessLogEntries.size} new access logs from source '$source'." }
+                        saveRetrievedData(source, result)
                     }
                 } catch (e: Throwable) {
-                    log.error(e) { "Could not read and save access logs of source '$source'" }
+                    log.error(e) { "Could not read and save access logs of source '${source.name}'" }
                 }
             }
         }
@@ -53,9 +51,18 @@ class AccessLogService(
         log.error(e) { "Could not read access logs" }
     }
 
-    private suspend fun readNewAccessLogsOfSource(source: AccessLogSource): GetAccessLogEntriesResult =
+    private suspend fun readNewAccessLogsOfSource(source: AccessLogSourceWithEntity): GetAccessLogEntriesResult =
         // TODO: make options configurable
-        source.getAccessLogAsync(GetAccessLogOptions(true, true))
+        source.source.getAccessLogAsync(GetAccessLogOptions(true, true,
+            source.entity.lastRetrievedEntryTimestamp?.toKmpInstant(), source.entity.lastRetrievedEntryId))
+
+    @Transactional
+    internal fun saveRetrievedData(source: AccessLogSourceWithEntity, result: GetAccessLogEntriesResult) {
+        saveAccessLogs(source, result.accessLogEntries)
+        sourceService.updateLastRetrievedEntryData(source.entity, result)
+
+        log.info { "Retrieved and saved ${result.accessLogEntries.size} new access logs from source '$source' up to ${result.endTimestamp}." }
+    }
 
     private fun saveAccessLogs(source: AccessLogSourceWithEntity, accessLogs: List<AccessLogEntry>) =
         repository.saveAll(accessLogs.map {

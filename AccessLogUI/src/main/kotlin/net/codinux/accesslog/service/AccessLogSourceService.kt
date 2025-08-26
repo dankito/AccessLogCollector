@@ -6,6 +6,7 @@ import net.codinux.accesslog.dataaccess.AccessLogSourceRepository
 import net.codinux.accesslog.dataaccess.entities.AccessLogSourceAuthentication
 import net.codinux.accesslog.dataaccess.entities.AccessLogSourceEntity
 import net.codinux.accesslog.dataaccess.entities.AccessLogSourceType
+import net.dankito.accesslog.model.GetAccessLogEntriesResult
 import net.dankito.accesslog.source.loki.LokiEndpoint
 import net.dankito.web.client.auth.BasicAuthAuthentication
 
@@ -33,6 +34,15 @@ class AccessLogSourceService(
     @Transactional
     fun saveSource(source: AccessLogSourceEntity) {
         repository.persist(source)
+    }
+
+    fun updateLastRetrievedEntryData(source: AccessLogSourceEntity, result: GetAccessLogEntriesResult) {
+        if (result.endTimestamp != null) {
+            repository.updateLastRetrievedEntryTimestamp(source, result.endTimestamp!!)
+        }
+        if (result.endId != null) {
+            repository.updateLastRetrievedEntryId(source, result.endId!!)
+        }
     }
 
     @Transactional
