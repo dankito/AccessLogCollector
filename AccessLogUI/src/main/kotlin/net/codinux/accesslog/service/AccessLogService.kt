@@ -12,6 +12,7 @@ import net.codinux.accesslog.service.mapper.AccessLogEntryMapper
 import net.codinux.accesslog.service.model.AccessLogSourceWithEntity
 import net.codinux.log.logger
 import net.dankito.accesslog.model.AccessLogEntry
+import net.dankito.accesslog.model.GetAccessLogEntriesResult
 import net.dankito.accesslog.model.GetAccessLogOptions
 import net.dankito.accesslog.source.AccessLogSource
 
@@ -37,10 +38,12 @@ class AccessLogService(
         sources.forEach { source ->
             coroutineScope.launch {
                 try {
-                    val accessLogs = readNewAccessLogsOfSource(source.source).accessLogEntries
-                    saveAccessLogs(source, accessLogs)
+                    val result = readNewAccessLogsOfSource(source.source)
+                    if (result.successful) {
+                        saveAccessLogs(source, result.accessLogEntries)
 
-                    log.info { "Retrieved and saved ${accessLogs.size} new access logs from source '$source'." }
+                        log.info { "Retrieved and saved ${result.accessLogEntries.size} new access logs from source '$source'." }
+                    }
                 } catch (e: Throwable) {
                     log.error(e) { "Could not read access logs of source '$source'" }
                 }
@@ -50,7 +53,7 @@ class AccessLogService(
         log.error(e) { "Could not read access logs" }
     }
 
-    private suspend fun readNewAccessLogsOfSource(source: AccessLogSource) =
+    private suspend fun readNewAccessLogsOfSource(source: AccessLogSource): GetAccessLogEntriesResult =
         // TODO: make options configurable
         source.getAccessLogAsync(GetAccessLogOptions(true, true))
 

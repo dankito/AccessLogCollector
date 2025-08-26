@@ -39,15 +39,20 @@ open class LokiAccessLogSource(
         val lastRetrievedEntryTimestamp = options.lastRetrievedEntryTimestamp
         val context = LokiGetAccessLogContext(if (lastRetrievedEntryTimestamp == null) SortOrder.Backward else SortOrder.Forward)
 
-        val accessLogs = if (options.lastRetrievedEntryTimestamp == null) { // initial retrieval, no logs have been fetched before
-            // as we cannot know the timestamp of the first log, on initial retrieval we have to search backward
-            mapResponse(lokiService.queryLogs(endpoint.accessLogLogQL, since = PrometheusDuration.SinceMaxValue, direction = context.direction, limit = context.pageSize),
-                options, context)
-        } else { // logs have been retrieved before, fetch only the newer, not already fetched ones
-            getAccessLogAsync(options, context)
-        }
+        return try {
+            val accessLogs = if (options.lastRetrievedEntryTimestamp == null) { // initial retrieval, no logs have been fetched before
+                // as we cannot know the timestamp of the first log, on initial retrieval we have to search backward
+                mapResponse(lokiService.queryLogs(endpoint.accessLogLogQL, since = PrometheusDuration.SinceMaxValue, direction = context.direction, limit = context.pageSize),
+                    options, context)
+            } else { // logs have been retrieved before, fetch only the newer, not already fetched ones
+                getAccessLogAsync(options, context)
+            }
 
-        return GetAccessLogEntriesResult(accessLogs, context.countRetrievedPages, context.countRetrievedLogLines)
+            GetAccessLogEntriesResult(true, accessLogs, null, context.countRetrievedPages, context.countRetrievedLogLines)
+        } catch (e: Throwable) {
+            log.error(e) { "Could not fetch access logs from Loki source ${endpoint.name} ${endpoint.baseUrl}. Failed at page ${context.countRetrievedPages + 1}" }
+            GetAccessLogEntriesResult(false, emptyList(), e, context.countRetrievedPages, context.countRetrievedLogLines)
+        }
     }
 
     protected open suspend fun getAccessLogAsync(options: GetAccessLogOptions, context: LokiGetAccessLogContext): List<AccessLogEntry> {
