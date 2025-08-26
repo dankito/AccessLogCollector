@@ -16,4 +16,8 @@ class AccessLogStatisticsService(
 
     fun getUserAgentDistribution() = repository.getUserAgentDistribution()
 
+    fun getPathDistribution() = repository.getPathDistribution()
+
+//    fun getStatusCodeDistribution() = repository.getStatusCodeDistribution()
+
 }

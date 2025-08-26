@@ -34,4 +34,15 @@ class AccessLogStatisticsResource(
     fun getUserAgentDistribution() =
         service.getUserAgentDistribution()
 
+    @GET
+    @Path("/path")
+    fun getPathDistribution() =
+        service.getPathDistribution()
+
+    // TODO: does not work, statusCode Long cannot be mapped to String PropertyDistribution.value
+//    @GET
+//    @Path("/statusCode")
+//    fun getStatusCodeDistribution() =
+//        service.getStatusCodeDistribution()
+
 }

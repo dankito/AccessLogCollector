@@ -34,6 +34,13 @@ class AccessLogEntryRepository : PanacheRepository<AccessLogEntryEntity> {
     fun getUserAgentDistribution(): List<PropertyDistribution> =
         getPropertyDistribution("userAgent")
 
+    fun getPathDistribution(): List<PropertyDistribution> =
+        getPropertyDistribution("path")
+
+    // TODO: does not work, statusCode Long cannot be mapped to String PropertyDistribution.value
+//    fun getStatusCodeDistribution(): List<PropertyDistribution> =
+//        getPropertyDistribution("statusCode")
+
     @Transactional
     internal fun getPropertyDistribution(propertyName: String): List<PropertyDistribution> =
         find("#AccessLogEntry.${propertyName}Distribution")
