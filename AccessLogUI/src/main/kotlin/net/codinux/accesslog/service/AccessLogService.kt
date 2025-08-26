@@ -8,24 +8,18 @@ import kotlinx.coroutines.launch
 import net.codinux.accesslog.api.dto.AccessLogEntryDto
 import net.codinux.accesslog.api.dto.AccessLogEntryFilter
 import net.codinux.accesslog.dataaccess.AccessLogEntryRepository
-import net.codinux.accesslog.dataaccess.AccessLogSourceRepository
-import net.codinux.accesslog.dataaccess.entities.AccessLogSourceAuthentication
-import net.codinux.accesslog.dataaccess.entities.AccessLogSourceEntity
-import net.codinux.accesslog.dataaccess.entities.AccessLogSourceType
 import net.codinux.accesslog.service.mapper.AccessLogEntryMapper
 import net.codinux.accesslog.service.model.AccessLogSourceWithEntity
 import net.codinux.log.logger
 import net.dankito.accesslog.model.AccessLogEntry
 import net.dankito.accesslog.model.GetAccessLogOptions
 import net.dankito.accesslog.source.AccessLogSource
-import net.dankito.accesslog.source.loki.LokiEndpoint
-import net.dankito.web.client.auth.BasicAuthAuthentication
 
 @Singleton
 class AccessLogService(
     private val ipService: IpService,
+    private val sourceService: AccessLogSourceService,
     private val repository: AccessLogEntryRepository,
-    private val sourceRepository: AccessLogSourceRepository,
     private val mapper: AccessLogEntryMapper,
 ) {
 
@@ -72,27 +66,11 @@ class AccessLogService(
 
     @Transactional
     fun getSources(): List<AccessLogSourceWithEntity> {
-        val sources = sourceRepository.listAll()
+        val sources = sourceService.getSources()
 
         return sources.map {
             AccessLogSourceWithEntity(it.name, mapper.mapSource(it), it)
         }
-    }
-
-    fun saveNewLokiAccessLogSource(lokiEndpoint: LokiEndpoint) {
-        val source = AccessLogSourceEntity(
-            lokiEndpoint.name, AccessLogSourceType.Loki,
-            lokiEndpoint.baseUrl, lokiEndpoint.accessLogLogQL,
-            (lokiEndpoint.authentication as? BasicAuthAuthentication)?.let { AccessLogSourceAuthentication(it.username, it.password) },
-            lokiEndpoint.tenantId,
-        )
-
-        saveSource(source)
-    }
-
-    @Transactional
-    fun saveSource(source: AccessLogSourceEntity) {
-        sourceRepository.persist(source)
     }
 
 }
