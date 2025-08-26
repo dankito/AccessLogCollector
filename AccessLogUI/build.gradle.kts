@@ -1,6 +1,6 @@
 plugins {
     kotlin("jvm")
-    kotlin("plugin.noarg")
+    kotlin("plugin.jpa")
     kotlin("plugin.allopen")
 
     id("io.quarkus")
@@ -59,11 +59,6 @@ dependencies {
 
 tasks.withType<Test> {
     systemProperty("java.util.logging.manager", "org.jboss.logmanager.LogManager")
-}
-
-noArg {
-    annotation("jakarta.persistence.Entity")
-    annotation("jakarta.persistence.Embeddable")
 }
 
 allOpen {
