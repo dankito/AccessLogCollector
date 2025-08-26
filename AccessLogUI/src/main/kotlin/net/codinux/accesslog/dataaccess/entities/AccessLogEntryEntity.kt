@@ -19,6 +19,10 @@ import java.time.Instant
     Index(columnList = "userAgent", name = "userAgent_index"),
     Index(columnList = "path", name = "path_index"),
     Index(columnList = "statusCode", name = "statusCode_index"),
+
+    Index(name = "location_country_index", columnList = "country"),
+    Index(name = "location_country_iso_code_index", columnList = "countryIsoCode"),
+    Index(name = "location_city_index", columnList = "city"),
 ])
 class AccessLogEntryEntity(
     val timestamp: Instant,
