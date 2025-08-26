@@ -73,12 +73,14 @@ open class LokiAccessLogSource(
             context.countRetrievedPages++
             context.countRetrievedLogLines += allEntries.size
 
+            if (allEntries.isNotEmpty()) {
+                context.lastRetrievedEntryTimestamp = (if (context.direction == SortOrder.Forward) allEntries.maxOf { it.timestamp } else allEntries.minOf { it.timestamp })
+                    .plusNanoseconds(if (context.direction == SortOrder.Forward) 1 else 0) // TODO: due to a bug in KmpDateTime we have to use 0 instead of -1
+            }
+
             allEntries.mapNotNull { mapToAccessLog(it.timestamp, it.message, options, context) }
                 .let { mapped ->
                     log.info { "Retrieved page ${context.countRetrievedPages} which's ${allEntries.size} log lines contained ${mapped.size} access log entries" }
-
-                    context.lastRetrievedEntryTimestamp = (if (context.direction == SortOrder.Forward) mapped.maxOf { it.timestamp } else mapped.minOf { it.timestamp })
-                        .plusNanoseconds(if (context.direction == SortOrder.Forward) 1 else 0) // TODO: due to a bug in KmpDateTime we have to use 0 instead of -1
 
                     mapped + (if (allEntries.size < context.pageSize) emptyList()
                                 else getAccessLogAsync(options, context))
