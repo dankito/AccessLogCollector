@@ -66,8 +66,8 @@ open class LokiAccessLogSource(
             options, context)
     }
 
-    protected open suspend fun mapResponse(response: WebClientResult<List<QueryLogResult>>, options: GetAccessLogOptions, context: LokiGetAccessLogContext): List<AccessLogEntry> =
-        response.mapBodyOnSuccess { body ->
+    protected open suspend fun mapResponse(response: WebClientResult<List<QueryLogResult>>, options: GetAccessLogOptions, context: LokiGetAccessLogContext): List<AccessLogEntry> {
+        val mappedResponse = response.mapBodyOnSuccess { body ->
             val allEntries = body.flatMap { it.entries }
 
             context.countRetrievedPages++
@@ -81,9 +81,16 @@ open class LokiAccessLogSource(
                         .plusNanoseconds(if (context.direction == SortOrder.Forward) 1 else 0) // TODO: due to a bug in KmpDateTime we have to use 0 instead of -1
 
                     mapped + (if (allEntries.size < context.pageSize) emptyList()
-                        else getAccessLogAsync(options, context))
-            }
-        }.body ?: emptyList()
+                                else getAccessLogAsync(options, context))
+                }
+        }
+
+        if (mappedResponse.error != null) {
+            throw mappedResponse.error!!
+        }
+
+        return mappedResponse.body.orEmpty()
+    }
 
     protected open fun mapToAccessLog(timestamp: Instant, message: String, options: GetAccessLogOptions, context: LokiGetAccessLogContext): AccessLogEntry? =
         if (options.isInCriLogFormat) {
