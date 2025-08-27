@@ -1,8 +1,9 @@
 <script lang="ts">
+  import MainScreen from "./components/MainScreen.svelte"
 </script>
 
-<main>
-  <h1>Vite + Svelte</h1>
+<main class="w-full h-full">
+  <MainScreen />
 </main>
 
 <style>
