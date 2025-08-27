@@ -1,9 +1,13 @@
+import com.github.gradle.node.npm.task.NpxTask
+
 plugins {
     kotlin("jvm")
     kotlin("plugin.jpa")
     kotlin("plugin.allopen")
 
     id("io.quarkus")
+
+    id("com.github.node-gradle.node") version "7.1.0"
 }
 
 
@@ -67,4 +71,20 @@ allOpen {
     annotation("jakarta.enterprise.context.ApplicationScoped")
     annotation("jakarta.persistence.Entity")
     annotation("io.quarkus.test.junit.QuarkusTest")
+}
+
+
+val buildWebAppTask = tasks.register<NpxTask>("buildWebApp") {
+    dependsOn("yarnSetup")
+    group = "frontend"
+    description = "Transpiles Svelte components to standard JavaScript and CSS files and copies them to src/resources/META-INF/resources"
+
+    workingDir.set(File("$projectDir/src/main/webapp"))
+
+    command.set("bun")
+    args.addAll("run", "buildQuarkusDist")
+}
+
+tasks.named("quarkusBuild") {
+    dependsOn(buildWebAppTask)
 }
