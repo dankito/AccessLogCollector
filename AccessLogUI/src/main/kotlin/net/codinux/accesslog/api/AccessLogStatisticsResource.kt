@@ -15,6 +15,11 @@ class AccessLogStatisticsResource(
 ) {
 
     @GET
+    fun getAllDistributions() =
+        service.getAllDistributions()
+
+
+    @GET
     @Path("/country")
     fun getCountryDistribution() =
         service.getCountryDistribution()
