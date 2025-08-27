@@ -9,6 +9,7 @@
 .kotlin
 
 /local.properties
+*.local
 
 .DS_Store
 .externalNativeBuild
