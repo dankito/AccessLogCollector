@@ -60,7 +60,9 @@ open class LokiAccessLogSource(
         val end = if (context.direction == SortOrder.Forward) start.plusDays(PrometheusDuration.SinceMaxValue.duration.toLong()).let { if (it > Instant.now()) Instant.now() else it }
                     else context.lastRetrievedEntryTimestamp
 
-        context.endTimestamp = if (context.direction == SortOrder.Forward) end else start
+        if (context.direction == SortOrder.Forward) {
+            context.endTimestamp = end
+        }
 
         return mapResponse(lokiService.queryLogs(endpoint.accessLogLogQL, start.toLokiTimestamp(), end.toLokiTimestamp(), direction = context.direction, limit = context.pageSize),
             options, context)
