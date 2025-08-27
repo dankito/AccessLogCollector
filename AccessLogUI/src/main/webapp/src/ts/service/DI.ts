@@ -1,12 +1,15 @@
 import type {WebClient} from "../clients/web/WebClient"
 import {FetchWebClient} from "../clients/web/FetchWebClient"
 import {LogService} from "./LogService"
+import {AccessLogApiClient} from "../clients/accessLog/AccessLogApiClient"
 
 export class DI {
 
   static readonly log: LogService = new LogService()
 
   static readonly webClient: WebClient = new FetchWebClient(DI.getBaseUrl(), DI.log)
+
+  static readonly accessLogApiClient: AccessLogApiClient = new AccessLogApiClient(DI.webClient)
 
 
   private static getBaseUrl(): string {
