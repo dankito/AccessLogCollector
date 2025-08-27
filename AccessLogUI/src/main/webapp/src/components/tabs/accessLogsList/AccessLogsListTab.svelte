@@ -1,6 +1,61 @@
 <script lang="ts">
+  import {DI} from "../../../ts/service/DI"
+  import {onMount} from "svelte"
+  import {AccessLogEntryDto} from "../../../ts/clients/accessLog/dto/AccessLogEntryDto"
+  import Card from "../../common/form/Card.svelte"
+  import SectionHeader from "../../common/form/SectionHeader.svelte"
+
+  let logEntries: AccessLogEntryDto[] = $state([])
+
+  const client = DI.accessLogApiClient
+
+  const dateTimeFormat = new Intl.DateTimeFormat(navigator.languages, { dateStyle: "short", timeStyle: "medium" })
+
+
+  onMount(updateLogEntries)
+
+  function updateLogEntries() {
+    client.getLogEntries()
+      .then(data => logEntries = data)
+  }
+
+  function formatInstant(instant: string): string {
+    const date = new Date(instant)
+
+    return dateTimeFormat.format(date)
+  }
 </script>
 
 <div class="w-full h-full">
+  <Card classes="h-full mb-1">
+    <div class="h-full flex-col p-2 lg:p-4">
+      <SectionHeader title="Access Logs" />
 
+      <div class="flex-1 w-full mt-2 grid grid-rows-[auto_1fr]">
+        <div class="thead sticky top-0 z-[2]">
+          <div class="h-9 grid grid-cols-[175px_150px_120px_120px_1fr] font-bold text-zinc-500 bg-zinc-200 border-b border-zinc-500">
+            <div class="flex items-center justify-center">Time</div>
+            <div class="flex items-center justify-center">IP</div>
+            <div class="flex items-center justify-center">Country</div>
+            <div class="flex items-center justify-center">City</div>
+            <div class="flex items-center justify-center">Path</div>
+          </div>
+        </div>
+
+        <!-- MainScreen applies a overall padding of p-2. Card has a bottom margin of mb-1. TabBar has a height of 40px. Between TabBar and Content is a margin of mt-2 lg:mt-3 -->
+        <!-- The inner card div applies a padding of p-2 lg:p-4. SectionHeader has a height of 28px. Below SectionHeader is a margin of mt-2 mb-1. thead has a height of 36px. -->
+        <div class="tbody max-h-[calc(100dvh-1rem-40px-0.75rem-2rem-28px-0.5rem-2rem)] overflow-x-hidden overflow-y-auto">
+          {#each logEntries as entry}
+            <div class="min-h-9 grid grid-cols-[175px_150px_120px_120px_1fr] border-t border-zinc-200 even:bg-zinc-100/50 hover:bg-zinc-200/50">
+              <div class="flex items-center px-2 justify-end">{ formatInstant(entry.timestamp) }</div>
+              <div class="flex items-center px-2">{ entry.callerIpAddress }</div>
+              <div class="flex items-center px-2 truncate">{ entry.location?.country ?? "" }</div>
+              <div class="flex items-center px-2 truncate">{ entry.location?.city ?? "" }</div>
+              <div class="flex items-center px-2">{ entry.path }</div>
+            </div>
+          {/each}
+        </div>
+      </div>
+    </div>
+  </Card>
 </div>
