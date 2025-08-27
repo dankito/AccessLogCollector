@@ -1,10 +1,12 @@
 package net.codinux.accesslog.api
 
+import jakarta.ws.rs.BeanParam
 import jakarta.ws.rs.Consumes
 import jakarta.ws.rs.GET
 import jakarta.ws.rs.Path
 import jakarta.ws.rs.Produces
 import jakarta.ws.rs.core.MediaType
+import net.codinux.accesslog.api.dto.GetDistributionsfilter
 import net.codinux.accesslog.service.AccessLogStatisticsService
 
 @Path(PathConfig.AccessLogEntriesPath + "/distributions")
@@ -15,8 +17,8 @@ class AccessLogStatisticsResource(
 ) {
 
     @GET
-    fun getAllDistributions() =
-        service.getAllDistributions()
+    fun getAllDistributions(@BeanParam filter: GetDistributionsfilter) =
+        service.getAllDistributions(filter)
 
 
     @GET

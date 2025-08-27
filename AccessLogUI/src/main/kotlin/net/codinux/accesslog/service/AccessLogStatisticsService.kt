@@ -5,6 +5,7 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
 import kotlinx.coroutines.runBlocking
+import net.codinux.accesslog.api.dto.GetDistributionsfilter
 import net.codinux.accesslog.dataaccess.AccessLogEntryRepository
 import net.codinux.accesslog.model.AllDistributions
 
@@ -16,12 +17,12 @@ class AccessLogStatisticsService(
     private val coroutineScope: CoroutineScope = CoroutineScope(Dispatchers.IO)
 
 
-    fun getAllDistributions(): AllDistributions = runBlocking(coroutineScope.coroutineContext) {
-        val country = async { getCountryDistribution() }
-        val city = async { getCityDistribution() }
-        val ip = async { getIpDistribution() }
-        val userAgent = async { getUserAgentDistribution() }
-        val path = async { getPathDistribution() }
+    fun getAllDistributions(filter: GetDistributionsfilter): AllDistributions = runBlocking(coroutineScope.coroutineContext) {
+        val country = async { getCountryDistribution().take(filter.top) }
+        val city = async { getCityDistribution().take(filter.top) }
+        val ip = async { getIpDistribution().take(filter.top) }
+        val userAgent = async { getUserAgentDistribution().take(filter.top) }
+        val path = async { getPathDistribution().take(filter.top) }
 
         AllDistributions(country.await(), city.await(), ip.await(),
             userAgent.await(), path.await())
