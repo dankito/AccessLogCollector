@@ -5,6 +5,7 @@ import io.quarkus.panache.common.Sort
 import jakarta.inject.Singleton
 import jakarta.transaction.Transactional
 import net.codinux.accesslog.api.dto.AccessLogEntryFilter
+import net.codinux.accesslog.api.dto.GetDistributionsfilter
 import net.codinux.accesslog.dataaccess.entities.AccessLogEntryEntity
 import net.codinux.accesslog.model.PropertyDistribution
 
@@ -22,29 +23,34 @@ class AccessLogEntryRepository : PanacheRepository<AccessLogEntryEntity> {
             .list()
 
 
-    fun getCountryDistribution(): List<PropertyDistribution> =
-        getPropertyDistribution("country")
+    fun getCountryDistribution(filter: GetDistributionsfilter): List<PropertyDistribution> =
+        getPropertyDistribution("location.country", filter)
 
-    fun getCityDistribution(): List<PropertyDistribution> =
-        getPropertyDistribution("city")
+    fun getCityDistribution(filter: GetDistributionsfilter): List<PropertyDistribution> =
+        getPropertyDistribution("location.city", filter)
 
-    fun getIpDistribution(): List<PropertyDistribution> =
-        getPropertyDistribution("ip")
+    fun getIpDistribution(filter: GetDistributionsfilter): List<PropertyDistribution> =
+        getPropertyDistribution("callerIpAddress", filter)
 
-    fun getUserAgentDistribution(): List<PropertyDistribution> =
-        getPropertyDistribution("userAgent")
+    fun getUserAgentDistribution(filter: GetDistributionsfilter): List<PropertyDistribution> =
+        getPropertyDistribution("userAgent", filter)
 
-    fun getPathDistribution(): List<PropertyDistribution> =
-        getPropertyDistribution("path")
+    fun getPathDistribution(filter: GetDistributionsfilter): List<PropertyDistribution> =
+        getPropertyDistribution("path", filter)
 
     // TODO: does not work, statusCode Long cannot be mapped to String PropertyDistribution.value
 //    fun getStatusCodeDistribution(): List<PropertyDistribution> =
 //        getPropertyDistribution("statusCode")
 
     @Transactional
-    internal fun getPropertyDistribution(propertyName: String): List<PropertyDistribution> =
-        find("#AccessLogEntry.${propertyName}Distribution")
-            .project(PropertyDistribution::class.java)
+    internal fun getPropertyDistribution(propertyName: String, filter: GetDistributionsfilter = GetDistributionsfilter()): List<PropertyDistribution> {
+        val parameters = mutableMapOf("top" to filter.top)
+
+        val query = find("SELECT $propertyName AS value, COUNT(*) as count FROM AccessLogEntryEntity GROUP BY $propertyName ORDER BY count DESC LIMIT :top", parameters)
+
+        return query.project(PropertyDistribution::class.java)
             .list()
+    }
+
 
 }

@@ -23,28 +23,28 @@ class AccessLogStatisticsResource(
 
     @GET
     @Path("/country")
-    fun getCountryDistribution() =
-        service.getCountryDistribution()
+    fun getCountryDistribution(@BeanParam filter: GetDistributionsfilter) =
+        service.getCountryDistribution(filter)
 
     @GET
     @Path("/city")
-    fun getCityDistribution() =
-        service.getCityDistribution()
+    fun getCityDistribution(@BeanParam filter: GetDistributionsfilter) =
+        service.getCityDistribution(filter)
 
     @GET
     @Path("/ip")
-    fun getIpDistribution() =
-        service.getIpDistribution()
+    fun getIpDistribution(@BeanParam filter: GetDistributionsfilter) =
+        service.getIpDistribution(filter)
 
     @GET
     @Path("/userAgent")
-    fun getUserAgentDistribution() =
-        service.getUserAgentDistribution()
+    fun getUserAgentDistribution(@BeanParam filter: GetDistributionsfilter) =
+        service.getUserAgentDistribution(filter)
 
     @GET
     @Path("/path")
-    fun getPathDistribution() =
-        service.getPathDistribution()
+    fun getPathDistribution(@BeanParam filter: GetDistributionsfilter) =
+        service.getPathDistribution(filter)
 
     // TODO: does not work, statusCode Long cannot be mapped to String PropertyDistribution.value
 //    @GET

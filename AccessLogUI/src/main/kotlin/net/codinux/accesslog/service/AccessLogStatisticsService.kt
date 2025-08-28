@@ -18,26 +18,26 @@ class AccessLogStatisticsService(
 
 
     fun getAllDistributions(filter: GetDistributionsfilter): AllDistributions = runBlocking(coroutineScope.coroutineContext) {
-        val country = async { getCountryDistribution().take(filter.top) }
-        val city = async { getCityDistribution().take(filter.top) }
-        val ip = async { getIpDistribution().take(filter.top) }
-        val userAgent = async { getUserAgentDistribution().take(filter.top) }
-        val path = async { getPathDistribution().take(filter.top) }
+        val country = async { getCountryDistribution(filter) }
+        val city = async { getCityDistribution(filter) }
+        val ip = async { getIpDistribution(filter) }
+        val userAgent = async { getUserAgentDistribution(filter) }
+        val path = async { getPathDistribution(filter) }
 
         AllDistributions(country.await(), city.await(), ip.await(),
             userAgent.await(), path.await())
     }
 
 
-    fun getCountryDistribution() = repository.getCountryDistribution()
+    fun getCountryDistribution(filter: GetDistributionsfilter) = repository.getCountryDistribution(filter)
 
-    fun getCityDistribution() = repository.getCityDistribution()
+    fun getCityDistribution(filter: GetDistributionsfilter) = repository.getCityDistribution(filter)
 
-    fun getIpDistribution() = repository.getIpDistribution()
+    fun getIpDistribution(filter: GetDistributionsfilter) = repository.getIpDistribution(filter)
 
-    fun getUserAgentDistribution() = repository.getUserAgentDistribution()
+    fun getUserAgentDistribution(filter: GetDistributionsfilter) = repository.getUserAgentDistribution(filter)
 
-    fun getPathDistribution() = repository.getPathDistribution()
+    fun getPathDistribution(filter: GetDistributionsfilter) = repository.getPathDistribution(filter)
 
 //    fun getStatusCodeDistribution() = repository.getStatusCodeDistribution()
 
