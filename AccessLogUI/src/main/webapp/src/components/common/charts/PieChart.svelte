@@ -7,10 +7,15 @@
     { segments: PieChartSegment[], title: string | null, classes: string | null, height: string | number, width: string | number } = $props()
 
   let chartElement: HTMLDivElement
+  let chart: ApexCharts
 
   onMount(async () => {
     await tick() // wait for DOM to settle and to now block main thread for heavy weight chart.render()
 
+    chart = await createChart()
+  })
+
+  async function createChart(): Promise<ApexCharts> {
     const chart = new ApexCharts(chartElement, {
       chart: {
         type: "pie",
@@ -23,7 +28,9 @@
     })
 
     await chart.render()
-  })
+
+    return chart
+  }
 </script>
 
 <div class={[ "flex flex-col items-center flex-[1_1_100%] md:flex-[1_1_600px] m-w-full md:m-w-[600px]", classes ]}>
