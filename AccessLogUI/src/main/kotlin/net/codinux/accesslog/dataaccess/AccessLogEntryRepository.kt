@@ -58,7 +58,7 @@ class AccessLogEntryRepository : PanacheRepository<AccessLogEntryEntity> {
 
         if (filter.excludedCountries.isNotEmpty()) {
             if (parameters.isNotEmpty()) query += " AND"
-            query += " location.country NOT IN :excludedCountries"
+            query += " (location.country NOT IN :excludedCountries AND location.countryIsoCode NOT IN :excludedCountries)"
             parameters["excludedCountries"] = filter.excludedCountries
         }
 
