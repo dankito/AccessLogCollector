@@ -12,6 +12,7 @@ export default defineConfig({
     }),
     tailwindcss(),
   ],
+  base: "/access-log",
   server: {
     host: true,
   },
