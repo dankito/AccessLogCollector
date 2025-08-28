@@ -71,6 +71,9 @@ data class AccessLogEntryFilter(
 
     @field:QueryParam("filterUserAgent")
     var userAgentFilter: String? = null,
+
+    @field:QueryParam("excludeUserAgent")
+    var excludeUserAgentFilter: String? = null,
 ) {
     override fun toString() = "Page $page of size $pageSize"
 }

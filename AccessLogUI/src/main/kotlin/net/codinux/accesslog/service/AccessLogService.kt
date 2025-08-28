@@ -9,6 +9,7 @@ import net.codinux.accesslog.api.dto.AccessLogEntryDto
 import net.codinux.accesslog.api.dto.AccessLogEntryFilter
 import net.codinux.accesslog.dataaccess.AccessLogEntryRepository
 import net.codinux.accesslog.service.mapper.AccessLogEntryMapper
+import net.codinux.accesslog.service.mapper.AccessLogFilterParser
 import net.codinux.accesslog.service.model.AccessLogSourceWithEntity
 import net.codinux.log.logger
 import net.dankito.accesslog.model.AccessLogEntry
@@ -21,6 +22,7 @@ class AccessLogService(
     private val ipService: IpService,
     private val sourceService: AccessLogSourceService,
     private val repository: AccessLogEntryRepository,
+    private val filterParser: AccessLogFilterParser,
     private val mapper: AccessLogEntryMapper,
 ) {
 
@@ -28,6 +30,9 @@ class AccessLogService(
 
     private val log by logger()
 
+
+    fun getAccessLogs(filter: String): List<AccessLogEntryDto> =
+        getAccessLogs(filterParser.parse(filter))
 
     fun getAccessLogs(filter: AccessLogEntryFilter): List<AccessLogEntryDto> =
         repository.find(filter).map { mapper.mapAccessLogEntryToDto(it) }

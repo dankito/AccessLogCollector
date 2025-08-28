@@ -6,6 +6,7 @@ import jakarta.ws.rs.Consumes
 import jakarta.ws.rs.GET
 import jakarta.ws.rs.Path
 import jakarta.ws.rs.Produces
+import jakarta.ws.rs.QueryParam
 import jakarta.ws.rs.core.MediaType
 import net.codinux.accesslog.api.dto.AccessLogEntryDto
 import net.codinux.accesslog.api.dto.AccessLogEntryFilter
@@ -19,7 +20,12 @@ class AccessLogResource(
 ) {
 
     @GET
-    fun getAccessLogs(@Valid @BeanParam filter: AccessLogEntryFilter): List<AccessLogEntryDto> =
-        service.getAccessLogs(filter)
+    fun getAccessLogs(
+        @Valid @BeanParam filter: AccessLogEntryFilter,
+        @QueryParam("filter") filterString: String? = null
+    ): List<AccessLogEntryDto> = when {
+        filterString != null -> service.getAccessLogs(filterString)
+        else -> service.getAccessLogs(filter)
+    }
 
 }
