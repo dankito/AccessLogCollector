@@ -46,6 +46,14 @@ class AccessLogSourceService(
     }
 
     @Transactional
+    fun getSource(sourceName: String): AccessLogSourceEntity? =
+        repository.findById(sourceName)?.also { source ->
+            if (source.authentication?.basicAuthPassword != null) {
+                source.authentication!!.basicAuthPassword = "****"
+            }
+        }
+
+    @Transactional
     fun deleteSource(sourceName: String) {
         repository.deleteById(sourceName)
     }

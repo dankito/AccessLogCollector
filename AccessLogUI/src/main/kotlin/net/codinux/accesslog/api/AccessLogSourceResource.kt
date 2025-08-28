@@ -32,6 +32,11 @@ class AccessLogSourceResource(
         service.saveNewLokiAccessLogSource(newLokiSource)
 
 
+    @GET
+    @Path("/{name}")
+    fun getSource(@PathParam("name") sourceName: String) =
+        service.getSource(sourceName)
+
     @DELETE
     @Path("/{name}")
     fun deleteSource(@PathParam("name") sourceName: String) =
