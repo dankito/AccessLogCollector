@@ -40,7 +40,8 @@
   }
 </script>
 
-<Card classes="w-full h-full flex md:justify-center gap-y-6 max-sm:flex-col md:flex-wrap max-sm:max-h-[calc(100dvh-1rem-40px-0.25rem)] mb-1 p-2 lg:p-4 max-sm:overflow-y-auto">
+<Card classes="flex-1 w-full h-full min-h-[450px] flex md:justify-center gap-y-6 max-sm:flex-col md:flex-wrap
+               max-h-[calc(100dvh-1rem-40px-0.25rem)] md:max-h-[calc(100dvh-1rem-40px-0.5rem)] mb-1 p-2 lg:p-4 overflow-y-auto">
   {#if countrySegments.length}
     <PieChart title="Countries" segments={ countrySegments } />
   {/if}
