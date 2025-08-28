@@ -1,6 +1,6 @@
 <script lang="ts">
   import ApexCharts from "apexcharts"
-  import {onMount} from "svelte"
+  import {onMount, tick} from "svelte"
   import {PieChartSegment} from "./PieChartSegment"
 
   let { segments, title = null, classes = null, height = "450px", width = "350px" }:
@@ -8,7 +8,9 @@
 
   let chartElement: HTMLDivElement
 
-  onMount(() => {
+  onMount(async () => {
+    await tick() // wait for DOM to settle and to now block main thread for heavy weight chart.render()
+
     const chart = new ApexCharts(chartElement, {
       chart: {
         type: "pie",
@@ -20,7 +22,7 @@
       legend: { position: "bottom" },
     })
 
-    chart.render()
+    await chart.render()
   })
 </script>
 
