@@ -85,6 +85,12 @@ class AccessLogEntryRepository : PanacheRepository<AccessLogEntryEntity> {
             parameters["userAgent"] = "%${filter.userAgentFilter!!.lowercase()}%"
         }
 
+        if (filter.excludeUserAgentFilter != null) {
+            if (parameters.isNotEmpty()) query += " AND"
+            query += " LOWER(userAgent) NOT LIKE :excludeUserAgent"
+            parameters["excludeUserAgent"] = "%${filter.excludeUserAgentFilter!!.lowercase()}%"
+        }
+
 
         return query to parameters
     }
