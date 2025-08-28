@@ -6,7 +6,9 @@ import {HttpError} from "./HttpError"
 
 export class FetchWebClient implements WebClient {
 
-    constructor(private readonly baseUrl: String | null = null, private readonly log: LogService = DI.log) {
+    constructor(private readonly baseUrl: String | null = null,
+                private readonly log: LogService = DI.log,
+                private readonly userAgent: String | null = null) {
     }
 
 
@@ -39,7 +41,8 @@ export class FetchWebClient implements WebClient {
                 mode: "cors",
                 body: body,
                 headers: {
-                    "Accept": request.accept ?? "*",
+                    "Accept": request.accept ?? "*/*",
+                    "User-Agent": this.userAgent ?? request.userAgent ?? ""
                 },
                 signal: request.abortController?.signal
 

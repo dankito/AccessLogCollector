@@ -7,7 +7,7 @@ export class DI {
 
   static readonly log: LogService = new LogService()
 
-  static readonly webClient: WebClient = new FetchWebClient(DI.getBaseUrl(), DI.log)
+  static readonly webClient: WebClient = new FetchWebClient(DI.getBaseUrl(), DI.log, `Access Log Visualizer client; ${navigator.userAgent}`)
 
   static readonly accessLogApiClient: AccessLogApiClient = new AccessLogApiClient(DI.webClient)
 
