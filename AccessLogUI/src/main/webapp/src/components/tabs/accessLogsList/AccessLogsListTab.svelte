@@ -4,6 +4,9 @@
   import {AccessLogEntryDto} from "../../../ts/clients/accessLog/dto/AccessLogEntryDto"
   import Card from "../../common/form/Card.svelte"
   import SectionHeader from "../../common/form/SectionHeader.svelte"
+  import AccessLogStringFilterBar from "../../common/filter/AccessLogStringFilterBar.svelte"
+
+  let filter: string = $state("")
 
   let logEntries: AccessLogEntryDto[] = $state([])
 
@@ -15,8 +18,14 @@
   onMount(updateLogEntries)
 
   function updateLogEntries() {
-    client.getLogEntries()
+    client.getLogEntries(filter)
       .then(data => logEntries = data)
+  }
+
+  function filterChanged(newFilter: string) {
+    filter = newFilter
+
+    updateLogEntries()
   }
 
   function formatInstant(instant: string): string {
@@ -26,7 +35,11 @@
   }
 </script>
 
-<div class="w-full h-full">
+<div class="w-full h-full flex-col">
+  <div class="shrink-0">
+    <AccessLogStringFilterBar {filterChanged} />
+  </div>
+
   <Card classes="h-full mb-1">
     <div class="h-full flex-col p-2 lg:p-4">
       <SectionHeader title="Access Logs" />
@@ -43,8 +56,9 @@
         </div>
 
         <!-- MainScreen applies a overall padding of p-2. Card has a bottom margin of mb-1. TabBar has a height of 40px. Between TabBar and Content is a margin of mt-2 lg:mt-3 -->
+        <!-- Filter bar has a height of 62px. Below filter bar there is a margin of mb-3. -->
         <!-- The inner card div applies a padding of p-2 lg:p-4. SectionHeader has a height of 28px. Below SectionHeader is a margin of mt-2 mb-1. thead has a height of 36px. -->
-        <div class="tbody max-h-[calc(100dvh-1rem-40px-0.75rem-2rem-28px-0.5rem-2rem)] overflow-x-hidden overflow-y-auto">
+        <div class="tbody max-h-[calc(100dvh-1rem-40px-0.75rem-62px-0.75rem-2rem-28px-0.5rem-2rem)] overflow-x-hidden overflow-y-auto">
           {#each logEntries as entry}
             <div class="min-h-9 grid grid-cols-[175px_150px_120px_120px_1fr] border-t border-zinc-200 even:bg-zinc-100/50 hover:bg-zinc-200/50">
               <div class="flex items-center px-2 justify-end">{ formatInstant(entry.timestamp) }</div>

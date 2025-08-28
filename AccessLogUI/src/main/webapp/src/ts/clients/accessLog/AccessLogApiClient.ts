@@ -8,8 +8,12 @@ export class AccessLogApiClient {
   constructor(private readonly webClient: WebClient) { }
 
 
-  async getLogEntries(): Promise<AccessLogEntryDto[]> {
-    return this.webClient.get("/log-entries")
+  async getLogEntries(filter: string | null = null): Promise<AccessLogEntryDto[]> {
+    if (filter) {
+      return this.webClient.get(`/log-entries?filter=${filter}`)
+    } else {
+      return this.webClient.get("/log-entries")
+    }
   }
 
 
