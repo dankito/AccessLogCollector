@@ -43,14 +43,48 @@ class AccessLogEntryRepository : PanacheRepository<AccessLogEntryEntity> {
 //        getPropertyDistribution("statusCode")
 
     @Transactional
-    internal fun getPropertyDistribution(propertyName: String, filter: GetDistributionsfilter = GetDistributionsfilter()): List<PropertyDistribution> {
-        val parameters = mutableMapOf("top" to filter.top)
+    internal fun getPropertyDistribution(propertyName: String, filter: GetDistributionsfilter): List<PropertyDistribution> {
+        var query = "SELECT $propertyName AS value, COUNT(*) as count FROM AccessLogEntryEntity"
+        val parameters = mutableMapOf<String, Any>()
 
-        val query = find("SELECT $propertyName AS value, COUNT(*) as count FROM AccessLogEntryEntity GROUP BY $propertyName ORDER BY count DESC LIMIT :top", parameters)
+        if (filter.isAnyFilterSet) {
+            query += " WHERE"
+        }
 
-        return query.project(PropertyDistribution::class.java)
+        if (filter.excludedIPs.isNotEmpty()) {
+            query += " callerIpAddress NOT IN :excludedIPs"
+            parameters["excludedIPs"] = filter.excludedIPs
+        }
+
+        if (filter.excludedCountries.isNotEmpty()) {
+            if (parameters.isNotEmpty()) query += " AND"
+            query += " location.country NOT IN :excludedCountries"
+            parameters["excludedCountries"] = filter.excludedCountries
+        }
+
+        if (filter.excludedCities.isNotEmpty()) {
+            if (parameters.isNotEmpty()) query += " AND"
+            query += " location.city NOT IN :excludedCities"
+            parameters["excludedCities"] = filter.excludedCities
+        }
+
+        if (filter.userAgentFilter != null) {
+            if (parameters.isNotEmpty()) query += " AND"
+            query += " LOWER(userAgent) LIKE :userAgent"
+            parameters["userAgent"] = "%${filter.userAgentFilter!!.lowercase()}%"
+        }
+
+        query += " GROUP BY $propertyName ORDER BY count DESC LIMIT :top"
+        parameters["top"] = filter.top
+
+        return find(query, parameters)
+            .project(PropertyDistribution::class.java)
             .list()
     }
+
+    private val GetDistributionsfilter.isAnyFilterSet: Boolean
+        get() = this.excludedIPs.isNotEmpty() || this.excludedCountries.isNotEmpty() || this.excludedCities.isNotEmpty()
+                || this.userAgentFilter != null
 
 
 }
