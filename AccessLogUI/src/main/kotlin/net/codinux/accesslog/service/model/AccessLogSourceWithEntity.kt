@@ -7,4 +7,6 @@ data class AccessLogSourceWithEntity( // TODO: find a better name
     val name: String,
     val source: AccessLogSource,
     val entity: AccessLogSourceEntity,
-)
+) {
+    override fun toString() = "$name ${entity.sourceUrl}"
+}

@@ -43,7 +43,7 @@ class AccessLogService(
                         saveRetrievedData(source, result)
                     }
                 } catch (e: Throwable) {
-                    log.error(e) { "Could not read and save access logs of source '${source.name}'" }
+                    log.error(e) { "Could not read and save access logs of source '$source'" }
                 }
             }
         }
