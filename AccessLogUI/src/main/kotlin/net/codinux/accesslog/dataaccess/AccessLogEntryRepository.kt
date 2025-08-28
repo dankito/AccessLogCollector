@@ -13,6 +13,11 @@ import net.codinux.accesslog.model.PropertyDistribution
 @Singleton
 class AccessLogEntryRepository : PanacheRepository<AccessLogEntryEntity> {
 
+    companion object {
+        private val AccessLogsDefaultSorting = Sort.descending("timestamp")
+    }
+
+
     @Transactional
     fun saveAll(entries: List<AccessLogEntryEntity>) =
         persist(entries)
@@ -23,7 +28,16 @@ class AccessLogEntryRepository : PanacheRepository<AccessLogEntryEntity> {
             .page(filter.page, filter.pageSize)
             .list()
 
-    private fun createQuery(filter: AccessLogEntryFilter): PanacheQuery<AccessLogEntryEntity> {
+    private fun createQuery(filter: AccessLogEntryFilter): PanacheQuery<AccessLogEntryEntity> =
+        if (filter.isAnyFilterSet) {
+            val (query, parameters) = createQueryStringAndParams(filter)
+
+            find(query, AccessLogsDefaultSorting, parameters)
+        } else {
+            findAll(AccessLogsDefaultSorting)
+        }
+
+    private fun createQueryStringAndParams(filter: AccessLogEntryFilter): Pair<String, Map<String, Any>> {
         var query = ""
         val parameters = mutableMapOf<String, Any>()
 
@@ -71,7 +85,8 @@ class AccessLogEntryRepository : PanacheRepository<AccessLogEntryEntity> {
             parameters["userAgent"] = "%${filter.userAgentFilter!!.lowercase()}%"
         }
 
-        return find(query, Sort.descending("timestamp"), parameters)
+
+        return query to parameters
     }
 
     private val AccessLogEntryFilter.isAnyFilterSet: Boolean
