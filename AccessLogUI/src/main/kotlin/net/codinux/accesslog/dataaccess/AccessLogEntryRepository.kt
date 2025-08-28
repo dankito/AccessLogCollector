@@ -1,5 +1,6 @@
 package net.codinux.accesslog.dataaccess
 
+import io.quarkus.hibernate.orm.panache.kotlin.PanacheQuery
 import io.quarkus.hibernate.orm.panache.kotlin.PanacheRepository
 import io.quarkus.panache.common.Sort
 import jakarta.inject.Singleton
@@ -18,9 +19,65 @@ class AccessLogEntryRepository : PanacheRepository<AccessLogEntryEntity> {
 
     @Transactional
     fun find(filter: AccessLogEntryFilter): List<AccessLogEntryEntity> =
-        findAll(Sort.descending("timestamp"))
+        createQuery(filter)
             .page(filter.page, filter.pageSize)
             .list()
+
+    private fun createQuery(filter: AccessLogEntryFilter): PanacheQuery<AccessLogEntryEntity> {
+        var query = ""
+        val parameters = mutableMapOf<String, Any>()
+
+
+        if (filter.ipsToMatch.isNotEmpty()) {
+            query += " callerIpAddress IN :ipsToMatch"
+            parameters["ipsToMatch"] = filter.ipsToMatch
+        }
+
+        if (filter.countriesToMatch.isNotEmpty()) {
+            if (parameters.isNotEmpty()) query += " AND"
+            query += " (location.country IN :countriesToMatch OR location.countryIsoCode IN :countriesToMatch)"
+            parameters["countriesToMatch"] = filter.countriesToMatch
+        }
+
+        if (filter.citiesToMatch.isNotEmpty()) {
+            if (parameters.isNotEmpty()) query += " AND"
+            query += " location.city IN :citiesToMatch"
+            parameters["citiesToMatch"] = filter.citiesToMatch
+        }
+
+
+        if (filter.excludedIps.isNotEmpty()) {
+            if (parameters.isNotEmpty()) query += " AND"
+            query += " callerIpAddress NOT IN :excludedIps"
+            parameters["excludedIps"] = filter.excludedIps
+        }
+
+        if (filter.excludedCountries.isNotEmpty()) {
+            if (parameters.isNotEmpty()) query += " AND"
+            query += " (location.country NOT IN :excludedCountries AND location.countryIsoCode NOT IN :excludedCountries)"
+            parameters["excludedCountries"] = filter.excludedCountries
+        }
+
+        if (filter.excludedCities.isNotEmpty()) {
+            if (parameters.isNotEmpty()) query += " AND"
+            query += " location.city NOT IN :excludedCities"
+            parameters["excludedCities"] = filter.excludedCities
+        }
+
+
+        if (filter.userAgentFilter != null) {
+            if (parameters.isNotEmpty()) query += " AND"
+            query += " LOWER(userAgent) LIKE :userAgent"
+            parameters["userAgent"] = "%${filter.userAgentFilter!!.lowercase()}%"
+        }
+
+        return find(query, Sort.descending("timestamp"), parameters)
+    }
+
+    private val AccessLogEntryFilter.isAnyFilterSet: Boolean
+        get() = this.ipsToMatch.isNotEmpty() || this.countriesToMatch.isNotEmpty() || this.citiesToMatch.isNotEmpty()
+            || this.excludedIps.isNotEmpty() || this.excludedCountries.isNotEmpty() || this.excludedCities.isNotEmpty()
+                || this.userAgentFilter != null
 
 
     fun getCountryDistribution(filter: GetDistributionsFilter): List<PropertyDistribution> =

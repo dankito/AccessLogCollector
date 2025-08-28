@@ -5,6 +5,8 @@ import jakarta.validation.constraints.Max
 import jakarta.validation.constraints.Min
 import jakarta.ws.rs.QueryParam
 import org.eclipse.microprofile.openapi.annotations.media.Schema
+import org.eclipse.microprofile.openapi.annotations.parameters.Parameter
+import org.jboss.resteasy.reactive.Separator
 
 // JAX-RS @BeanParam fields have to be mutable, therefore var instead of val, otherwise call to method fails.
 @RegisterForReflection
@@ -19,6 +21,56 @@ data class AccessLogEntryFilter(
     @field:Max(5000)
     @field:Schema(description = "Number of results per page", minimum = "1", maximum = "5000", defaultValue = "100")
     var pageSize: Int = 100,
+
+
+    @field:QueryParam("matchIp")
+    @field:Separator(",")
+    @field:Parameter(description = "IPs to include", required = false, allowEmptyValue = true,)
+    var ipsToMatch: List<String> = emptyList(),
+
+    @field:QueryParam("matchCountry")
+    @field:Separator(",")
+    @field:Parameter(description = "Countries to include", required = false, allowEmptyValue = true)
+    var countriesToMatch: List<String> = emptyList(),
+
+    @field:QueryParam("matchCity")
+    @field:Separator(",")
+    @field:Parameter(description = "Cities to include", required = false, allowEmptyValue = true)
+    var citiesToMatch: List<String> = emptyList(),
+
+
+    @field:QueryParam("excludeIp")
+    @field:Separator(",")
+    @field:Parameter(
+        description = "IPs to exclude",
+        required = false,
+        allowEmptyValue = true,
+    )
+    var excludedIps: List<String> = emptyList(),
+
+    @field:QueryParam("excludeCountry")
+    @field:Separator(",")
+    @field:Parameter(
+        description = "Countries to exclude",
+        required = false,
+        allowEmptyValue = true,
+        explode = org.eclipse.microprofile.openapi.annotations.enums.Explode.TRUE
+    )
+    var excludedCountries: List<String> = emptyList(),
+
+    @field:QueryParam("excludeCity")
+    @field:Separator(",")
+    @field:Parameter(
+        description = "Cities to exclude",
+        required = false,
+        allowEmptyValue = true,
+        explode = org.eclipse.microprofile.openapi.annotations.enums.Explode.TRUE
+    )
+    var excludedCities: List<String> = emptyList(),
+
+
+    @field:QueryParam("filterUserAgent")
+    var userAgentFilter: String? = null,
 ) {
     override fun toString() = "Page $page of size $pageSize"
 }
