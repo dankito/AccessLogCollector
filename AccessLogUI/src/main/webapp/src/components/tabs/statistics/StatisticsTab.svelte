@@ -7,6 +7,8 @@
   import {AllDistributions} from "../../../ts/model/AllDistributions"
   import {onMount} from "svelte"
   import {PropertyDistribution} from "../../../ts/model/PropertyDistribution"
+  import {GetDistributionsFilter} from "../../../ts/model/GetDistributionsFilter"
+  import AccessLogFilterBar from "../../common/filter/AccessLogFilterBar.svelte"
 
   let countrySegments: PieChartSegment[] = $state([])
   let citySegments: PieChartSegment[] = $state([])
@@ -20,8 +22,8 @@
 
   onMount(updateDistributions)
 
-  function updateDistributions() {
-    client.getAllDistributions()
+  function updateDistributions(filter: GetDistributionsFilter | null = null) {
+    client.getAllDistributions(filter)
       .then(retrievedDistributions)
   }
 
@@ -40,23 +42,29 @@
   }
 </script>
 
-<Card classes="flex-1 w-full h-full min-h-[450px] flex md:justify-center gap-y-6 max-sm:flex-col md:flex-wrap
-               max-h-[calc(100dvh-1rem-40px-0.25rem)] md:max-h-[calc(100dvh-1rem-40px-0.5rem)] mb-1 p-2 lg:p-4 overflow-y-auto">
-  {#if countrySegments.length}
-    <PieChart title="Countries" segments={ countrySegments } />
-  {/if}
-  {#if citySegments.length}
-    <PieChart title="Cities" segments={ citySegments } />
-  {/if}
+<div class="w-full h-full flex-col">
+  <div class="shrink-0">
+    <AccessLogFilterBar filterChanged={updateDistributions} />
+  </div>
 
-  {#if ipSegments.length}
-    <PieChart title="IP Addresses" segments={ ipSegments } />
-  {/if}
-  {#if userAgentSegments.length}
-    <PieChart title="User Agents" segments={ userAgentSegments } />
-  {/if}
+  <Card classes="flex-1 w-full h-full min-h-[450px] flex md:justify-center gap-y-6 max-sm:flex-col md:flex-wrap
+                 max-h-[calc(100dvh-1rem-40px-0.25rem-3rem-0.75rem)] md:max-h-[calc(100dvh-1rem-40px-0.5rem-3rem-0.75rem)] mb-1 p-2 lg:p-4 overflow-y-auto">
+    {#if countrySegments.length}
+      <PieChart title="Countries" segments={ countrySegments } />
+    {/if}
+    {#if citySegments.length}
+      <PieChart title="Cities" segments={ citySegments } />
+    {/if}
 
-  {#if pathSegments.length}
-    <PieChart title="Paths" segments={ pathSegments } />
-  {/if}
-</Card>
+    {#if ipSegments.length}
+      <PieChart title="IP Addresses" segments={ ipSegments } />
+    {/if}
+    {#if userAgentSegments.length}
+      <PieChart title="User Agents" segments={ userAgentSegments } />
+    {/if}
+
+    {#if pathSegments.length}
+      <PieChart title="Paths" segments={ pathSegments } />
+    {/if}
+  </Card>
+</div>

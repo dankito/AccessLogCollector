@@ -5,7 +5,7 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
 import kotlinx.coroutines.runBlocking
-import net.codinux.accesslog.api.dto.GetDistributionsfilter
+import net.codinux.accesslog.api.dto.GetDistributionsFilter
 import net.codinux.accesslog.dataaccess.AccessLogEntryRepository
 import net.codinux.accesslog.model.AllDistributions
 
@@ -17,7 +17,7 @@ class AccessLogStatisticsService(
     private val coroutineScope: CoroutineScope = CoroutineScope(Dispatchers.IO)
 
 
-    fun getAllDistributions(filter: GetDistributionsfilter): AllDistributions = runBlocking(coroutineScope.coroutineContext) {
+    fun getAllDistributions(filter: GetDistributionsFilter): AllDistributions = runBlocking(coroutineScope.coroutineContext) {
         val country = async { getCountryDistribution(filter) }
         val city = async { getCityDistribution(filter) }
         val ip = async { getIpDistribution(filter) }
@@ -29,15 +29,15 @@ class AccessLogStatisticsService(
     }
 
 
-    fun getCountryDistribution(filter: GetDistributionsfilter) = repository.getCountryDistribution(filter)
+    fun getCountryDistribution(filter: GetDistributionsFilter) = repository.getCountryDistribution(filter)
 
-    fun getCityDistribution(filter: GetDistributionsfilter) = repository.getCityDistribution(filter)
+    fun getCityDistribution(filter: GetDistributionsFilter) = repository.getCityDistribution(filter)
 
-    fun getIpDistribution(filter: GetDistributionsfilter) = repository.getIpDistribution(filter)
+    fun getIpDistribution(filter: GetDistributionsFilter) = repository.getIpDistribution(filter)
 
-    fun getUserAgentDistribution(filter: GetDistributionsfilter) = repository.getUserAgentDistribution(filter)
+    fun getUserAgentDistribution(filter: GetDistributionsFilter) = repository.getUserAgentDistribution(filter)
 
-    fun getPathDistribution(filter: GetDistributionsfilter) = repository.getPathDistribution(filter)
+    fun getPathDistribution(filter: GetDistributionsFilter) = repository.getPathDistribution(filter)
 
 //    fun getStatusCodeDistribution() = repository.getStatusCodeDistribution()
 

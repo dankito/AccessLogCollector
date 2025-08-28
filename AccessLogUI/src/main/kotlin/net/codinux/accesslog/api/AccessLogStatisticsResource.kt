@@ -6,7 +6,7 @@ import jakarta.ws.rs.GET
 import jakarta.ws.rs.Path
 import jakarta.ws.rs.Produces
 import jakarta.ws.rs.core.MediaType
-import net.codinux.accesslog.api.dto.GetDistributionsfilter
+import net.codinux.accesslog.api.dto.GetDistributionsFilter
 import net.codinux.accesslog.service.AccessLogStatisticsService
 
 @Path(PathConfig.AccessLogEntriesPath + "/distributions")
@@ -17,33 +17,33 @@ class AccessLogStatisticsResource(
 ) {
 
     @GET
-    fun getAllDistributions(@BeanParam filter: GetDistributionsfilter) =
+    fun getAllDistributions(@BeanParam filter: GetDistributionsFilter) =
         service.getAllDistributions(filter)
 
 
     @GET
     @Path("/country")
-    fun getCountryDistribution(@BeanParam filter: GetDistributionsfilter) =
+    fun getCountryDistribution(@BeanParam filter: GetDistributionsFilter) =
         service.getCountryDistribution(filter)
 
     @GET
     @Path("/city")
-    fun getCityDistribution(@BeanParam filter: GetDistributionsfilter) =
+    fun getCityDistribution(@BeanParam filter: GetDistributionsFilter) =
         service.getCityDistribution(filter)
 
     @GET
     @Path("/ip")
-    fun getIpDistribution(@BeanParam filter: GetDistributionsfilter) =
+    fun getIpDistribution(@BeanParam filter: GetDistributionsFilter) =
         service.getIpDistribution(filter)
 
     @GET
     @Path("/userAgent")
-    fun getUserAgentDistribution(@BeanParam filter: GetDistributionsfilter) =
+    fun getUserAgentDistribution(@BeanParam filter: GetDistributionsFilter) =
         service.getUserAgentDistribution(filter)
 
     @GET
     @Path("/path")
-    fun getPathDistribution(@BeanParam filter: GetDistributionsfilter) =
+    fun getPathDistribution(@BeanParam filter: GetDistributionsFilter) =
         service.getPathDistribution(filter)
 
     // TODO: does not work, statusCode Long cannot be mapped to String PropertyDistribution.value

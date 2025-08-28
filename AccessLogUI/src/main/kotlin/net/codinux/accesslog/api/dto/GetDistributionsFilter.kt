@@ -9,7 +9,7 @@ import org.eclipse.microprofile.openapi.annotations.parameters.Parameter
 import org.jboss.resteasy.reactive.Separator
 
 @RegisterForReflection
-class GetDistributionsfilter(
+class GetDistributionsFilter(
     @field:QueryParam("excludeIP")
     @field:Separator(",")
     @field:Parameter(

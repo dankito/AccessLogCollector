@@ -15,6 +15,15 @@
     chart = await createChart()
   })
 
+  $effect(() => {
+    if (segments.length && chart) { // it's important to state segments first, otherwise effect will not run
+      chart.updateOptions({
+        labels: segments.map(segment => segment.label),
+        series: segments.map(segment => segment.percentage),
+      }, true, true)
+    }
+  })
+
   async function createChart(): Promise<ApexCharts> {
     const chart = new ApexCharts(chartElement, {
       chart: {

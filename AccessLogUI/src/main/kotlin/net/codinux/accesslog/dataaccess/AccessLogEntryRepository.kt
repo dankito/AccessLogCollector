@@ -5,7 +5,7 @@ import io.quarkus.panache.common.Sort
 import jakarta.inject.Singleton
 import jakarta.transaction.Transactional
 import net.codinux.accesslog.api.dto.AccessLogEntryFilter
-import net.codinux.accesslog.api.dto.GetDistributionsfilter
+import net.codinux.accesslog.api.dto.GetDistributionsFilter
 import net.codinux.accesslog.dataaccess.entities.AccessLogEntryEntity
 import net.codinux.accesslog.model.PropertyDistribution
 
@@ -23,19 +23,19 @@ class AccessLogEntryRepository : PanacheRepository<AccessLogEntryEntity> {
             .list()
 
 
-    fun getCountryDistribution(filter: GetDistributionsfilter): List<PropertyDistribution> =
+    fun getCountryDistribution(filter: GetDistributionsFilter): List<PropertyDistribution> =
         getPropertyDistribution("location.country", filter)
 
-    fun getCityDistribution(filter: GetDistributionsfilter): List<PropertyDistribution> =
+    fun getCityDistribution(filter: GetDistributionsFilter): List<PropertyDistribution> =
         getPropertyDistribution("location.city", filter)
 
-    fun getIpDistribution(filter: GetDistributionsfilter): List<PropertyDistribution> =
+    fun getIpDistribution(filter: GetDistributionsFilter): List<PropertyDistribution> =
         getPropertyDistribution("callerIpAddress", filter)
 
-    fun getUserAgentDistribution(filter: GetDistributionsfilter): List<PropertyDistribution> =
+    fun getUserAgentDistribution(filter: GetDistributionsFilter): List<PropertyDistribution> =
         getPropertyDistribution("userAgent", filter)
 
-    fun getPathDistribution(filter: GetDistributionsfilter): List<PropertyDistribution> =
+    fun getPathDistribution(filter: GetDistributionsFilter): List<PropertyDistribution> =
         getPropertyDistribution("path", filter)
 
     // TODO: does not work, statusCode Long cannot be mapped to String PropertyDistribution.value
@@ -43,7 +43,7 @@ class AccessLogEntryRepository : PanacheRepository<AccessLogEntryEntity> {
 //        getPropertyDistribution("statusCode")
 
     @Transactional
-    internal fun getPropertyDistribution(propertyName: String, filter: GetDistributionsfilter): List<PropertyDistribution> {
+    internal fun getPropertyDistribution(propertyName: String, filter: GetDistributionsFilter): List<PropertyDistribution> {
         var query = "SELECT $propertyName AS value, COUNT(*) as count FROM AccessLogEntryEntity"
         val parameters = mutableMapOf<String, Any>()
 
@@ -82,7 +82,7 @@ class AccessLogEntryRepository : PanacheRepository<AccessLogEntryEntity> {
             .list()
     }
 
-    private val GetDistributionsfilter.isAnyFilterSet: Boolean
+    private val GetDistributionsFilter.isAnyFilterSet: Boolean
         get() = this.excludedIPs.isNotEmpty() || this.excludedCountries.isNotEmpty() || this.excludedCities.isNotEmpty()
                 || this.userAgentFilter != null
 
