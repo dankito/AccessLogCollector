@@ -8,7 +8,7 @@ import net.codinux.log.logger
 class AccessLogFilterParser {
 
     companion object {
-        private val FilterFieldsRegex = Regex("""([a-zA]+)(!)?=([A-Za-z0-9 .,-]+);?""", RegexOption.MULTILINE)
+        private val FilterFieldsRegex = Regex("""([a-zA]+)(!)?=([A-Za-z0-9 .,/?%-]+);?""", RegexOption.MULTILINE)
     }
 
 
@@ -30,10 +30,12 @@ class AccessLogFilterParser {
         val ipsToMatch = mutableListOf<String>()
         val countriesToMatch = mutableListOf<String>()
         val citiesToMatch = mutableListOf<String>()
+        val pathsToMatch = mutableListOf<String>()
 
         val excludedIps = mutableListOf<String>()
         val excludedCountries = mutableListOf<String>()
         val excludedCities = mutableListOf<String>()
+        val excludedPaths = mutableListOf<String>()
 
         var userAgentFilter: String? = null
         var excludeUserAgentFilter: String? = null
@@ -47,6 +49,7 @@ class AccessLogFilterParser {
                 "ip" -> addMatch(exclude, value, ipsToMatch, excludedIps)
                 "country" -> addMatch(exclude, value, countriesToMatch, excludedCountries)
                 "city" -> addMatch(exclude, value, citiesToMatch, excludedCities)
+                "path" -> addMatch(exclude, value, pathsToMatch, excludedPaths)
                 "userAgent" -> {
                     if (exclude) { // actually we should check if value is already checked and emit a warning if value gets set another time
                         excludeUserAgentFilter = value
@@ -58,8 +61,8 @@ class AccessLogFilterParser {
         }
 
         return AccessLogEntryFilter(0, 100,
-            ipsToMatch, countriesToMatch, citiesToMatch,
-            excludedIps, excludedCountries, excludedCities,
+            ipsToMatch, countriesToMatch, citiesToMatch, pathsToMatch,
+            excludedIps, excludedCountries, excludedCities, excludedPaths,
             userAgentFilter, excludeUserAgentFilter
         )
     }

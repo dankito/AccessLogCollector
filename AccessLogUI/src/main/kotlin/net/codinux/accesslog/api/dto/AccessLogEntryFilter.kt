@@ -38,35 +38,31 @@ data class AccessLogEntryFilter(
     @field:Parameter(description = "Cities to include", required = false, allowEmptyValue = true)
     var citiesToMatch: List<String> = emptyList(),
 
+    @field:QueryParam("matchPath")
+    @field:Separator(",")
+    @field:Parameter(description = "Paths to include", required = false, allowEmptyValue = true)
+    var pathsToMatch: List<String> = emptyList(),
+
 
     @field:QueryParam("excludeIp")
     @field:Separator(",")
-    @field:Parameter(
-        description = "IPs to exclude",
-        required = false,
-        allowEmptyValue = true,
-    )
+    @field:Parameter(description = "IPs to exclude", required = false, allowEmptyValue = true)
     var excludedIps: List<String> = emptyList(),
 
     @field:QueryParam("excludeCountry")
     @field:Separator(",")
-    @field:Parameter(
-        description = "Countries to exclude",
-        required = false,
-        allowEmptyValue = true,
-        explode = org.eclipse.microprofile.openapi.annotations.enums.Explode.TRUE
-    )
+    @field:Parameter(description = "Countries to exclude", required = false, allowEmptyValue = true)
     var excludedCountries: List<String> = emptyList(),
 
     @field:QueryParam("excludeCity")
     @field:Separator(",")
-    @field:Parameter(
-        description = "Cities to exclude",
-        required = false,
-        allowEmptyValue = true,
-        explode = org.eclipse.microprofile.openapi.annotations.enums.Explode.TRUE
-    )
+    @field:Parameter(description = "Cities to exclude", required = false, allowEmptyValue = true)
     var excludedCities: List<String> = emptyList(),
+
+    @field:QueryParam("excludePath")
+    @field:Separator(",")
+    @field:Parameter(description = "Paths to exclude", required = false, allowEmptyValue = true)
+    var excludedPaths: List<String> = emptyList(),
 
 
     @field:QueryParam("filterUserAgent")

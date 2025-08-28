@@ -41,6 +41,13 @@ class AccessLogFilterParserTest {
         assertThat(result::citiesToMatch).containsExactly("New York", "Hong Kong")
     }
 
+    @Test
+    fun valueContainsSlash() {
+        val result = underTest.parse("path=/robots.txt")
+
+        assertThat(result::pathsToMatch).containsExactly("/robots.txt")
+    }
+
 
     @Test
     fun oneMatchingClauseWithMultipleValues() {

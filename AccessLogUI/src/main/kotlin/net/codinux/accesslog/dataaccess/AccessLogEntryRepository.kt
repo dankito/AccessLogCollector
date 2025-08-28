@@ -59,6 +59,12 @@ class AccessLogEntryRepository : PanacheRepository<AccessLogEntryEntity> {
             parameters["citiesToMatch"] = filter.citiesToMatch
         }
 
+        if (filter.pathsToMatch.isNotEmpty()) {
+            if (parameters.isNotEmpty()) query += " AND"
+            query += " path LIKE :pathsToMatch"
+            parameters["pathsToMatch"] = filter.pathsToMatch.first().let { "%$it%" } // TODO: currently we only support one path filter
+        }
+
 
         if (filter.excludedIps.isNotEmpty()) {
             if (parameters.isNotEmpty()) query += " AND"
@@ -76,6 +82,12 @@ class AccessLogEntryRepository : PanacheRepository<AccessLogEntryEntity> {
             if (parameters.isNotEmpty()) query += " AND"
             query += " location.city NOT IN :excludedCities"
             parameters["excludedCities"] = filter.excludedCities
+        }
+
+        if (filter.excludedPaths.isNotEmpty()) {
+            if (parameters.isNotEmpty()) query += " AND"
+            query += " path NOT LIKE :excludedPaths"
+            parameters["excludedPaths"] = filter.excludedPaths.first().let { "%$it%" } // TODO: currently we only support one path filter
         }
 
 
@@ -96,9 +108,9 @@ class AccessLogEntryRepository : PanacheRepository<AccessLogEntryEntity> {
     }
 
     private val AccessLogEntryFilter.isAnyFilterSet: Boolean
-        get() = this.ipsToMatch.isNotEmpty() || this.countriesToMatch.isNotEmpty() || this.citiesToMatch.isNotEmpty()
-            || this.excludedIps.isNotEmpty() || this.excludedCountries.isNotEmpty() || this.excludedCities.isNotEmpty()
-                || this.userAgentFilter != null
+        get() = this.ipsToMatch.isNotEmpty() || this.countriesToMatch.isNotEmpty() || this.citiesToMatch.isNotEmpty() || this.pathsToMatch.isNotEmpty()
+            || this.excludedIps.isNotEmpty() || this.excludedCountries.isNotEmpty() || this.excludedCities.isNotEmpty() || this.excludedPaths.isNotEmpty()
+                || this.userAgentFilter != null || this.excludeUserAgentFilter != null
 
 
     fun getCountryDistribution(filter: GetDistributionsFilter): List<PropertyDistribution> =
