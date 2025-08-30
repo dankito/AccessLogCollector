@@ -38,10 +38,10 @@ open class LogFieldParser {
     }
 
 
-    open fun parseLocalTime(group: MatchGroup): Instant? =
-        parseLocalTime(group.value)
+    open fun parseCommonLogFormatLocalTime(group: MatchGroup): Instant? =
+        parseCommonLogFormatLocalTime(group.value)
 
-    open fun parseLocalTime(localTime: String): Instant? {
+    open fun parseCommonLogFormatLocalTime(localTime: String): Instant? {
         val match = CommonLogFormatLocalTimestampRegex.find(localTime) ?: return null
         val groups = match.groupValues
 

@@ -34,7 +34,7 @@ open class CommonLogFormatParser(
 
         val groups = match.groups
 
-        val timestamp = fieldParser.parseLocalTime(groups["timestamp"]!!) ?: return null
+        val timestamp = fieldParser.parseCommonLogFormatLocalTime(groups["timestamp"]!!) ?: return null
         val (httpMethod, path, httpVersion) = fieldParser.parseRequestLine(groups["requestLine"]!!) ?: return null
 
         return CommonLogFormat(

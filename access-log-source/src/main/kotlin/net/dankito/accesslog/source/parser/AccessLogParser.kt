@@ -24,7 +24,7 @@ open class AccessLogParser(
         val match = logRegex.find(logLine) ?: return null
         val groups = match.groupValues
 
-        val timestamp = fieldParser.parseLocalTime(groups[3]) ?: return null
+        val timestamp = fieldParser.parseCommonLogFormatLocalTime(groups[3]) ?: return null
 
         return AccessLogEntry(
             timestamp = timestamp,
