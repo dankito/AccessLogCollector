@@ -38,15 +38,15 @@ open class CommonLogFormatParser(
         val (httpMethod, path, httpVersion) = fieldParser.parseRequestLine(groups["requestLine"]!!) ?: return null
 
         return CommonLogFormat(
-            remoteHost = groups["remoteHost"]!!.value,
+            clientIpOrDomain = groups["remoteHost"]!!.value,
             ident = fieldParser.nullIfMissing(groups["ident"]),
             basicAuthUsername = fieldParser.nullIfMissing(groups["authuser"]),
             timestamp = timestamp,
             httpMethod = httpMethod,
             path = path,
             httpVersion = httpVersion,
-            httpStatusCode = groups["status"]!!.value.toInt(),
-            bytesSentToClient = fieldParser.nullIfMissing(groups["bytesSent"])?.toLong(),
+            responseStatusCode = groups["status"]!!.value.toInt(),
+            responseBodyBytes = fieldParser.nullIfMissing(groups["bytesSent"])?.toLong(),
             restOfLine = groups["remainder"]?.value,
             parsedLogLine = logLine,
         )

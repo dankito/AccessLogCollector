@@ -71,7 +71,7 @@ class AccessLogService(
 
     private fun saveAccessLogs(source: AccessLogSourceWithEntity, accessLogs: List<AccessLogEntry>) =
         repository.saveAll(accessLogs.map {
-            val geoInformation = ipService.getGeoInformation(it.callerIpAddress)
+            val geoInformation = ipService.getGeoInformation(it.clientIpOrDomain)
             mapper.mapAccessLogEntry(it, geoInformation, source.entity)
         })
 

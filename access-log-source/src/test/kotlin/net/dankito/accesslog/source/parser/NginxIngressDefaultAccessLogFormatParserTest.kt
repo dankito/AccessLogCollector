@@ -20,7 +20,7 @@ class NginxIngressDefaultAccessLogFormatParserTest {
 
         assertThat(result).isNotNull()
 
-        assertThat(result!!::remoteHost).isEqualByComparingTo(TestData.NginxIngressAccessLogRemoteHost)
+        assertThat(result!!::clientIpOrDomain).isEqualByComparingTo(TestData.NginxIngressAccessLogClientIp)
         assertThat(result::basicAuthUsername).isEqualTo(TestData.NginxIngressAccessLogBasicAuthUser)
         assertThat(result::timestamp).isEqualTo(TestData.NginxIngressAccessLogTimestamp)
 
@@ -28,8 +28,8 @@ class NginxIngressDefaultAccessLogFormatParserTest {
         assertThat(result::path).isEqualTo(TestData.NginxIngressAccessLogPath)
         assertThat(result::httpVersion).isEqualTo(TestData.NginxIngressAccessLogHttpVersion)
 
-        assertThat(result::httpStatusCode).isEqualTo(TestData.NginxIngressAccessLogHttpStatus)
-        assertThat(result::bytesSentToClient).isEqualTo(TestData.NginxIngressAccessLogBytesSent)
+        assertThat(result::responseStatusCode).isEqualTo(TestData.NginxIngressAccessLogHttpStatus)
+        assertThat(result::responseBodyBytes).isEqualTo(TestData.NginxIngressAccessLogBytesSent)
 
         assertThat(result::httpReferer).isEqualTo(TestData.NginxIngressAccessLogHttpReferer)
         assertThat(result::userAgent).isEqualTo(TestData.NginxIngressAccessLogUserAgent)

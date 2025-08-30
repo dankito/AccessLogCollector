@@ -5,22 +5,110 @@ import net.dankito.datetime.format.pattern.DateTimeComponentFormatter
 import net.dankito.datetime.format.pattern.DateTimeFormatPatternParser
 
 data class AccessLogEntry(
+    /**
+     * The time that the request was received.
+     * Mostly parsed from Common Log Format Local timestamp, e.g. `29/Aug/2025:15:40:22 +0000`.
+     *
+     * Nginx: `$time_local` (`$time_iso8601`)
+     * Apache: `%t`
+     */
     val timestamp: Instant,
 
-    val callerIpAddress: String,
-    val userAgent: String? = null,
-    val path: String,
-    val statusCode: Int,
+    /**
+     * The IP address of the client (remote host) which made the request to the server.
+     * Only in rare cases reverse DNS lookup is enabled the domain of the client.
+     *
+     * Nginx: `$remote_addr`
+     * Apache: `%h`
+     */
+    val clientIpOrDomain: String,
 
-    val username: String? = null,
+    /**
+     * The HTTP method like `GET`, `POST`, `DELETE`.
+     *
+     * Parsed from request line (e.g. "GET /index.html HTTP/1.1"):
+     * Nginx: `$request`
+     * Apache: `%r`
+     */
+    val httpMethod: String,
+    /**
+     * The path part of URL that has been requested like `/index.html`, `/api/v1/users`.
+     *
+     * Parsed from request line (e.g. "GET /index.html HTTP/1.1"):
+     * Nginx: `$request`
+     * Apache: `%r`
+     */
+    val path: String,
+    /**
+     * The HTTP version `1.1`, `2.0`.
+     *
+     * Parsed from request line (e.g. "GET /index.html HTTP/1.1"):
+     * Nginx: `$request`
+     * Apache: `%r`
+     */
+    val httpVersion: String,
+
+    /**
+     * Value of User-Agent HTTP request header. This is the identifying information that the client reports about itself.
+     *
+     * Nginx: `$http_user_agent`
+     * Apache: `%{User-agent}i`
+     */
+    val userAgent: String? = null,
+    /**
+     * The "Referer" (sic) HTTP request header = The URL which linked the user to your site. (Optional)
+     *
+     * Nginx: `$http_referer`
+     * Apache: `%{Referer}i`
+     */
+    val httpReferer: String?,
+
+    /**
+     * Username from Basic authentication. Only set if basic auth is used.
+     *
+     * Nginx: `$remote_user`
+     * Apache: %u
+     */
+    val basicAuthUsername: String?,
+
+    /**
+     * The [RFC 1413 identity](https://en.wikipedia.org/wiki/Ident_Protocol) of the client  determined by identd on the clients machine.
+     * This information is highly unreliable and should almost never be used except on tightly controlled internal networks.
+     * Most web servers will not even attempt to determine this information.
+     *
+     * Nginx: Always missing, there's even no variable for it.
+     * Apache: `%l`
+     */
+    val ident: String? = null,
+
+    /**
+     * The HTTP status code returned to the client, e.g. `200`, `404`.
+     *
+     * Nginx: `$status`
+     * Apache: `%>s`
+     */
+    val responseStatusCode: Int,
+
+    /**
+     * Number of bytes sent to client, not counting the response header.
+     *
+     * Is null in cases like
+     * - no body has been returned to client,
+     * - the request is aborted before any response is sent,
+     * - an error occurs before response body is generated (e.g. TLS handshake failure, request blocked, malformed header).
+     *
+     * Nginx: `$body_bytes_sent`
+     * Apache: `%b`
+     */
+    val responseBodyBytes: Long? = null,
+
     val upstream: String? = null,
-    val bytesSent: Long? = null,
 ) {
     companion object {
         private val toStringDateTimeFormatter = DateTimeFormatPatternParser.Default.parse("dd.MM.yyyy HH:mm:ss")
     }
 
     override fun toString() = timestamp.toLocalDateTimeAtSystemTimeZone().let { date ->
-        "${DateTimeComponentFormatter.Default.format(date, toStringDateTimeFormatter)} $callerIpAddress $path ${userAgent ?: "-"}"
+        "${DateTimeComponentFormatter.Default.format(date, toStringDateTimeFormatter)} $clientIpOrDomain $path ${userAgent ?: "-"}"
     }
 }

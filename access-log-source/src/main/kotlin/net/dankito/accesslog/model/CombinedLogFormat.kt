@@ -3,7 +3,7 @@ package net.dankito.accesslog.model
 import net.dankito.datetime.Instant
 
 open class CombinedLogFormat(
-    remoteHost: String,
+    clientIpOrDomain: String,
     ident: String?,
     basicAuthUsername: String?,
     timestamp: Instant,
@@ -12,8 +12,8 @@ open class CombinedLogFormat(
     path: String,
     httpVersion: String,
 
-    httpStatusCode: Int,
-    bytesSentToClient: Long?,
+    responseStatusCode: Int,
+    responseBodyBytes: Long?,
 
     /**
      * The "Referer" (sic) HTTP request header = The URL which linked the user to your site. (Optional)
@@ -26,4 +26,4 @@ open class CombinedLogFormat(
 
     restOfLine: String? = null,
     parsedLogLine: String,
-) : CommonLogFormat(remoteHost, ident, basicAuthUsername, timestamp, httpMethod, path, httpVersion, httpStatusCode, bytesSentToClient, restOfLine, parsedLogLine)
+) : CommonLogFormat(clientIpOrDomain, ident, basicAuthUsername, timestamp, httpMethod, path, httpVersion, responseStatusCode, responseBodyBytes, restOfLine, parsedLogLine)

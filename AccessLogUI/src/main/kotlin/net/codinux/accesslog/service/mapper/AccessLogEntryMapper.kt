@@ -20,8 +20,8 @@ class AccessLogEntryMapper {
 
     fun mapAccessLogEntry(entry: AccessLogEntry, geo: IpGeoInformation?, source: AccessLogSourceEntity) = AccessLogEntryEntity(
         entry.timestamp.toJavaInstant(),
-        entry.callerIpAddress, entry.userAgent, entry.path, entry.statusCode,
-        entry.username, entry.upstream, entry.bytesSent,
+        entry.clientIpOrDomain, entry.userAgent, entry.path, entry.responseStatusCode,
+        entry.basicAuthUsername, entry.upstream, entry.responseBodyBytes,
         geo?.let { mapLocation(it) },
         source,
     )

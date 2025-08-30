@@ -43,7 +43,7 @@ open class NginxIngressDefaultAccessLogFormatParser(
         val (httpMethod, path, httpVersion) = fieldParser.parseRequestLine(groups["requestLine"]!!) ?: return null
 
         return NginxIngressDefaultAccessLogFormatEntry(
-            remoteHost = groups["remoteHost"]!!.value,
+            clientIpOrDomain = groups["remoteHost"]!!.value,
             basicAuthUsername = fieldParser.nullIfMissing(groups["authuser"]),
             timestamp = timestamp,
 
@@ -51,8 +51,8 @@ open class NginxIngressDefaultAccessLogFormatParser(
             path = path,
             httpVersion = httpVersion,
 
-            httpStatusCode = groups["status"]!!.value.toInt(),
-            bytesSentToClient = fieldParser.nullIfMissing(groups["bytesSent"])?.toLong(),
+            responseStatusCode = groups["status"]!!.value.toInt(),
+            responseBodyBytes = fieldParser.nullIfMissing(groups["bytesSent"])?.toLong(),
             httpReferer = fieldParser.nullIfMissing(groups["referer"]),
             userAgent = fieldParser.nullIfMissing(groups["userAgent"]),
 

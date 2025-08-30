@@ -28,15 +28,21 @@ open class AccessLogParser(
 
         return AccessLogEntry(
             timestamp = timestamp,
+            clientIpOrDomain = groups[1],
 
-            callerIpAddress = groups[1],
-            userAgent = groups[10].takeUnless { it == "-" },
+            httpMethod = groups[4],
             path = groups[5],
-            statusCode = groups[7].toInt(),
+            httpVersion = groups[6].substringAfter("HTTP/"),
 
-            username = groups[2].takeUnless { it == "-" },
+            userAgent = groups[10].takeUnless { it == "-" },
+            httpReferer = groups[9].takeUnless { it == "-" },
+            basicAuthUsername = groups[2].takeUnless { it == "-" },
+            ident = null,
+
+            responseStatusCode = groups[7].toInt(),
+            responseBodyBytes = groups[8].toLong(),
+
             upstream = null, // TODO
-            bytesSent = groups[8].toLong(),
         )
     }
 

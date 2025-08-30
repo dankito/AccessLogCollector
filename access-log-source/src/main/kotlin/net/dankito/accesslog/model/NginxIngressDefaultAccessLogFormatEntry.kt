@@ -8,7 +8,7 @@ data class NginxIngressDefaultAccessLogFormatEntry(
      * $remote_addr
      * Client’s IP address.
      */
-    val remoteHost: String,
+    val clientIpOrDomain: String,
 
     /**
      * $remote_user
@@ -24,8 +24,29 @@ data class NginxIngressDefaultAccessLogFormatEntry(
      */
     val timestamp: Instant,
 
+    /**
+     * The HTTP method like `GET`, `POST`, `DELETE`.
+     *
+     * Parsed from request line (e.g. "GET /index.html HTTP/1.1"):
+     * Nginx: `$request`
+     * Apache: `%r`
+     */
     val httpMethod: String,
+    /**
+     * The path part of URL that has been requested like `/index.html`, `/api/v1/users`.
+     *
+     * Parsed from request line (e.g. "GET /index.html HTTP/1.1"):
+     * Nginx: `$request`
+     * Apache: `%r`
+     */
     val path: String,
+    /**
+     * The HTTP version `1.1`, `2.0`.
+     *
+     * Parsed from request line (e.g. "GET /index.html HTTP/1.1"):
+     * Nginx: `$request`
+     * Apache: `%r`
+     */
     val httpVersion: String,
 
     /**
@@ -33,13 +54,18 @@ data class NginxIngressDefaultAccessLogFormatEntry(
      * HTTP response status code.
      * E.g. `200`.
      */
-    val httpStatusCode: Int,
+    val responseStatusCode: Int,
 
     /**
      * $body_bytes_sent
-     * Number of bytes sent to client (excluding headers).
+     * Number of bytes sent to client, not counting the response header.
+     *
+     * Is null in cases like
+     * - no body has been returned to client,
+     * - the request is aborted before any response is sent,
+     * - an error occurs before response body is generated (e.g. TLS handshake failure, request blocked, malformed header).
      */
-    val bytesSentToClient: Long? = null,
+    val responseBodyBytes: Long? = null,
 
     val httpReferer: String? = null,
 

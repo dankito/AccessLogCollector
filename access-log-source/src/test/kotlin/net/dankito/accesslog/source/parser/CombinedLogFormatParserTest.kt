@@ -21,7 +21,7 @@ class CombinedLogFormatParserTest {
 
         assertThat(result).isNotNull()
 
-        assertThat(result!!::remoteHost).isEqualTo("127.0.0.1")
+        assertThat(result!!::clientIpOrDomain).isEqualTo("127.0.0.1")
         assertThat(result::ident).isNull()
         assertThat(result::basicAuthUsername).isEqualTo("frank")
         assertThat(result::timestamp).isEqualTo(LocalDateTime(2000, Month.October, 10, 20, 55, 36).toInstantAtUtc())
@@ -30,8 +30,8 @@ class CombinedLogFormatParserTest {
         assertThat(result::path).isEqualTo("/apache_pb.gif")
         assertThat(result::httpVersion).isEqualTo("1.0")
 
-        assertThat(result::httpStatusCode).isEqualTo(200)
-        assertThat(result::bytesSentToClient).isEqualTo(2326)
+        assertThat(result::responseStatusCode).isEqualTo(200)
+        assertThat(result::responseBodyBytes).isEqualTo(2326)
 
         assertThat(result::httpReferer).isEqualTo("http://www.example.com/start.html")
 
@@ -45,7 +45,7 @@ class CombinedLogFormatParserTest {
 
         assertThat(result).isNotNull()
 
-        assertThat(result!!::remoteHost).isEqualByComparingTo(TestData.NginxIngressAccessLogRemoteHost)
+        assertThat(result!!::clientIpOrDomain).isEqualByComparingTo(TestData.NginxIngressAccessLogClientIp)
         assertThat(result::ident).isNull()
         assertThat(result::basicAuthUsername).isEqualTo(TestData.NginxIngressAccessLogBasicAuthUser)
         assertThat(result::timestamp).isEqualTo(TestData.NginxIngressAccessLogTimestamp)
@@ -54,8 +54,8 @@ class CombinedLogFormatParserTest {
         assertThat(result::path).isEqualTo(TestData.NginxIngressAccessLogPath)
         assertThat(result::httpVersion).isEqualTo(TestData.NginxIngressAccessLogHttpVersion)
 
-        assertThat(result::httpStatusCode).isEqualTo(TestData.NginxIngressAccessLogHttpStatus)
-        assertThat(result::bytesSentToClient).isEqualTo(TestData.NginxIngressAccessLogBytesSent)
+        assertThat(result::responseStatusCode).isEqualTo(TestData.NginxIngressAccessLogHttpStatus)
+        assertThat(result::responseBodyBytes).isEqualTo(TestData.NginxIngressAccessLogBytesSent)
 
         assertThat(result::httpReferer).isEqualTo(TestData.NginxIngressAccessLogHttpReferer)
         assertThat(result::userAgent).isEqualTo(TestData.NginxIngressAccessLogUserAgent)

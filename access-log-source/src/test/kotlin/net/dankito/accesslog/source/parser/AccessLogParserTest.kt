@@ -24,14 +24,14 @@ class AccessLogParserTest {
     private fun assertAccessLogEntry(result: AccessLogEntry?) {
         assertThat(result).isNotNull()
 
-        assertThat(result!!.callerIpAddress).isEqualByComparingTo(TestData.NginxIngressAccessLogRemoteHost)
-        assertThat(result.username).isEqualTo(TestData.NginxIngressAccessLogBasicAuthUser)
-        assertThat(result.timestamp).isEqualTo(TestData.NginxIngressAccessLogTimestamp)
+        assertThat(result!!::clientIpOrDomain).isEqualByComparingTo(TestData.NginxIngressAccessLogClientIp)
+        assertThat(result::basicAuthUsername).isEqualTo(TestData.NginxIngressAccessLogBasicAuthUser)
+        assertThat(result::timestamp).isEqualTo(TestData.NginxIngressAccessLogTimestamp)
 
-        assertThat(result.path).isEqualTo(TestData.NginxIngressAccessLogPath)
+        assertThat(result::path).isEqualTo(TestData.NginxIngressAccessLogPath)
 
-        assertThat(result.statusCode).isEqualTo(TestData.NginxIngressAccessLogHttpStatus)
-        assertThat(result.userAgent).isEqualTo(TestData.NginxIngressAccessLogUserAgent)
+        assertThat(result::responseStatusCode).isEqualTo(TestData.NginxIngressAccessLogHttpStatus)
+        assertThat(result::userAgent).isEqualTo(TestData.NginxIngressAccessLogUserAgent)
     }
 
 }
