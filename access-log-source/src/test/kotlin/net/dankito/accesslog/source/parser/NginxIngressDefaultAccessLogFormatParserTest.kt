@@ -34,11 +34,11 @@ class NginxIngressDefaultAccessLogFormatParserTest {
         assertThat(result::httpReferer).isEqualTo(TestData.NginxIngressAccessLogHttpReferer)
         assertThat(result::userAgent).isEqualTo(TestData.NginxIngressAccessLogUserAgent)
 
-        assertThat(result::upstream).isNotNull()
-        assertThat(result.upstream!!::requestLength).isEqualTo(353)
-        assertThat(result.upstream::requestDuration).isEqualTo(9.milliseconds)
+        assertThat(result::requestLength).isEqualTo(353)
+        assertThat(result::requestDuration).isEqualTo(9.milliseconds)
 
-        assertThat(result.upstream::upstreamName).isEqualTo("monitoring-loki-3100")
+        assertThat(result::upstream).isNotNull()
+        assertThat(result.upstream!!::upstreamName).isEqualTo("monitoring-loki-3100")
         assertThat(result.upstream::alternativeUpstreamName).isNull()
         assertThat(result.upstream::upstreamAddress).isEqualTo("10.244.2.144:3100")
         assertThat(result.upstream::upstreamResponseLength).isEqualTo(6)

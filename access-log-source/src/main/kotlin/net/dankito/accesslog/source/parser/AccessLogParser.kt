@@ -42,6 +42,8 @@ open class AccessLogParser(
             responseStatusCode = groups[7].toInt(),
             responseBodyBytes = groups[8].toLong(),
 
+            requestLength = null,
+            requestDuration = null,
             upstream = null, // TODO
         )
     }

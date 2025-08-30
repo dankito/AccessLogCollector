@@ -71,6 +71,20 @@ data class NginxIngressDefaultAccessLogFormatEntry(
 
     val userAgent: String? = null,
 
+    /**
+     * Number of bytes of the received request including request line, header, and request body.
+     *
+     * Nginx: `$request_length`
+     */
+    val requestLength: Long,
+
+    /**
+     * Time elapsed since first byte read from the client to last byte sent.
+     *
+     * Nginx: `$request_time`
+     */
+    val requestDuration: Duration,
+
     val upstream: UpstreamInfo? = null,
 
     val requestId: String,

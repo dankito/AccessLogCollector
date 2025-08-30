@@ -3,6 +3,7 @@ package net.dankito.accesslog.model
 import net.dankito.datetime.Instant
 import net.dankito.datetime.format.pattern.DateTimeComponentFormatter
 import net.dankito.datetime.format.pattern.DateTimeFormatPatternParser
+import kotlin.time.Duration
 
 data class AccessLogEntry(
     /**
@@ -101,6 +102,24 @@ data class AccessLogEntry(
      * Apache: `%b`
      */
     val responseBodyBytes: Long? = null,
+
+    /**
+     * Number of bytes of the received request including request line, header, and request body.
+     * Not available for all web servers (e.g. missing in Common Log Format and Combined Log Format).
+     *
+     * Nginx: `$request_length`
+     * Apache: Not available
+     */
+    val requestLength: Long? = null,
+
+    /**
+     * Time elapsed since first byte read from the client to last byte sent.
+     * Not available for all web servers (e.g. missing in Common Log Format and Combined Log Format).
+     *
+     * Nginx: `$request_time`
+     * Apache: Not available
+     */
+    val requestDuration: Duration? = null,
 
     val upstream: UpstreamInfo? = null,
 ) {
