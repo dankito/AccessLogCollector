@@ -73,14 +73,32 @@ open class NginxIngressDefaultAccessLogFormatParser(
         )
     }
 
-    private fun parseUpstream(groups: MatchGroupCollection) = UpstreamInfo(
-        upstreamName = groups["upstreamName"]!!.value,
-        alternativeUpstreamName = groups["alternativeUpstreamName"]?.value?.takeUnless { it.isBlank() },
-        upstreamAddress = groups["upstreamAddress"]?.value?.takeUnless { it.isBlank() },
+    protected open fun parseUpstream(groups: MatchGroupCollection): UpstreamInfo {
+        val upstreamName = cleanUpstreamName(groups["upstreamName"]!!.value)
+        val alternativeUpstreamName = groups["alternativeUpstreamName"]?.value?.takeUnless { it.isBlank() }?.let {
+            cleanUpstreamName(it)
+        }
 
-        upstreamResponseBytes = fieldParser.nullIfMissing(groups["upstreamResponseLength"])?.toLong(),
-        upstreamResponseDuration = fieldParser.parseDuration(groups["upstreamResponseTime"]),
-        upstreamHttpStatusCode = fieldParser.nullIfMissing(groups["upstreamStatus"])?.toInt(),
-    )
+        return UpstreamInfo(
+            upstreamName = upstreamName,
+            alternativeUpstreamName = alternativeUpstreamName,
+            upstreamAddress = groups["upstreamAddress"]?.value?.takeUnless { it.isBlank() },
+
+            upstreamResponseBytes = fieldParser.nullIfMissing(groups["upstreamResponseLength"])?.toLong(),
+            upstreamResponseDuration = fieldParser.parseDuration(groups["upstreamResponseTime"]),
+            upstreamHttpStatusCode = fieldParser.nullIfMissing(groups["upstreamStatus"])?.toInt(),
+        )
+    }
+
+    /**
+     * According to documentation upstream names start with `upstream-`. Never occurred in my environment,
+     * but to be on the safe side, removing `upstream-` prefix if any.
+     */
+    protected open fun cleanUpstreamName(upstreamName: String): String =
+        if (upstreamName.lowercase().startsWith(("upstream-"))) {
+            upstreamName.substring("upstream-".length)
+        } else {
+            upstreamName
+        }
 
 }
