@@ -54,6 +54,7 @@ open class CombinedLogFormatParser(
             referer = fieldParser.nullIfMissing(groups["referer"]),
             userAgent = fieldParser.nullIfMissing(groups["userAgent"]),
             restOfLine = groups["remainder"]?.value,
+            parsedLogLine = logLine,
         )
     }
 

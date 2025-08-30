@@ -48,6 +48,7 @@ open class CommonLogFormatParser(
             httpStatusCode = groups["status"]!!.value.toInt(),
             bytesSentToClient = fieldParser.nullIfMissing(groups["bytesSent"])?.toLong(),
             restOfLine = groups["remainder"]?.value,
+            parsedLogLine = logLine,
         )
     }
 

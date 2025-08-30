@@ -25,4 +25,5 @@ open class CombinedLogFormat(
     val userAgent: String?,
 
     restOfLine: String? = null,
-) : CommonLogFormat(remoteHost, ident, authenticatedUserName, timestamp, httpMethod, path, httpVersion, httpStatusCode, bytesSentToClient, restOfLine)
+    parsedLogLine: String,
+) : CommonLogFormat(remoteHost, ident, authenticatedUserName, timestamp, httpMethod, path, httpVersion, httpStatusCode, bytesSentToClient, restOfLine, parsedLogLine)

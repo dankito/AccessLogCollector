@@ -42,6 +42,7 @@ open class CommonLogFormat(
     val bytesSentToClient: Long?,
 
     val restOfLine: String? = null,
+    val parsedLogLine: String,
 ) {
     companion object {
         private val toStringDateTimeFormat = DateTimeFormatPatternParser.Default.parse("dd.MM.yy HH:mm")
