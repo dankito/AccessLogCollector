@@ -44,7 +44,10 @@ open class AccessLogParser(
 
             requestLength = null,
             requestDuration = null,
-            upstream = null, // TODO
+
+            requestId = null,
+
+            upstream = null,
         )
     }
 

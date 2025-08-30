@@ -85,9 +85,14 @@ data class NginxIngressDefaultAccessLogFormatEntry(
      */
     val requestDuration: Duration,
 
-    val upstream: UpstreamInfo? = null,
-
+    /**
+     * The value of the X-Request-ID HTTP header. If the header is not set, a randomly generated ID.
+     *
+     * Nginx Ingress: `$req_id`
+     */
     val requestId: String,
+
+    val upstream: UpstreamInfo? = null,
 
     val restOfLine: String? = null,
     val parsedLogLine: String,

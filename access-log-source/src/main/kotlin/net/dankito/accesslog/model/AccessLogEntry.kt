@@ -121,6 +121,14 @@ data class AccessLogEntry(
      */
     val requestDuration: Duration? = null,
 
+    /**
+     * The value of the X-Request-ID HTTP header. If the header is not set, a randomly generated ID.
+     * Not available for all web servers.
+     *
+     * Nginx Ingress: `$req_id`
+     */
+    val requestId: String? = null,
+
     val upstream: UpstreamInfo? = null,
 ) {
     companion object {
