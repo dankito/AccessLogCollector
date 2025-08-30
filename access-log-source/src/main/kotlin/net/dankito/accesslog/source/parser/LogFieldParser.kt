@@ -81,8 +81,8 @@ open class LogFieldParser {
     fun parseDuration(group: MatchGroup?): Duration? =
         parseDuration(group?.value)
 
-    fun parseDuration(durationString: String?): Duration? = durationString?.let {
-        val (seconds, milliseconds) = durationString.split('.', limit = 2).map { it.toInt() }
+    fun parseDuration(durationString: String?): Duration? = nullIfMissing(durationString)?.let {
+        val (seconds, milliseconds) = it.split('.', limit = 2).map { it.toInt() }
         (seconds * 1_000 + milliseconds).milliseconds
     }
 
