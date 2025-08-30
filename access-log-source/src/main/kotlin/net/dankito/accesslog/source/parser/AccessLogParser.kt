@@ -46,6 +46,7 @@ open class AccessLogParser(
             requestDuration = null,
 
             requestId = null,
+            hostName = null,
 
             upstream = null,
         )

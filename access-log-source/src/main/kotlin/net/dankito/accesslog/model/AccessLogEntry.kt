@@ -129,6 +129,16 @@ data class AccessLogEntry(
      */
     val requestId: String? = null,
 
+    /**
+     * Domain of the called URL, rarely available.
+     *
+     * Nginx: `$host` (`hostname`)
+     */
+    val hostName: String? = null,
+
+    /**
+     * When used as a proxy, information about the upstream. Currently only used for Nginx Ingress.
+     */
     val upstream: UpstreamInfo? = null,
 ) {
     companion object {

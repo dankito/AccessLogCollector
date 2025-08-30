@@ -92,6 +92,16 @@ data class NginxIngressDefaultAccessLogFormatEntry(
      */
     val requestId: String,
 
+    /**
+     * Domain of the called URL, rarely available.
+     *
+     * Nginx: `$host` (`hostname`)
+     */
+    val hostName: String? = null,
+
+    /**
+     * Information about the upstream.
+     */
     val upstream: UpstreamInfo? = null,
 
     val restOfLine: String? = null,
