@@ -45,6 +45,10 @@ class NginxIngressDefaultAccessLogFormatParserTest {
         assertThat(result.upstream::upstreamResponseDuration).isEqualTo(8.milliseconds)
         assertThat(result.upstream::upstreamHttpStatusCode).isEqualTo(200)
 
+        assertThat(result.upstream::ingressNamespace).isEqualTo("monitoring")
+        assertThat(result.upstream::serviceName).isEqualTo("loki")
+        assertThat(result.upstream::servicePort).isEqualTo("3100")
+
         assertThat(result::requestId).isEqualTo("457bee746f26354bc9fc4dbed3e1d680")
 
         assertThat(result.restOfLine).isNull()

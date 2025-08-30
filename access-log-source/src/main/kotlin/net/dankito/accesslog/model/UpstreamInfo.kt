@@ -20,8 +20,9 @@ data class UpstreamInfo(
     val alternativeUpstreamName: String? = null,
 
     /**
-     * The IP address and port (or the path to the domain socket) of the upstream server.
-     * If several servers were contacted during request processing, their addresses are separated by commas.
+     * The IP address and port like `10.244.1.42:8080` or `[2001:db8::1]:8080`
+     * (or the path to the domain socket like `unix:/var/run/backend.sock`) of the upstream server.
+     * If several servers were contacted during request processing, their addresses are separated by commas like `10.244.1.42:8080, 10.244.2.15:8080`.
      *
      * Can be empty if the upstream responded via a cached result (e.g. proxy_cache), or if the connection
      * was made but no address was recorded (rare, mostly misconfig).
@@ -50,4 +51,34 @@ data class UpstreamInfo(
      * Nginx Ingress: `$upstream_status`
      */
     val upstreamHttpStatusCode: Int? = null,
+
+    /**
+     * Namespace of the ingress.
+     * Only available for Nginx Ingress, parsed from [alternativeUpstreamName] or [upstreamName].
+     *
+     * Be aware that this is not very reliable as [upstreamName] separates namespace, serviceName and port by `-`,
+     * as well was namespace name, service name and port name may contain `-`. So if there are more than 3 dashes
+     * in upstreamName, we only can make an educated guess which parts belongs to namespace-, service- and port name.
+     */
+    val ingressNamespace: String? = null,
+
+    /**
+     * Name of the called Kubernetes service.
+     * Only available for Nginx Ingress, parsed from [alternativeUpstreamName] or [upstreamName].
+     *
+     * Be aware that this is not very reliable as [upstreamName] separates namespace, serviceName and port by `-`,
+     * as well was namespace name, service name and port name may contain `-`. So if there are more than 3 dashes
+     * in upstreamName, we only can make an educated guess which parts belongs to namespace-, service- and port name.
+     */
+    val serviceName: String? = null,
+
+    /**
+     * Port of the called Kubernetes service. Either port number or port name.
+     * Only available for Nginx Ingress, parsed from [alternativeUpstreamName] or [upstreamName].
+     *
+     * Be aware that this is not very reliable as [upstreamName] separates namespace, serviceName and port by `-`,
+     * as well was namespace name, service name and port name may contain `-`. So if there are more than 3 dashes
+     * in upstreamName, we only can make an educated guess which parts belongs to namespace-, service- and port name.
+     */
+    val servicePort: String? = null,
 )

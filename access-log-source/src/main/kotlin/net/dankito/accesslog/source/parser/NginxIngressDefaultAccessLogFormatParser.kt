@@ -79,6 +79,8 @@ open class NginxIngressDefaultAccessLogFormatParser(
             cleanUpstreamName(it)
         }
 
+        val (namespace, serviceName, servicePort) = parseIngressAndService(alternativeUpstreamName ?: upstreamName)
+
         return UpstreamInfo(
             upstreamName = upstreamName,
             alternativeUpstreamName = alternativeUpstreamName,
@@ -87,6 +89,10 @@ open class NginxIngressDefaultAccessLogFormatParser(
             upstreamResponseBytes = fieldParser.nullIfMissing(groups["upstreamResponseLength"])?.toLong(),
             upstreamResponseDuration = fieldParser.parseDuration(groups["upstreamResponseTime"]),
             upstreamHttpStatusCode = fieldParser.nullIfMissing(groups["upstreamStatus"])?.toInt(),
+
+            ingressNamespace = namespace,
+            serviceName = serviceName,
+            servicePort = servicePort,
         )
     }
 
@@ -100,5 +106,47 @@ open class NginxIngressDefaultAccessLogFormatParser(
         } else {
             upstreamName
         }
+
+    protected open fun parseIngressAndService(upstreamName: String): Triple<String?, String?, String?> {
+        val port = upstreamName.substringAfterLast('-')
+
+        val namespaceAndServiceName = upstreamName.substringBeforeLast('-')
+        val countDashes = namespaceAndServiceName.count { it == '-' }
+
+        return if (countDashes == 0) { // should never occur
+            Triple(null, null, null)
+        } else if (countDashes == 1) { // then it's obvious what is the namespace and what the servic name
+            val (namespace, serviceName) = namespaceAndServiceName.split('-')
+            Triple(namespace, serviceName, port)
+        } else {
+            // we got a little issue here: namespace as well service name may also contain '-', so we cannot say for sure
+            // what is the namespace and what the service name. So make an educated guess what's the namespace:
+            val knownNamespace = tryToGuessNamespaceName(namespaceAndServiceName)
+            if (knownNamespace != null) {
+                val serviceName = namespaceAndServiceName.substringAfter("${knownNamespace}-")
+                Triple(knownNamespace, serviceName, port)
+            } else {
+                // otherwise we simply assume the first part is the namespace. Not very reliable
+                val parts = namespaceAndServiceName.split('-')
+                Triple(parts[0], parts.drop(1).joinToString("-"), port)
+            }
+        }
+    }
+
+    protected open fun tryToGuessNamespaceName(nsAndService: String): String? = when {
+        nsAndService.startsWith("kube-") -> nsAndService.substring(0, nsAndService.indexOf('-', "kube-".length + 1))
+        nsAndService.startsWith("kubernetes-") -> nsAndService.substring(0, nsAndService.indexOf('-', "kubernetes-".length + 1))
+        nsAndService.startsWith("ingress-") -> nsAndService.substring(0, nsAndService.indexOf('-', "ingress-".length + 1))
+        else -> {
+            val parts = nsAndService.split('-')
+            val secondPart = parts[1]
+            // checks for common second parts, finds e.g. cert-manager, flux-system, postgres-operator, ...
+            if (secondPart in setOf("system", "operator", "manager")) {
+                parts.take(2).joinToString("-")
+            } else {
+                null
+            }
+        }
+    }
 
 }
