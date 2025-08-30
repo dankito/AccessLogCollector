@@ -21,19 +21,20 @@ class CommonLogFormatParserTest {
 
         assertThat(result).isNotNull()
 
-        assertThat(result!!.remoteHost).isEqualTo("127.0.0.1")
-        assertThat(result.ident).isEqualTo("ident")
-        assertThat(result.authenticatedUserName).isEqualTo("alice")
-        assertThat(result.timestamp).isEqualTo(LocalDateTime(2025, Month.May, 1, 7, 20, 10).toInstantAtUtc())
+        assertThat(result!!::remoteHost).isEqualTo("127.0.0.1")
+        assertThat(result::ident).isEqualTo("ident")
+        assertThat(result::basicAuthUsername).isEqualTo("alice")
+        assertThat(result::timestamp).isEqualTo(LocalDateTime(2025, Month.May, 1, 7, 20, 10).toInstantAtUtc())
 
-        assertThat(result.httpMethod).isEqualTo("GET")
-        assertThat(result.path).isEqualTo("/index.html")
-        assertThat(result.httpVersion).isEqualTo("1.1")
+        assertThat(result::httpMethod).isEqualTo("GET")
+        assertThat(result::path).isEqualTo("/index.html")
+        assertThat(result::httpVersion).isEqualTo("1.1")
 
-        assertThat(result.httpStatusCode).isEqualTo(200)
-        assertThat(result.bytesSentToClient).isEqualTo(9481)
+        assertThat(result::httpStatusCode).isEqualTo(200)
+        assertThat(result::bytesSentToClient).isEqualTo(9481)
 
-        assertThat(result.restOfLine).isEqualTo(null)
+        assertThat(result::restOfLine).isEqualTo(null)
+        assertThat(result::parsedLogLine).isEqualTo("127.0.0.1 ident alice [01/May/2025:07:20:10 +0000] \"GET /index.html HTTP/1.1\" 200 9481")
     }
 
     @Test
@@ -42,19 +43,20 @@ class CommonLogFormatParserTest {
 
         assertThat(result).isNotNull()
 
-        assertThat(result!!.remoteHost).isEqualByComparingTo(TestData.NginxIngressAccessLogRemoteHost)
-        assertThat(result.ident).isNull()
-        assertThat(result.authenticatedUserName).isEqualTo(TestData.NginxIngressAccessLogBasicAuthUser)
-        assertThat(result.timestamp).isEqualTo(TestData.NginxIngressAccessLogTimestamp)
+        assertThat(result!!::remoteHost).isEqualByComparingTo(TestData.NginxIngressAccessLogRemoteHost)
+        assertThat(result::ident).isNull()
+        assertThat(result::basicAuthUsername).isEqualTo(TestData.NginxIngressAccessLogBasicAuthUser)
+        assertThat(result::timestamp).isEqualTo(TestData.NginxIngressAccessLogTimestamp)
 
-        assertThat(result.httpMethod).isEqualTo(TestData.NginxIngressAccessLogHttpMethod)
-        assertThat(result.path).isEqualTo(TestData.NginxIngressAccessLogPath)
-        assertThat(result.httpVersion).isEqualTo(TestData.NginxIngressAccessLogHttpVersion)
+        assertThat(result::httpMethod).isEqualTo(TestData.NginxIngressAccessLogHttpMethod)
+        assertThat(result::path).isEqualTo(TestData.NginxIngressAccessLogPath)
+        assertThat(result::httpVersion).isEqualTo(TestData.NginxIngressAccessLogHttpVersion)
 
-        assertThat(result.httpStatusCode).isEqualTo(TestData.NginxIngressAccessLogHttpStatus)
-        assertThat(result.bytesSentToClient).isEqualTo(TestData.NginxIngressAccessLogBytesSent)
+        assertThat(result::httpStatusCode).isEqualTo(TestData.NginxIngressAccessLogHttpStatus)
+        assertThat(result::bytesSentToClient).isEqualTo(TestData.NginxIngressAccessLogBytesSent)
 
-        assertThat(result.restOfLine).isEqualTo("\"-\" \"Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/138.0.0.0 Safari/537.36,codinux Loki Client\" 353 0.009 [monitoring-loki-3100] [] 10.244.2.144:3100 6 0.008 200 457bee746f26354bc9fc4dbed3e1d680")
+        assertThat(result::restOfLine).isEqualTo("\"-\" \"Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/138.0.0.0 Safari/537.36,codinux Loki Client\" 353 0.009 [monitoring-loki-3100] [] 10.244.2.144:3100 6 0.008 200 457bee746f26354bc9fc4dbed3e1d680")
+        assertThat(result::parsedLogLine).isEqualTo(TestData.NginxIngressAccessLog)
     }
 
 }

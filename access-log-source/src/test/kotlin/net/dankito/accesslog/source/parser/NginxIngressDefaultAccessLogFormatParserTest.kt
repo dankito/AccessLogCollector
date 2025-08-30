@@ -1,0 +1,53 @@
+package net.dankito.accesslog.source.parser
+
+import assertk.assertThat
+import assertk.assertions.isEqualByComparingTo
+import assertk.assertions.isEqualTo
+import assertk.assertions.isNotNull
+import assertk.assertions.isNull
+import net.dankito.accesslog.test.TestData
+import kotlin.test.Test
+import kotlin.time.Duration.Companion.milliseconds
+
+class NginxIngressDefaultAccessLogFormatParserTest {
+
+    private val underTest = NginxIngressDefaultAccessLogFormatParser()
+
+
+    @Test
+    fun parseNginxIngressAccessLog() {
+        val result = underTest.parse(TestData.NginxIngressAccessLog)
+
+        assertThat(result).isNotNull()
+
+        assertThat(result!!::remoteHost).isEqualByComparingTo(TestData.NginxIngressAccessLogRemoteHost)
+        assertThat(result::basicAuthUsername).isEqualTo(TestData.NginxIngressAccessLogBasicAuthUser)
+        assertThat(result::timestamp).isEqualTo(TestData.NginxIngressAccessLogTimestamp)
+
+        assertThat(result::httpMethod).isEqualTo(TestData.NginxIngressAccessLogHttpMethod)
+        assertThat(result::path).isEqualTo(TestData.NginxIngressAccessLogPath)
+        assertThat(result::httpVersion).isEqualTo(TestData.NginxIngressAccessLogHttpVersion)
+
+        assertThat(result::httpStatusCode).isEqualTo(TestData.NginxIngressAccessLogHttpStatus)
+        assertThat(result::bytesSentToClient).isEqualTo(TestData.NginxIngressAccessLogBytesSent)
+
+        assertThat(result::httpReferer).isEqualTo(TestData.NginxIngressAccessLogHttpReferer)
+        assertThat(result::userAgent).isEqualTo(TestData.NginxIngressAccessLogUserAgent)
+
+        assertThat(result::requestLength).isEqualTo(353)
+        assertThat(result::requestDuration).isEqualTo(9.milliseconds)
+
+        assertThat(result::upstreamName).isEqualTo("monitoring-loki-3100")
+        assertThat(result::alternativeUpstreamName).isNull()
+        assertThat(result::upstreamAddress).isEqualTo("10.244.2.144:3100")
+        assertThat(result::upstreamResponseLength).isEqualTo(6)
+        assertThat(result::upstreamRequestDuration).isEqualTo(8.milliseconds)
+        assertThat(result::upstreamHttpStatusCode).isEqualTo(200)
+
+        assertThat(result::requestId).isEqualTo("457bee746f26354bc9fc4dbed3e1d680")
+
+        assertThat(result.restOfLine).isNull()
+        assertThat(result::parsedLogLine).isEqualTo(TestData.NginxIngressAccessLog)
+    }
+
+}

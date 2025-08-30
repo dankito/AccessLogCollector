@@ -20,7 +20,7 @@ open class CommonLogFormat(
     /**
      * The userid of the person requesting the document. Only set if HTTP basic auth is used.
      */
-    val authenticatedUserName: String?,
+    val basicAuthUsername: String?,
 
     /**
      * The time that the request was received.

@@ -21,7 +21,7 @@ open class CombinedLogFormatParser(
 
     companion object {
         val CombinedLogFormatRegex = Regex(
-            """^(?<remoteHost>(?:\d{1,3}\.){3}\d{1,3})\s(?<ident>\S+)\s(?<authuser>\S+)\s\[(?<timestamp>[^\]]+)\]\s"(?<requestLine>[^"]*)"\s(?<status>\d{3})\s(?<bytesSent>\d+|-)""" + // Common Log Format
+            """^(?<remoteHost>(?:\d{1,3}\.){3}\d{1,3})\s(?<ident>\S+)\s(?<authuser>\S+)\s\[(?<timestamp>[^\]]+)\]\s"(?<requestLine>[^"]*)"\s(?<status>\d{3})\s(?<bytesSent>-|\d+)""" + // Common Log Format
                     """\s"(?<referer>[^"]*)"\s"(?<userAgent>[^"]*)"(?:\s(?<remainder>.*))?""", // Combined Log Format extra fields
             RegexOption.MULTILINE
         )
@@ -44,14 +44,14 @@ open class CombinedLogFormatParser(
         return CombinedLogFormat(
             remoteHost = groups["remoteHost"]!!.value,
             ident = fieldParser.nullIfMissing(groups["ident"]),
-            authenticatedUserName = fieldParser.nullIfMissing(groups["authuser"]),
+            basicAuthUsername = fieldParser.nullIfMissing(groups["authuser"]),
             timestamp = timestamp,
             httpMethod = httpMethod,
             path = path,
             httpVersion = httpVersion,
             httpStatusCode = groups["status"]!!.value.toInt(),
             bytesSentToClient = fieldParser.nullIfMissing(groups["bytesSent"])?.toLong(),
-            referer = fieldParser.nullIfMissing(groups["referer"]),
+            httpReferer = fieldParser.nullIfMissing(groups["referer"]),
             userAgent = fieldParser.nullIfMissing(groups["userAgent"]),
             restOfLine = groups["remainder"]?.value,
             parsedLogLine = logLine,

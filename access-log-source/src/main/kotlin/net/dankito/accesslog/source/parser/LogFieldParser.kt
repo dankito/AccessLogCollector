@@ -6,6 +6,8 @@ import net.dankito.datetime.LocalDate
 import net.dankito.datetime.LocalDateTime
 import net.dankito.datetime.LocalTime
 import net.dankito.datetime.Month
+import kotlin.time.Duration
+import kotlin.time.Duration.Companion.milliseconds
 
 open class LogFieldParser {
 
@@ -76,11 +78,19 @@ open class LogFieldParser {
         }
     }
 
+    fun parseDuration(group: MatchGroup?): Duration? =
+        parseDuration(group?.value)
 
-    fun nullIfMissing(group: MatchGroup?): String? =
+    fun parseDuration(durationString: String?): Duration? = durationString?.let {
+        val (seconds, milliseconds) = durationString.split('.', limit = 2).map { it.toInt() }
+        (seconds * 1_000 + milliseconds).milliseconds
+    }
+
+
+    open fun nullIfMissing(group: MatchGroup?): String? =
         nullIfMissing(group?.value)
 
-    fun nullIfMissing(value: String?): String? =
+    open fun nullIfMissing(value: String?): String? =
         value?.takeUnless { it == "-" }
 
 }

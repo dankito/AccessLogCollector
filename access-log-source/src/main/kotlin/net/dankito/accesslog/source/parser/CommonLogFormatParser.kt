@@ -18,7 +18,7 @@ open class CommonLogFormatParser(
 
     companion object {
         val CommonLogFormatRegex = Regex(
-            """^(?<remoteHost>(?:\d{1,3}\.){3}\d{1,3})\s(?<ident>\S+)\s(?<authuser>\S+)\s\[(?<timestamp>[^\]]+)\]\s"(?<requestLine>[^"]*)"\s(?<status>\d{3})\s(?<bytesSent>\d+|-)(?:\s(?<remainder>.*))?""",
+            """^(?<remoteHost>(?:\d{1,3}\.){3}\d{1,3})\s(?<ident>\S+)\s(?<authuser>\S+)\s\[(?<timestamp>[^\]]+)\]\s"(?<requestLine>[^"]*)"\s(?<status>\d{3})\s(?<bytesSent>-|\d+)(?:\s(?<remainder>.*))?""",
             RegexOption.MULTILINE
         )
 
@@ -40,7 +40,7 @@ open class CommonLogFormatParser(
         return CommonLogFormat(
             remoteHost = groups["remoteHost"]!!.value,
             ident = fieldParser.nullIfMissing(groups["ident"]),
-            authenticatedUserName = fieldParser.nullIfMissing(groups["authuser"]),
+            basicAuthUsername = fieldParser.nullIfMissing(groups["authuser"]),
             timestamp = timestamp,
             httpMethod = httpMethod,
             path = path,

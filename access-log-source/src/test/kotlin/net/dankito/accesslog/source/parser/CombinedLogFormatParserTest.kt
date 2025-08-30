@@ -23,7 +23,7 @@ class CombinedLogFormatParserTest {
 
         assertThat(result!!::remoteHost).isEqualTo("127.0.0.1")
         assertThat(result::ident).isNull()
-        assertThat(result::authenticatedUserName).isEqualTo("frank")
+        assertThat(result::basicAuthUsername).isEqualTo("frank")
         assertThat(result::timestamp).isEqualTo(LocalDateTime(2000, Month.October, 10, 20, 55, 36).toInstantAtUtc())
 
         assertThat(result::httpMethod).isEqualTo("GET")
@@ -33,9 +33,10 @@ class CombinedLogFormatParserTest {
         assertThat(result::httpStatusCode).isEqualTo(200)
         assertThat(result::bytesSentToClient).isEqualTo(2326)
 
-        assertThat(result::referer).isEqualTo("http://www.example.com/start.html")
+        assertThat(result::httpReferer).isEqualTo("http://www.example.com/start.html")
 
         assertThat(result::restOfLine).isEqualTo(null)
+        assertThat(result::parsedLogLine).isEqualTo("127.0.0.1 - frank [10/Oct/2000:13:55:36 -0700] \"GET /apache_pb.gif HTTP/1.0\" 200 2326 \"http://www.example.com/start.html\" \"Mozilla/4.08 [en] (Win98; I ;Nav)\"")
     }
 
     @Test
@@ -46,7 +47,7 @@ class CombinedLogFormatParserTest {
 
         assertThat(result!!::remoteHost).isEqualByComparingTo(TestData.NginxIngressAccessLogRemoteHost)
         assertThat(result::ident).isNull()
-        assertThat(result::authenticatedUserName).isEqualTo(TestData.NginxIngressAccessLogBasicAuthUser)
+        assertThat(result::basicAuthUsername).isEqualTo(TestData.NginxIngressAccessLogBasicAuthUser)
         assertThat(result::timestamp).isEqualTo(TestData.NginxIngressAccessLogTimestamp)
 
         assertThat(result::httpMethod).isEqualTo(TestData.NginxIngressAccessLogHttpMethod)
@@ -56,10 +57,11 @@ class CombinedLogFormatParserTest {
         assertThat(result::httpStatusCode).isEqualTo(TestData.NginxIngressAccessLogHttpStatus)
         assertThat(result::bytesSentToClient).isEqualTo(TestData.NginxIngressAccessLogBytesSent)
 
-        assertThat(result::referer).isEqualTo(TestData.NginxIngressAccessLogHttpReferer)
+        assertThat(result::httpReferer).isEqualTo(TestData.NginxIngressAccessLogHttpReferer)
         assertThat(result::userAgent).isEqualTo(TestData.NginxIngressAccessLogUserAgent)
 
-        assertThat(result.restOfLine).isEqualTo("353 0.009 [monitoring-loki-3100] [] 10.244.2.144:3100 6 0.008 200 457bee746f26354bc9fc4dbed3e1d680")
+        assertThat(result::restOfLine).isEqualTo("353 0.009 [monitoring-loki-3100] [] 10.244.2.144:3100 6 0.008 200 457bee746f26354bc9fc4dbed3e1d680")
+        assertThat(result::parsedLogLine).isEqualTo(TestData.NginxIngressAccessLog)
     }
 
 }
