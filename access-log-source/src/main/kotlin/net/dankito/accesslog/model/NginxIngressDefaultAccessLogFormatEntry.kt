@@ -71,21 +71,7 @@ data class NginxIngressDefaultAccessLogFormatEntry(
 
     val userAgent: String? = null,
 
-    val requestLength: Long? = null,
-
-    val requestDuration: Duration?,
-
-    val upstreamName: String,
-
-    val alternativeUpstreamName: String? = null,
-
-    val upstreamAddress: String,
-
-    val upstreamResponseLength: Long? = null,
-
-    val upstreamRequestDuration: Duration,
-
-    val upstreamHttpStatusCode: Int,
+    val upstream: UpstreamInfo? = null,
 
     val requestId: String,
 

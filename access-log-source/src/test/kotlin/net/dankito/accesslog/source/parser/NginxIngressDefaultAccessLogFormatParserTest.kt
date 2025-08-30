@@ -34,15 +34,16 @@ class NginxIngressDefaultAccessLogFormatParserTest {
         assertThat(result::httpReferer).isEqualTo(TestData.NginxIngressAccessLogHttpReferer)
         assertThat(result::userAgent).isEqualTo(TestData.NginxIngressAccessLogUserAgent)
 
-        assertThat(result::requestLength).isEqualTo(353)
-        assertThat(result::requestDuration).isEqualTo(9.milliseconds)
+        assertThat(result::upstream).isNotNull()
+        assertThat(result.upstream!!::requestLength).isEqualTo(353)
+        assertThat(result.upstream::requestDuration).isEqualTo(9.milliseconds)
 
-        assertThat(result::upstreamName).isEqualTo("monitoring-loki-3100")
-        assertThat(result::alternativeUpstreamName).isNull()
-        assertThat(result::upstreamAddress).isEqualTo("10.244.2.144:3100")
-        assertThat(result::upstreamResponseLength).isEqualTo(6)
-        assertThat(result::upstreamRequestDuration).isEqualTo(8.milliseconds)
-        assertThat(result::upstreamHttpStatusCode).isEqualTo(200)
+        assertThat(result.upstream::upstreamName).isEqualTo("monitoring-loki-3100")
+        assertThat(result.upstream::alternativeUpstreamName).isNull()
+        assertThat(result.upstream::upstreamAddress).isEqualTo("10.244.2.144:3100")
+        assertThat(result.upstream::upstreamResponseLength).isEqualTo(6)
+        assertThat(result.upstream::upstreamRequestDuration).isEqualTo(8.milliseconds)
+        assertThat(result.upstream::upstreamHttpStatusCode).isEqualTo(200)
 
         assertThat(result::requestId).isEqualTo("457bee746f26354bc9fc4dbed3e1d680")
 

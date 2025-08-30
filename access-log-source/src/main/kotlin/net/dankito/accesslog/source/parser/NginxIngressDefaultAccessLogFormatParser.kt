@@ -2,6 +2,7 @@ package net.dankito.accesslog.source.parser
 
 import net.codinux.log.logger
 import net.dankito.accesslog.model.NginxIngressDefaultAccessLogFormatEntry
+import net.dankito.accesslog.model.UpstreamInfo
 
 /**
  * Parses the Nginx Ingress default access log format
@@ -56,15 +57,7 @@ open class NginxIngressDefaultAccessLogFormatParser(
             httpReferer = fieldParser.nullIfMissing(groups["referer"]),
             userAgent = fieldParser.nullIfMissing(groups["userAgent"]),
 
-            requestLength = fieldParser.nullIfMissing(groups["requestLength"])?.toLong(),
-            requestDuration = fieldParser.parseDuration(groups["requestTime"]),
-
-            upstreamName = groups["upstreamName"]!!.value,
-            alternativeUpstreamName = groups["alternativeUpstreamName"]?.value?.takeUnless { it.isBlank() },
-            upstreamAddress = groups["upstreamAddress"]!!.value,
-            upstreamResponseLength = fieldParser.nullIfMissing(groups["upstreamResponseLength"])?.toLong(),
-            upstreamRequestDuration = fieldParser.parseDuration(groups["upstreamResponseTime"])!!,
-            upstreamHttpStatusCode = groups["upstreamStatus"]!!.value.toInt(),
+            upstream = parseUpstream(groups),
 
             requestId = groups["requestId"]!!.value,
 
@@ -72,5 +65,17 @@ open class NginxIngressDefaultAccessLogFormatParser(
             parsedLogLine = logLine,
         )
     }
+
+    private fun parseUpstream(groups: MatchGroupCollection) = UpstreamInfo(
+        requestLength = fieldParser.nullIfMissing(groups["requestLength"])?.toLong(),
+        requestDuration = fieldParser.parseDuration(groups["requestTime"]),
+
+        upstreamName = groups["upstreamName"]!!.value,
+        alternativeUpstreamName = groups["alternativeUpstreamName"]?.value?.takeUnless { it.isBlank() },
+        upstreamAddress = groups["upstreamAddress"]!!.value,
+        upstreamResponseLength = fieldParser.nullIfMissing(groups["upstreamResponseLength"])?.toLong(),
+        upstreamRequestDuration = fieldParser.parseDuration(groups["upstreamResponseTime"])!!,
+        upstreamHttpStatusCode = groups["upstreamStatus"]!!.value.toInt(),
+    )
 
 }

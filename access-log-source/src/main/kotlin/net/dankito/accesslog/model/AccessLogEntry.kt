@@ -102,7 +102,7 @@ data class AccessLogEntry(
      */
     val responseBodyBytes: Long? = null,
 
-    val upstream: String? = null,
+    val upstream: UpstreamInfo? = null,
 ) {
     companion object {
         private val toStringDateTimeFormatter = DateTimeFormatPatternParser.Default.parse("dd.MM.yyyy HH:mm:ss")
