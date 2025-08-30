@@ -3,15 +3,14 @@ package net.dankito.accesslog.source.parser
 import net.codinux.log.logger
 import net.dankito.datetime.Instant
 import net.dankito.datetime.LocalDate
+import net.dankito.datetime.LocalDateTime
 import net.dankito.datetime.LocalTime
 import net.dankito.datetime.Month
-import net.dankito.datetime.OffsetDateTime
-import net.dankito.datetime.UtcOffset
 
 open class LogFieldParser {
 
     companion object {
-        val CommonLogFormatLocalTimestampRegex = Regex("""(\d\d)/([A-Za-z]{3})/(\d{4}):(\d\d):(\d\d):(\d\d) \+(\d\d)(\d\d)""")
+        val CommonLogFormatLocalTimestampRegex = Regex("""(\d\d)/([A-Za-z]{3})/(\d{4}):(\d\d):(\d\d):(\d\d) ([+-])(\d\d)(\d\d)""")
 
         val Default = LogFieldParser()
     }
@@ -50,11 +49,12 @@ open class LogFieldParser {
         val date = LocalDate(groups[3].toInt(), month, groups[1].toInt())
         val time = LocalTime(groups[4].toInt(), groups[5].toInt(), groups[6].toInt())
 
-        val utcOffsetHours = groups[7].toInt()
-        val utcOffsetMinutes = groups[8].toInt()
-        val dateTime = OffsetDateTime(date, time, UtcOffset(utcOffsetHours, utcOffsetMinutes))
+        val utcOffsetSign = if (groups[7] == "-") -1 else 1
+        val utcOffsetHours = groups[8].toInt() * utcOffsetSign
+        val utcOffsetMinutes = groups[9].toInt()
 
-        return dateTime.dateTime.toInstantAtUtc()
+        return LocalDateTime(date, time).toInstantAtUtc()
+            .minusHours(utcOffsetHours.toLong()).minusMinutes(utcOffsetMinutes.toLong() * utcOffsetSign)
     }
 
     open fun mapMonth(monthString: String): Month? = when (monthString) {
