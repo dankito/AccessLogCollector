@@ -4,7 +4,7 @@ import net.dankito.datetime.Instant
 import net.dankito.datetime.format.pattern.DateTimeComponentFormatter
 import net.dankito.datetime.format.pattern.DateTimeFormatPatternParser
 
-class CommonLogFormat(
+open class CommonLogFormat(
     /**
      * The IP address of the client (remote host) which made the request to the server.
      */
