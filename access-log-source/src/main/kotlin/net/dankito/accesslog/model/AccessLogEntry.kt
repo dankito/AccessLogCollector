@@ -140,6 +140,9 @@ data class AccessLogEntry(
      * When used as a proxy, information about the upstream. Currently only used for Nginx Ingress.
      */
     val upstream: UpstreamInfo? = null,
+
+    val restOfLine: String? = null,
+    val parsedLogLine: String,
 ) {
     companion object {
         private val toStringDateTimeFormatter = DateTimeFormatPatternParser.Default.parse("dd.MM.yyyy HH:mm:ss")

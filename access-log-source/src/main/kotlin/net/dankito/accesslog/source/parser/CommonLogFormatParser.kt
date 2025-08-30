@@ -1,7 +1,7 @@
 package net.dankito.accesslog.source.parser
 
 import net.codinux.log.logger
-import net.dankito.accesslog.model.CommonLogFormat
+import net.dankito.accesslog.model.AccessLogEntry
 
 /**
  * Parses log lines in [Common Log Format](https://en.wikipedia.org/wiki/Common_Log_Format):
@@ -29,7 +29,7 @@ open class CommonLogFormatParser(
     protected val log by logger()
 
 
-    open fun parse(logLine: String): CommonLogFormat? {
+    open fun parse(logLine: String): AccessLogEntry? {
         val match = CommonLogFormatRegex.find(logLine) ?: return null
 
         val groups = match.groups
@@ -37,16 +37,23 @@ open class CommonLogFormatParser(
         val timestamp = fieldParser.parseCommonLogFormatLocalTime(groups["timestamp"]!!) ?: return null
         val (httpMethod, path, httpVersion) = fieldParser.parseRequestLine(groups["requestLine"]!!) ?: return null
 
-        return CommonLogFormat(
-            clientIpOrDomain = groups["remoteHost"]!!.value,
-            ident = fieldParser.nullIfMissing(groups["ident"]),
-            basicAuthUsername = fieldParser.nullIfMissing(groups["authuser"]),
+        return AccessLogEntry(
             timestamp = timestamp,
+            clientIpOrDomain = groups["remoteHost"]!!.value,
+
             httpMethod = httpMethod,
             path = path,
             httpVersion = httpVersion,
+
+            userAgent = null,
+            httpReferer = null,
+
+            basicAuthUsername = fieldParser.nullIfMissing(groups["authuser"]),
+            ident = fieldParser.nullIfMissing(groups["ident"]),
+
             responseStatusCode = groups["status"]!!.value.toInt(),
             responseBodyBytes = fieldParser.nullIfMissing(groups["bytesSent"])?.toLong(),
+
             restOfLine = groups["remainder"]?.value,
             parsedLogLine = logLine,
         )

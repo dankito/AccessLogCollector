@@ -1,7 +1,7 @@
 package net.dankito.accesslog.source.parser
 
 import net.codinux.log.logger
-import net.dankito.accesslog.model.CombinedLogFormat
+import net.dankito.accesslog.model.AccessLogEntry
 
 /**
  * Parses log lines in Combined Log Format.
@@ -33,7 +33,7 @@ open class CombinedLogFormatParser(
     protected val log by logger()
 
 
-    open fun parse(logLine: String): CombinedLogFormat? {
+    open fun parse(logLine: String): AccessLogEntry? {
         val match = CombinedLogFormatRegex.find(logLine) ?: return null
 
         val groups = match.groups
@@ -41,18 +41,23 @@ open class CombinedLogFormatParser(
         val timestamp = fieldParser.parseCommonLogFormatLocalTime(groups["timestamp"]!!) ?: return null
         val (httpMethod, path, httpVersion) = fieldParser.parseRequestLine(groups["requestLine"]!!) ?: return null
 
-        return CombinedLogFormat(
-            clientIpOrDomain = groups["remoteHost"]!!.value,
-            ident = fieldParser.nullIfMissing(groups["ident"]),
-            basicAuthUsername = fieldParser.nullIfMissing(groups["authuser"]),
+        return AccessLogEntry(
             timestamp = timestamp,
+            clientIpOrDomain = groups["remoteHost"]!!.value,
+
             httpMethod = httpMethod,
             path = path,
             httpVersion = httpVersion,
+
+            userAgent = fieldParser.nullIfMissing(groups["userAgent"]),
+            httpReferer = fieldParser.nullIfMissing(groups["referer"]),
+
+            basicAuthUsername = fieldParser.nullIfMissing(groups["authuser"]),
+            ident = fieldParser.nullIfMissing(groups["ident"]),
+
             responseStatusCode = groups["status"]!!.value.toInt(),
             responseBodyBytes = fieldParser.nullIfMissing(groups["bytesSent"])?.toLong(),
-            httpReferer = fieldParser.nullIfMissing(groups["referer"]),
-            userAgent = fieldParser.nullIfMissing(groups["userAgent"]),
+
             restOfLine = groups["remainder"]?.value,
             parsedLogLine = logLine,
         )

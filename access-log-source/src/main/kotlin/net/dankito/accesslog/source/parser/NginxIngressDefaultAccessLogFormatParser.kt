@@ -1,7 +1,7 @@
 package net.dankito.accesslog.source.parser
 
 import net.codinux.log.logger
-import net.dankito.accesslog.model.NginxIngressDefaultAccessLogFormatEntry
+import net.dankito.accesslog.model.AccessLogEntry
 import net.dankito.accesslog.model.UpstreamInfo
 
 /**
@@ -35,7 +35,7 @@ open class NginxIngressDefaultAccessLogFormatParser(
     protected val log by logger()
 
 
-    open fun parse(logLine: String): NginxIngressDefaultAccessLogFormatEntry? {
+    open fun parse(logLine: String): AccessLogEntry? {
         val match = NginxIngressDefaultAccessLogFormatRegex.find(logLine) ?: return null
 
         val groups = match.groups
@@ -43,26 +43,30 @@ open class NginxIngressDefaultAccessLogFormatParser(
         val timestamp = fieldParser.parseCommonLogFormatLocalTime(groups["timestamp"]!!) ?: return null
         val (httpMethod, path, httpVersion) = fieldParser.parseRequestLine(groups["requestLine"]!!) ?: return null
 
-        return NginxIngressDefaultAccessLogFormatEntry(
-            clientIpOrDomain = groups["remoteHost"]!!.value,
-            basicAuthUsername = fieldParser.nullIfMissing(groups["authuser"]),
+        return AccessLogEntry(
             timestamp = timestamp,
+            clientIpOrDomain = groups["remoteHost"]!!.value,
 
             httpMethod = httpMethod,
             path = path,
             httpVersion = httpVersion,
 
+            userAgent = fieldParser.nullIfMissing(groups["userAgent"]),
+            httpReferer = fieldParser.nullIfMissing(groups["referer"]),
+
+            basicAuthUsername = fieldParser.nullIfMissing(groups["authuser"]),
+            ident = null,
+
             responseStatusCode = groups["status"]!!.value.toInt(),
             responseBodyBytes = fieldParser.nullIfMissing(groups["bytesSent"])?.toLong(),
-            httpReferer = fieldParser.nullIfMissing(groups["referer"]),
-            userAgent = fieldParser.nullIfMissing(groups["userAgent"]),
 
-            requestBytes = groups["requestLength"]!!.value.toLong(),
+            requestLength = groups["requestLength"]!!.value.toLong(),
             requestDuration = fieldParser.parseDuration(groups["requestTime"])!!,
 
-            upstream = parseUpstream(groups),
-
             requestId = groups["requestId"]!!.value,
+            hostName = null,
+
+            upstream = parseUpstream(groups),
 
             restOfLine = groups["remainder"]?.value,
             parsedLogLine = logLine,
@@ -72,7 +76,7 @@ open class NginxIngressDefaultAccessLogFormatParser(
     private fun parseUpstream(groups: MatchGroupCollection) = UpstreamInfo(
         upstreamName = groups["upstreamName"]!!.value,
         alternativeUpstreamName = groups["alternativeUpstreamName"]?.value?.takeUnless { it.isBlank() },
-        upstreamAddress = groups["upstreamAddress"]?.value,
+        upstreamAddress = groups["upstreamAddress"]?.value?.takeUnless { it.isBlank() },
 
         upstreamResponseBytes = fieldParser.nullIfMissing(groups["upstreamResponseLength"])?.toLong(),
         upstreamResponseDuration = fieldParser.parseDuration(groups["upstreamResponseTime"]),

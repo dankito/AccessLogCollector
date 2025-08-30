@@ -49,6 +49,9 @@ open class AccessLogParser(
             hostName = null,
 
             upstream = null,
+
+            restOfLine = null, // TODO
+            parsedLogLine = logLine,
         )
     }
 
