@@ -76,7 +76,7 @@ data class NginxIngressDefaultAccessLogFormatEntry(
      *
      * Nginx: `$request_length`
      */
-    val requestLength: Long,
+    val requestBytes: Long,
 
     /**
      * Time elapsed since first byte read from the client to last byte sent.

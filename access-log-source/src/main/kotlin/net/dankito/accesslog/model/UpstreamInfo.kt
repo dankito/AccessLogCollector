@@ -35,7 +35,7 @@ data class UpstreamInfo(
      *
      * Nginx Ingress: `$upstream_response_length`
      */
-    val upstreamResponseLength: Long? = null,
+    val upstreamResponseBytes: Long? = null,
 
     /**
      * Time spent on receiving the response from the upstream server as seconds with millisecond resolution.
