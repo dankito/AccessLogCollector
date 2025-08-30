@@ -75,7 +75,7 @@ open class NginxIngressDefaultAccessLogFormatParser(
         upstreamAddress = groups["upstreamAddress"]?.value,
 
         upstreamResponseLength = fieldParser.nullIfMissing(groups["upstreamResponseLength"])?.toLong(),
-        upstreamRequestDuration = fieldParser.parseDuration(groups["upstreamResponseTime"]),
+        upstreamResponseDuration = fieldParser.parseDuration(groups["upstreamResponseTime"]),
         upstreamHttpStatusCode = fieldParser.nullIfMissing(groups["upstreamStatus"])?.toInt(),
     )
 
