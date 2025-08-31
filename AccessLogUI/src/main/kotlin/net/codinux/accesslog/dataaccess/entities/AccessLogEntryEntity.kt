@@ -29,7 +29,7 @@ class AccessLogEntryEntity(
     @Column(length = 512)
     val userAgent: String? = null,
 
-    @Column(length = 8)
+    @Column(length = 16) // longest known HTTP method to me is 'BASELINE-CONTROL' from RFC 3253 Versioning Extensions
     val httpMethod: String,
     // TODO: differentiate between fullPath and path'Template' = path without query parameters, so that index does not grow too large?
     @Column(length = 4_096) // there is no universal max URL path length; 4,096 = Nginx default path limit
@@ -37,7 +37,7 @@ class AccessLogEntryEntity(
     @Column(length = 4)
     val httpVersion: String,
 
-    @Column(length = 512)
+    @Column(length = 4_096)
     val httpReferer: String? = null,
 
     val username: String? = null,
