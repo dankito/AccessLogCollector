@@ -23,7 +23,7 @@ import kotlin.concurrent.atomics.ExperimentalAtomicApi
 
 @OptIn(ExperimentalAtomicApi::class)
 open class LokiAccessLogSource(
-    protected val endpoint: LokiEndpoint,
+    protected val endpoint: LokiSourceConfig,
     protected val accessLogParser: AccessLogParser = CombinedLogFormatParser.Default, // Combined Log Format is the most commonly used access log format
     protected val criLogFormatParser: CriLogFormatParser = CriLogFormatParser.Default,
     protected val klogLogFormatParser: KlogLogFormatParser = KlogLogFormatParser.Default,
@@ -119,7 +119,7 @@ open class LokiAccessLogSource(
         }
 
 
-    protected open fun createClient(endpoint: LokiEndpoint) = LokiClient(
+    protected open fun createClient(endpoint: LokiSourceConfig) = LokiClient(
         LokiConfig(endpoint.baseUrl, endpoint.authentication, endpoint.tenantId),
         JavaHttpClientWebClient()
     )

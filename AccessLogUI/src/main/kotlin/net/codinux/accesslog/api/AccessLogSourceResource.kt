@@ -10,7 +10,7 @@ import jakarta.ws.rs.Produces
 import jakarta.ws.rs.core.MediaType
 import net.codinux.accesslog.api.dto.AccessLogSourceInfoDto
 import net.codinux.accesslog.service.AccessLogSourceService
-import net.dankito.accesslog.source.loki.LokiEndpoint
+import net.dankito.accesslog.source.loki.LokiSourceConfig
 
 @Path(PathConfig.BasePath + "/sources")
 @Consumes(MediaType.APPLICATION_JSON)
@@ -28,7 +28,7 @@ class AccessLogSourceResource(
 
     @POST
     @Path("/loki")
-    fun createLokiAccessLogSource(newLokiSource: LokiEndpoint) =
+    fun createLokiAccessLogSource(newLokiSource: LokiSourceConfig) =
         service.saveNewLokiAccessLogSource(newLokiSource)
 
 

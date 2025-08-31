@@ -7,7 +7,7 @@ import net.codinux.accesslog.dataaccess.entities.AccessLogSourceAuthentication
 import net.codinux.accesslog.dataaccess.entities.AccessLogSourceEntity
 import net.codinux.accesslog.dataaccess.entities.AccessLogSourceType
 import net.dankito.accesslog.model.GetAccessLogEntriesResult
-import net.dankito.accesslog.source.loki.LokiEndpoint
+import net.dankito.accesslog.source.loki.LokiSourceConfig
 import net.dankito.web.client.auth.BasicAuthAuthentication
 
 @Singleton
@@ -20,12 +20,12 @@ class AccessLogSourceService(
         repository.listAll()
 
 
-    fun saveNewLokiAccessLogSource(lokiEndpoint: LokiEndpoint) {
+    fun saveNewLokiAccessLogSource(config: LokiSourceConfig) {
         val source = AccessLogSourceEntity(
-            lokiEndpoint.name, AccessLogSourceType.Loki,
-            lokiEndpoint.baseUrl, lokiEndpoint.accessLogLogQL,
-            (lokiEndpoint.authentication as? BasicAuthAuthentication)?.let { AccessLogSourceAuthentication(it.username, it.password) },
-            lokiEndpoint.tenantId,
+            config.name, AccessLogSourceType.Loki,
+            config.baseUrl, config.accessLogLogQL,
+            (config.authentication as? BasicAuthAuthentication)?.let { AccessLogSourceAuthentication(it.username, it.password) },
+            config.tenantId,
         )
 
         saveSource(source)

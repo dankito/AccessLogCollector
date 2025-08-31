@@ -16,7 +16,7 @@ import kotlin.test.Test
 @OptIn(ExperimentalAtomicApi::class)
 class LokiAccessLogSourceTest {
 
-    private val underTest = object : LokiAccessLogSource(TestInstances.lokiEndpoint) {
+    private val underTest = object : LokiAccessLogSource(TestInstances.lokiSourceConfig) {
         public override fun mapToAccessLog(timestamp: Instant, message: String, options: GetAccessLogOptions, context: LokiGetAccessLogContext): AccessLogEntry? {
             return super.mapToAccessLog(timestamp, message, options, context)
         }

@@ -15,7 +15,7 @@ import net.dankito.accesslog.model.AccessLogEntry
 import net.dankito.accesslog.model.UpstreamInfo
 import net.dankito.accesslog.source.AccessLogSource
 import net.dankito.accesslog.source.loki.LokiAccessLogSource
-import net.dankito.accesslog.source.loki.LokiEndpoint
+import net.dankito.accesslog.source.loki.LokiSourceConfig
 import net.dankito.datetime.toJavaInstant
 import net.dankito.web.client.auth.BasicAuthAuthentication
 
@@ -73,7 +73,7 @@ class AccessLogEntryMapper {
 
 
     fun mapSource(source: AccessLogSourceEntity): AccessLogSource = when (source.type) {
-        AccessLogSourceType.Loki -> LokiAccessLogSource(LokiEndpoint(
+        AccessLogSourceType.Loki -> LokiAccessLogSource(LokiSourceConfig(
             source.name, source.sourceUrl, source.filter!!,
             mapSourceAuthentication(source),
             source.lokiTenantId,
