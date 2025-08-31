@@ -13,7 +13,7 @@ class UpstreamEntity(
     val upstreamResponseBytes: Long? = null,
     val upstreamResponseDurationMicroseconds: Int? = null,
 
-    val ingressNamespace: String? = null,
-    val serviceName: String? = null,
-    val servicePort: String? = null,
+    val upstreamIngressNamespace: String? = null,
+    val upstreamServiceName: String? = null,
+    val upstreamServicePort: String? = null,
 )
