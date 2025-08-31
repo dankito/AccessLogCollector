@@ -39,7 +39,8 @@ class IpService {
             if (city != null) {
                 return IpGeoInformation(city.cityName, city.country.countryName, city.country.countryIsoCode,
                     lookupMissingGeoLite2Continent(city.country.continent,ipAddress),
-                    city.location?.latitude, city.location?.longitude)
+                    city.location?.latitude, city.location?.longitude,
+                    city.postalCode, city.leastSpecificSubdivision, city.mostSpecificSubdivision)
             }
 
             val country = geoLite2Database.lookupCountry(ipAddress)
