@@ -48,7 +48,7 @@ open class NginxIngressDefaultAccessLogFormatParser(
             clientIpOrDomain = groups["remoteHost"]!!.value,
 
             httpMethod = httpMethod,
-            path = path,
+            requestedPath = path,
             httpVersion = httpVersion,
 
             userAgent = fieldParser.nullIfMissing(groups["userAgent"]),
@@ -64,7 +64,7 @@ open class NginxIngressDefaultAccessLogFormatParser(
             requestDuration = fieldParser.parseDuration(groups["requestTime"])!!,
 
             requestId = groups["requestId"]!!.value,
-            hostName = null,
+            requestedDomain = null,
 
             upstream = parseUpstream(groups),
 

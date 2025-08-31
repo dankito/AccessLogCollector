@@ -27,7 +27,7 @@ class CommonLogFormatParserTest {
         assertThat(result::timestamp).isEqualTo(LocalDateTime(2025, Month.May, 1, 7, 20, 10).toInstantAtUtc())
 
         assertThat(result::httpMethod).isEqualTo("GET")
-        assertThat(result::path).isEqualTo("/index.html")
+        assertThat(result::requestedPath).isEqualTo("/index.html")
         assertThat(result::httpVersion).isEqualTo("1.1")
 
         assertThat(result::responseStatusCode).isEqualTo(200)
@@ -49,7 +49,7 @@ class CommonLogFormatParserTest {
         assertThat(result::timestamp).isEqualTo(TestData.NginxIngressAccessLogTimestamp)
 
         assertThat(result::httpMethod).isEqualTo(TestData.NginxIngressAccessLogHttpMethod)
-        assertThat(result::path).isEqualTo(TestData.NginxIngressAccessLogPath)
+        assertThat(result::requestedPath).isEqualTo(TestData.NginxIngressAccessLogPath)
         assertThat(result::httpVersion).isEqualTo(TestData.NginxIngressAccessLogHttpVersion)
 
         assertThat(result::responseStatusCode).isEqualTo(TestData.NginxIngressAccessLogHttpStatus)

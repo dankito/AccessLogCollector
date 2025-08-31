@@ -27,7 +27,7 @@ class CombinedLogFormatParserTest {
         assertThat(result::timestamp).isEqualTo(LocalDateTime(2000, Month.October, 10, 20, 55, 36).toInstantAtUtc())
 
         assertThat(result::httpMethod).isEqualTo("GET")
-        assertThat(result::path).isEqualTo("/apache_pb.gif")
+        assertThat(result::requestedPath).isEqualTo("/apache_pb.gif")
         assertThat(result::httpVersion).isEqualTo("1.0")
 
         assertThat(result::responseStatusCode).isEqualTo(200)
@@ -51,7 +51,7 @@ class CombinedLogFormatParserTest {
         assertThat(result::timestamp).isEqualTo(TestData.NginxIngressAccessLogTimestamp)
 
         assertThat(result::httpMethod).isEqualTo(TestData.NginxIngressAccessLogHttpMethod)
-        assertThat(result::path).isEqualTo(TestData.NginxIngressAccessLogPath)
+        assertThat(result::requestedPath).isEqualTo(TestData.NginxIngressAccessLogPath)
         assertThat(result::httpVersion).isEqualTo(TestData.NginxIngressAccessLogHttpVersion)
 
         assertThat(result::responseStatusCode).isEqualTo(TestData.NginxIngressAccessLogHttpStatus)

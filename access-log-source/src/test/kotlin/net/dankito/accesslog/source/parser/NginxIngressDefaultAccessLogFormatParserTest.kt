@@ -25,7 +25,7 @@ class NginxIngressDefaultAccessLogFormatParserTest {
         assertThat(result::timestamp).isEqualTo(TestData.NginxIngressAccessLogTimestamp)
 
         assertThat(result::httpMethod).isEqualTo(TestData.NginxIngressAccessLogHttpMethod)
-        assertThat(result::path).isEqualTo(TestData.NginxIngressAccessLogPath)
+        assertThat(result::requestedPath).isEqualTo(TestData.NginxIngressAccessLogPath)
         assertThat(result::httpVersion).isEqualTo(TestData.NginxIngressAccessLogHttpVersion)
 
         assertThat(result::responseStatusCode).isEqualTo(TestData.NginxIngressAccessLogHttpStatus)

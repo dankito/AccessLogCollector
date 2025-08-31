@@ -6,14 +6,24 @@ import java.time.Instant
 data class AccessLogEntryDto(
     val timestamp: Instant,
 
-    val callerIpAddress: String,
+    val clientIpOrDomain: String,
     val userAgent: String? = null,
-    val path: String,
-    val statusCode: Int,
+
+    val httpMethod: String,
+    val requestedPath: String,
+//    val httpVersion: String, // not of interest to UI right now
 
     val username: String? = null,
-    val upstream: String? = null,
-    val bytesSent: Long? = null,
+    val requestedDomain: String? = null,
+
+//    val requestLength: Long? = null,
+//    val requestDurationMicroseconds: Int? = null,
+//    val requestId: String? = null,
+
+//    val upstream: String? = null,
+
+    val responseStatusCode: Int,
+    val responseBodyBytes: Long? = null,
 
     val location: LocationDto? = null,
 

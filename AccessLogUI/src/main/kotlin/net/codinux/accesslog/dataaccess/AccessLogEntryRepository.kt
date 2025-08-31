@@ -43,7 +43,7 @@ class AccessLogEntryRepository : PanacheRepository<AccessLogEntryEntity> {
 
 
         if (filter.ipsToMatch.isNotEmpty()) {
-            query += " callerIpAddress IN :ipsToMatch"
+            query += " clientIpOrDomain IN :ipsToMatch"
             parameters["ipsToMatch"] = filter.ipsToMatch
         }
 
@@ -61,14 +61,14 @@ class AccessLogEntryRepository : PanacheRepository<AccessLogEntryEntity> {
 
         if (filter.pathsToMatch.isNotEmpty()) {
             if (parameters.isNotEmpty()) query += " AND"
-            query += " path LIKE :pathsToMatch"
+            query += " requestedPath LIKE :pathsToMatch"
             parameters["pathsToMatch"] = filter.pathsToMatch.first().let { "%$it%" } // TODO: currently we only support one path filter
         }
 
 
         if (filter.excludedIps.isNotEmpty()) {
             if (parameters.isNotEmpty()) query += " AND"
-            query += " callerIpAddress NOT IN :excludedIps"
+            query += " clientIpOrDomain NOT IN :excludedIps"
             parameters["excludedIps"] = filter.excludedIps
         }
 
@@ -86,7 +86,7 @@ class AccessLogEntryRepository : PanacheRepository<AccessLogEntryEntity> {
 
         if (filter.excludedPaths.isNotEmpty()) {
             if (parameters.isNotEmpty()) query += " AND"
-            query += " path NOT LIKE :excludedPaths"
+            query += " requestedPath NOT LIKE :excludedPaths"
             parameters["excludedPaths"] = filter.excludedPaths.first().let { "%$it%" } // TODO: currently we only support one path filter
         }
 
@@ -120,13 +120,13 @@ class AccessLogEntryRepository : PanacheRepository<AccessLogEntryEntity> {
         getPropertyDistribution("location.city", filter)
 
     fun getIpDistribution(filter: GetDistributionsFilter): List<PropertyDistribution> =
-        getPropertyDistribution("callerIpAddress", filter)
+        getPropertyDistribution("clientIpOrDomain", filter)
 
     fun getUserAgentDistribution(filter: GetDistributionsFilter): List<PropertyDistribution> =
         getPropertyDistribution("userAgent", filter)
 
     fun getPathDistribution(filter: GetDistributionsFilter): List<PropertyDistribution> =
-        getPropertyDistribution("path", filter)
+        getPropertyDistribution("requestedPath", filter)
 
     // TODO: does not work, statusCode Long cannot be mapped to String PropertyDistribution.value
 //    fun getStatusCodeDistribution(): List<PropertyDistribution> =
@@ -142,7 +142,7 @@ class AccessLogEntryRepository : PanacheRepository<AccessLogEntryEntity> {
         }
 
         if (filter.excludedIPs.isNotEmpty()) {
-            query += " callerIpAddress NOT IN :excludedIPs"
+            query += " clientIpOrDomain NOT IN :excludedIPs"
             parameters["excludedIPs"] = filter.excludedIPs
         }
 

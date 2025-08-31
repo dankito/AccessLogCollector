@@ -39,7 +39,7 @@ data class AccessLogEntry(
      * Nginx: `$request`
      * Apache: `%r`
      */
-    val path: String,
+    val requestedPath: String,
     /**
      * The HTTP version `1.1`, `2.0`.
      *
@@ -132,9 +132,9 @@ data class AccessLogEntry(
     /**
      * Domain of the called URL, rarely available.
      *
-     * Nginx: `$host` (`hostname`)
+     * Nginx: `$host` (`$hostname`)
      */
-    val hostName: String? = null,
+    val requestedDomain: String? = null,
 
     /**
      * When used as a proxy, information about the upstream. Currently only used for Nginx Ingress.
@@ -149,6 +149,6 @@ data class AccessLogEntry(
     }
 
     override fun toString() = timestamp.toLocalDateTimeAtSystemTimeZone().let { date ->
-        "${DateTimeComponentFormatter.Default.format(date, toStringDateTimeFormatter)} $clientIpOrDomain $path ${userAgent ?: "-"}"
+        "${DateTimeComponentFormatter.Default.format(date, toStringDateTimeFormatter)} $clientIpOrDomain $requestedPath ${userAgent ?: "-"}"
     }
 }

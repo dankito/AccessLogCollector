@@ -7,10 +7,10 @@ import java.time.Instant
 @Entity
 @Table(name = "AccessLogEntry", indexes = [
     Index(columnList = "timestamp", name = "timestamp_index"),
-    Index(columnList = "callerIpAddress", name = "callerIpAddress_index"),
+    Index(columnList = "clientIpOrDomain", name = "clientIpOrDomain_index"),
     Index(columnList = "userAgent", name = "userAgent_index"),
-    Index(columnList = "path", name = "path_index"),
-    Index(columnList = "statusCode", name = "statusCode_index"),
+    Index(columnList = "requestedPath", name = "requestedPath_index"),
+    Index(columnList = "responseStatusCode", name = "responseStatusCode_index"),
 
     Index(name = "location_country_index", columnList = "country"),
     Index(name = "location_country_iso_code_index", columnList = "countryIsoCode"),
@@ -19,16 +19,32 @@ import java.time.Instant
 class AccessLogEntryEntity(
     val timestamp: Instant,
 
-    val callerIpAddress: String,
+    val clientIpOrDomain: String,
     @Column(length = 512)
     val userAgent: String? = null,
+
+    @Column(length = 8)
+    val httpMethod: String,
+    // TODO: differentiate between fullPath and path'Template' = path without query parameters, so that index does not grow too large?
     @Column(length = 4_096) // there is no universal max URL path length; 4,096 = Nginx default path limit
-    val path: String,
-    val statusCode: Int,
+    val requestedPath: String,
+    @Column(length = 4)
+    val httpVersion: String,
+
+    @Column(length = 512)
+    val httpReferer: String? = null,
 
     val username: String? = null,
+    val requestedDomain: String? = null,
+
+    val requestLength: Long? = null,
+    val requestDurationMicroseconds: Int? = null,
+    val requestId: String? = null,
+
     val upstream: String? = null,
-    val bytesSent: Long? = null,
+
+    val responseStatusCode: Int,
+    val responseBodyBytes: Long? = null,
 
     @Embedded
     val location: Location? = null,

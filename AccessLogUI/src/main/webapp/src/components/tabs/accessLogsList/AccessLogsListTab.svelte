@@ -64,11 +64,11 @@
           {#each logEntries as entry}
             <div class="min-h-9 grid grid-cols-[175px_150px_120px_120px_50px_minmax(0,1fr)_minmax(0,1fr)] border-t border-zinc-200 even:bg-zinc-100/50 hover:bg-zinc-200/50">
               <div class="flex items-center px-2 justify-end">{ formatInstant(entry.timestamp) }</div>
-              <div class="flex items-center px-2">{ entry.callerIpAddress }</div>
+              <div class="flex items-center px-2">{ entry.clientIpOrDomain }</div>
               <div class="flex items-center px-2 truncate">{ entry.location?.country ?? "" }</div>
               <div class="flex items-center px-2 truncate">{ entry.location?.city ?? "" }</div>
-              <div class="flex items-center px-2">{ entry.statusCode }</div>
-              <div class="flex items-center px-2 truncate">{ entry.path }</div>
+              <div class="flex items-center px-2">{ entry.responseStatusCode }</div>
+              <div class="flex items-center px-2 truncate">{ entry.requestedPath }</div>
               <div class="flex items-center px-2 truncate">{ entry.userAgent }</div>
             </div>
           {/each}

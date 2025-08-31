@@ -20,8 +20,13 @@ class AccessLogEntryMapper {
 
     fun mapAccessLogEntry(entry: AccessLogEntry, geo: IpGeoInformation?, source: AccessLogSourceEntity) = AccessLogEntryEntity(
         entry.timestamp.toJavaInstant(),
-        entry.clientIpOrDomain, entry.userAgent, entry.path, entry.responseStatusCode,
-        entry.basicAuthUsername, entry.upstream, entry.responseBodyBytes,
+        entry.clientIpOrDomain, entry.userAgent,
+        entry.httpMethod, entry.requestedPath, entry.httpVersion,
+        entry.httpReferer,
+        entry.basicAuthUsername, entry.requestedDomain,
+        entry.requestLength, entry.requestDuration?.inWholeMicroseconds?.toInt(), entry.requestId,
+        entry.upstream?.upstreamName,
+        entry.responseStatusCode, entry.responseBodyBytes,
         geo?.let { mapLocation(it) },
         source,
     )
@@ -34,8 +39,11 @@ class AccessLogEntryMapper {
 
     fun mapAccessLogEntryToDto(entry: AccessLogEntryEntity) = AccessLogEntryDto(
         entry.timestamp,
-        entry.callerIpAddress, entry.userAgent, entry.path, entry.statusCode,
-        entry.username, entry.username, entry.bytesSent,
+        entry.clientIpOrDomain, entry.userAgent,
+        entry.httpMethod, entry.requestedPath,
+        entry.username, entry.requestedDomain,
+//        entry.requestLength, entry.requestDurationMicroseconds, entry.requestId,
+        entry.responseStatusCode, entry.responseBodyBytes,
         mapLocationToDto(entry.location),
         entry.source.name, entry.source.type,
     )

@@ -4,8 +4,11 @@ export class AccessLogEntryDto {
 
   constructor(
     readonly timestamp: string,
-    readonly callerIpAddress: string, readonly userAgent: string | null, readonly path: string, readonly statusCode: number,
-    readonly username: string | null, readonly upstream: string | null, readonly bytesSent: number | null,
+    readonly clientIpOrDomain: string, readonly userAgent: string | null,
+    readonly httpMethod: string, readonly requestedPath: string,
+    readonly username: string | null, readonly requestedDomain: string | null,
+    readonly responseStatusCode: number, readonly responseBodyBytes: number | null,
+    readonly upstream: string | null,
     readonly location: LocationDto | null,
     readonly source: string, readonly sourceType: string, // TODO: map to enum
   ) { }

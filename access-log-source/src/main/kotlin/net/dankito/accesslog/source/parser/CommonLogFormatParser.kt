@@ -42,7 +42,7 @@ open class CommonLogFormatParser(
             clientIpOrDomain = groups["remoteHost"]!!.value,
 
             httpMethod = httpMethod,
-            path = path,
+            requestedPath = path,
             httpVersion = httpVersion,
 
             userAgent = null,
