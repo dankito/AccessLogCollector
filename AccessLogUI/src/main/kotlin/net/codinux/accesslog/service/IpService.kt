@@ -35,23 +35,27 @@ class IpService {
 
     fun getGeoInformation(ipAddress: String): IpGeoInformation? {
         return try {
+            val autonomousSystem = ipLocateDatabase.lookupAsn(ipAddress) ?: geoLite2Database.lookupAsn(ipAddress)
+
             val city = geoLite2Database.lookupCity(ipAddress)
             if (city != null) {
                 return IpGeoInformation(city.cityName, city.country.countryName, city.country.countryIsoCode,
                     lookupMissingGeoLite2Continent(city.country.continent,ipAddress),
                     city.location?.latitude, city.location?.longitude,
-                    city.postalCode, city.leastSpecificSubdivision, city.mostSpecificSubdivision)
+                    city.postalCode, city.leastSpecificSubdivision, city.mostSpecificSubdivision,
+                    autonomousSystem)
             }
 
             val country = geoLite2Database.lookupCountry(ipAddress)
             if (country != null) {
                 return IpGeoInformation(null, country.countryName, country.countryIsoCode,
-                    lookupMissingGeoLite2Continent(country.continent, ipAddress))
+                    lookupMissingGeoLite2Continent(country.continent, ipAddress), autonomousSystem = autonomousSystem)
             }
 
             val ipLocateCountry = ipLocateDatabase.lookupCountry(ipAddress)
             if (ipLocateCountry != null) {
-                return IpGeoInformation(null, ipLocateCountry.countryName, ipLocateCountry.countryIsoCode, ipLocateCountry.continent)
+                return IpGeoInformation(null, ipLocateCountry.countryName, ipLocateCountry.countryIsoCode, ipLocateCountry.continent,
+                    autonomousSystem = autonomousSystem)
             }
 
             null

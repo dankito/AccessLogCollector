@@ -1,5 +1,6 @@
 package net.codinux.accesslog.model
 
+import net.codinux.geoip.database.AutonomousSystem
 import net.codinux.geoip.database.Continent
 import net.codinux.geoip.database.Subdivision
 
@@ -16,4 +17,6 @@ data class IpGeoInformation(
 
     val leastSpecificSubdivision: Subdivision? = null,
     val mostSpecificSubdivision: Subdivision? = null,
+
+    val autonomousSystem: AutonomousSystem? = null,
 )
