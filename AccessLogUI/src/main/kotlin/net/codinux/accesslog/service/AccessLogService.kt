@@ -45,7 +45,11 @@ class AccessLogService(
                 try {
                     val result = readNewAccessLogsOfSource(source)
                     if (result.successful) {
+                        log.info { "Saving {${result.accessLogEntries.size} retrieved access logs from source '$source' ..." }
+
                         saveRetrievedData(source, result)
+
+                        log.info { "Retrieved and saved ${result.accessLogEntries.size} new access logs from source '$source' up to ${result.endTimestamp}." } // log after transactional saveRetrievedData() ended
                     }
                 } catch (e: Throwable) {
                     log.error(e) { "Could not read and save access logs of source '$source'" }
@@ -65,8 +69,6 @@ class AccessLogService(
     internal fun saveRetrievedData(source: AccessLogSourceWithEntity, result: GetAccessLogEntriesResult) {
         saveAccessLogs(source, result.accessLogEntries)
         sourceService.updateLastRetrievedEntryData(source.entity, result)
-
-        log.info { "Retrieved and saved ${result.accessLogEntries.size} new access logs from source '$source' up to ${result.endTimestamp}." }
     }
 
     private fun saveAccessLogs(source: AccessLogSourceWithEntity, accessLogs: List<AccessLogEntry>) =
