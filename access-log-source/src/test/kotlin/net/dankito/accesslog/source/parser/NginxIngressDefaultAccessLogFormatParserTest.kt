@@ -66,4 +66,14 @@ class NginxIngressDefaultAccessLogFormatParserTest {
         assertThat(result::httpVersion).isEqualTo("1.0")
     }
 
+    @Test
+    fun rtspTrafficDoesNotCauseErrors() {
+        val result = underTest.parse("""10.244.4.1 - - [29/Aug/2025:23:03:58 +0000] "OPTIONS / RTSP/1.0" 400 150 "-" "-" 0 0.009 [] [] - - - - 9112aa373ede8d8babdcd43b550e3b87""")
+
+        assertThat(result).isNotNull()
+        assertThat(result!!::httpMethod).isEqualTo("OPTIONS")
+        assertThat(result::requestedPath).isEqualTo("/")
+        assertThat(result::httpVersion).isEqualTo("RTSP/1.0")
+    }
+
 }
