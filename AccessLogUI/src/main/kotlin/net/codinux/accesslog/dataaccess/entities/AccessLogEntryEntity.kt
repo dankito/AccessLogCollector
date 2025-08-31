@@ -34,7 +34,7 @@ class AccessLogEntryEntity(
     // TODO: differentiate between fullPath and path'Template' = path without query parameters, so that index does not grow too large?
     @Column(length = 4_096) // there is no universal max URL path length; 4,096 = Nginx default path limit
     val requestedPath: String,
-    @Column(length = 4)
+    @Column(length = 10)
     val httpVersion: String,
 
     @Column(length = 4_096)

@@ -36,8 +36,21 @@ open class LogFieldParser {
             return null
         }
 
+        // there are curious request lines in log like
+        // "\x16\x03\x01\x00\xEE\x01\x00\x00\xEA\x03\x03\xDD\xF9]\x95\xE8\xD2QR/I\xCFS\xF6\xE21<6Qz)\x1B}\xEF\xC4\xEF\xF3,y\xF5\xEA\xC97 y\x03\x1C\xA8\xC4\xBE}\xCC\x18 \xECd\xBCY\xD2"
+        // -> filter these out
+        if (isNotAHttpMethod(parts[0])) {
+            // i had two options: dropping the line or setting HTTP method and version to empty string and showing the
+            // whole line as 'path'. I decided for ladder so that user can see what kind of traffic in his/her network is
+            return Triple("<INVALID>", requestLine, "<INVALID>")
+        }
+
         return Triple(parts[0], parts[1], parts[2].uppercase().substringAfter("HTTP/"))
     }
+
+    private fun isNotAHttpMethod(method: String): Boolean =
+        // longest known HTTP method to me is 'BASELINE-CONTROL' from RFC 3253 Versioning Extensions
+        method.length > 16 || method.any { it.isUpperCase() == false }
 
 
     open fun parseCommonLogFormatLocalTime(group: MatchGroup): Instant? =
