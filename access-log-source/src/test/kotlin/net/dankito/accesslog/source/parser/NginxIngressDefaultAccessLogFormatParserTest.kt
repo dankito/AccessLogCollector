@@ -64,6 +64,8 @@ class NginxIngressDefaultAccessLogFormatParserTest {
         assertThat(result!!::httpMethod).isEqualTo("OPTIONS")
         assertThat(result::requestedPath).isEqualTo("/")
         assertThat(result::httpVersion).isEqualTo("1.0")
+
+        assertThat(result::upstream).isNull()
     }
 
     @Test
@@ -74,6 +76,8 @@ class NginxIngressDefaultAccessLogFormatParserTest {
         assertThat(result!!::httpMethod).isEqualTo("OPTIONS")
         assertThat(result::requestedPath).isEqualTo("/")
         assertThat(result::httpVersion).isEqualTo("RTSP/1.0")
+
+        assertThat(result::upstream).isNull()
     }
 
     @Test
@@ -84,6 +88,8 @@ class NginxIngressDefaultAccessLogFormatParserTest {
         assertThat(result!!::httpMethod).isEqualTo("<INVALID>")
         assertThat(result::httpVersion).isEqualTo("<INVALID>")
         assertThat(result::requestedPath).isEqualTo("""\x16\x03\x01\x00\xEE\x01\x00\x00\xEA\x03\x03i\x0E\x9E\x04h\x7F \xF1m\x8B\x92P\x88P\x04\xF1\xCB\xB2\x84\x98\xBE\xDDRj\x8E\xB5\xB9\xC4\x0E\x1AI@ g\x1D\x85\x90{\xC0\xE1\xBBe\xACz\xAB\x8B\xFFx\xB5+\xC5\xC6\xC8@\xD3\xF7\xCD\x9Bb\xA8<5\xF5p\xF2\x00&\xCC\xA8\xCC\xA9\xC0/\xC00\xC0+\xC0,\xC0\x13\xC0\x09\xC0\x14\xC0""")
+
+        assertThat(result::upstream).isNull()
     }
 
 }

@@ -104,6 +104,6 @@ open class LogFieldParser {
         nullIfMissing(group?.value)
 
     open fun nullIfMissing(value: String?): String? =
-        value?.takeUnless { it == "-" }
+        value?.takeUnless { it == "-" || it.isBlank() }
 
 }

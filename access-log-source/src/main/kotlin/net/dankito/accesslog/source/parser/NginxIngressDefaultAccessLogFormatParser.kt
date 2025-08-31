@@ -73,18 +73,19 @@ open class NginxIngressDefaultAccessLogFormatParser(
         )
     }
 
-    protected open fun parseUpstream(groups: MatchGroupCollection): UpstreamInfo {
+    protected open fun parseUpstream(groups: MatchGroupCollection): UpstreamInfo? {
         val upstreamName = cleanUpstreamName(groups["upstreamName"]!!.value)
-        val alternativeUpstreamName = groups["alternativeUpstreamName"]?.value?.takeUnless { it.isBlank() }?.let {
-            cleanUpstreamName(it)
+        val alternativeUpstreamName = cleanUpstreamName(groups["alternativeUpstreamName"]!!.value)
+        if (upstreamName == null && alternativeUpstreamName == null) {
+            return null
         }
 
-        val (namespace, serviceName, servicePort) = parseIngressAndService(alternativeUpstreamName ?: upstreamName)
+        val (namespace, serviceName, servicePort) = parseIngressAndService(alternativeUpstreamName ?: upstreamName ?: "")
 
         return UpstreamInfo(
-            upstreamName = upstreamName,
+            upstreamName = upstreamName ?: "", // should never happen that at this point upstreamName is null
             alternativeUpstreamName = alternativeUpstreamName,
-            upstreamAddress = groups["upstreamAddress"]?.value?.takeUnless { it.isBlank() },
+            upstreamAddress = fieldParser.nullIfMissing(groups["upstreamAddress"]?.value),
 
             upstreamResponseStatusCode = fieldParser.nullIfMissing(groups["upstreamStatus"])?.toInt(),
             upstreamResponseBytes = fieldParser.nullIfMissing(groups["upstreamResponseLength"])?.toLong(),
@@ -100,12 +101,13 @@ open class NginxIngressDefaultAccessLogFormatParser(
      * According to documentation upstream names start with `upstream-`. Never occurred in my environment,
      * but to be on the safe side, removing `upstream-` prefix if any.
      */
-    protected open fun cleanUpstreamName(upstreamName: String): String =
+    protected open fun cleanUpstreamName(upstreamName: String): String? = upstreamName.takeUnless { it.isBlank() }?.let {
         if (upstreamName.lowercase().startsWith(("upstream-"))) {
             upstreamName.substring("upstream-".length)
         } else {
             upstreamName
         }
+    }
 
     protected open fun parseIngressAndService(upstreamName: String): Triple<String?, String?, String?> {
         val port = upstreamName.substringAfterLast('-')
