@@ -1,5 +1,6 @@
 package net.codinux.accesslog.dataaccess.entities
 
+import jakarta.persistence.Cacheable
 import jakarta.persistence.Embedded
 import jakarta.persistence.Entity
 import jakarta.persistence.EnumType
@@ -7,10 +8,14 @@ import jakarta.persistence.Enumerated
 import jakarta.persistence.Id
 import jakarta.persistence.Table
 import net.dankito.accesslog.model.AccessLogFormat
+import org.hibernate.annotations.Cache
+import org.hibernate.annotations.CacheConcurrencyStrategy
 import java.time.Instant
 
 @Entity
 @Table(name = "AccessLogSource")
+@Cacheable
+@Cache(usage = CacheConcurrencyStrategy.READ_WRITE)
 class AccessLogSourceEntity(
     @Id
     val name: String,
