@@ -1,5 +1,6 @@
 package net.dankito.accesslog.source.loki
 
+import net.dankito.accesslog.model.AccessLogFormat
 import net.dankito.web.client.auth.Authentication
 
 data class LokiSourceConfig(
@@ -7,6 +8,8 @@ data class LokiSourceConfig(
     val baseUrl: String,
     val accessLogLogQL: String = """{namespace="ingress-nginx"} !~ `[IWEF]\d{4} \d\d:\d\d:\d\d`""",
 //    val accessLogLogQL: String = """{namespace="ingress-nginx"} |~ `\d{1,3}\.\d{1,3}\.\d{1,3}.\d{1,3} - `""",
+
+    val accessLogFormat: AccessLogFormat = AccessLogFormat.CombinedLogFormat, // Combined Log Format is the most commonly used access log format
 
     val authentication: Authentication? = null,
     val tenantId: String? = null,

@@ -6,6 +6,7 @@ import jakarta.persistence.EnumType
 import jakarta.persistence.Enumerated
 import jakarta.persistence.Id
 import jakarta.persistence.Table
+import net.dankito.accesslog.model.AccessLogFormat
 import java.time.Instant
 
 @Entity
@@ -24,6 +25,9 @@ class AccessLogSourceEntity(
      * E.g. the LogQL for Loki or the filter to apply on log file entries.
      */
     var filter: String? = null,
+
+    @Enumerated(EnumType.STRING)
+    var accessLogFormat: AccessLogFormat = AccessLogFormat.CombinedLogFormat,
 
     @Embedded
     var authentication: AccessLogSourceAuthentication? = null,

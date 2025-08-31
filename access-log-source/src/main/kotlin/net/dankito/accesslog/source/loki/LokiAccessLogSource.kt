@@ -9,13 +9,16 @@ import net.codinux.log.loki.model.PrometheusDuration
 import net.codinux.log.loki.model.QueryLogResult
 import net.codinux.log.loki.service.LokiService
 import net.dankito.accesslog.model.AccessLogEntry
+import net.dankito.accesslog.model.AccessLogFormat
 import net.dankito.accesslog.model.GetAccessLogEntriesResult
 import net.dankito.accesslog.model.GetAccessLogOptions
 import net.dankito.accesslog.source.AccessLogSource
 import net.dankito.accesslog.source.parser.AccessLogParser
-import net.dankito.accesslog.source.parser.CriLogFormatParser
 import net.dankito.accesslog.source.parser.CombinedLogFormatParser
+import net.dankito.accesslog.source.parser.CommonLogFormatParser
+import net.dankito.accesslog.source.parser.CriLogFormatParser
 import net.dankito.accesslog.source.parser.KlogLogFormatParser
+import net.dankito.accesslog.source.parser.NginxIngressDefaultAccessLogFormatParser
 import net.dankito.datetime.Instant
 import net.dankito.web.client.JavaHttpClientWebClient
 import net.dankito.web.client.WebClientResult
@@ -23,13 +26,18 @@ import kotlin.concurrent.atomics.ExperimentalAtomicApi
 
 @OptIn(ExperimentalAtomicApi::class)
 open class LokiAccessLogSource(
-    protected val endpoint: LokiSourceConfig,
-    protected val accessLogParser: AccessLogParser = CombinedLogFormatParser.Default, // Combined Log Format is the most commonly used access log format
+    protected val config: LokiSourceConfig,
     protected val criLogFormatParser: CriLogFormatParser = CriLogFormatParser.Default,
     protected val klogLogFormatParser: KlogLogFormatParser = KlogLogFormatParser.Default,
 ) : AccessLogSource {
 
-    protected val client: LokiClient = createClient(endpoint)
+    protected val accessLogParser: AccessLogParser = when (config.accessLogFormat) {
+        AccessLogFormat.CommonLogFormat -> CommonLogFormatParser.Default
+        AccessLogFormat.CombinedLogFormat -> CombinedLogFormatParser.Default
+        AccessLogFormat.NginxIngressDefaultAccessLogFormat -> NginxIngressDefaultAccessLogFormatParser.Default
+    }
+
+    protected val client: LokiClient = createClient(config)
 
     protected val lokiService: LokiService = LokiService(client)
 
@@ -43,7 +51,7 @@ open class LokiAccessLogSource(
         return try {
             val accessLogs = if (lastRetrievedEntryTimestamp == null) { // initial retrieval, no logs have been fetched before
                 // as we cannot know the timestamp of the first log, on initial retrieval we have to search backward
-                mapResponse(lokiService.queryLogs(endpoint.accessLogLogQL, since = PrometheusDuration.SinceMaxValue, direction = context.direction, limit = context.pageSize),
+                mapResponse(lokiService.queryLogs(config.accessLogLogQL, since = PrometheusDuration.SinceMaxValue, direction = context.direction, limit = context.pageSize),
                     options, context)
             } else { // logs have been retrieved before, fetch only the newer, not already fetched ones
                 getAccessLogAsync(options, context)
@@ -51,7 +59,7 @@ open class LokiAccessLogSource(
 
             GetAccessLogEntriesResult(true, accessLogs, null, context.endTimestamp, null, context.countRetrievedPages, context.countRetrievedLogLines)
         } catch (e: Throwable) {
-            log.error(e) { "Could not fetch access logs from Loki source ${endpoint.name} ${endpoint.baseUrl}. Failed at page ${context.countRetrievedPages + 1}" }
+            log.error(e) { "Could not fetch access logs from Loki source ${config.name} ${config.baseUrl}. Failed at page ${context.countRetrievedPages + 1}" }
             GetAccessLogEntriesResult(false, emptyList(), e, context.endTimestamp, null, context.countRetrievedPages, context.countRetrievedLogLines)
         }
     }
@@ -65,7 +73,7 @@ open class LokiAccessLogSource(
             context.endTimestamp = end
         }
 
-        return mapResponse(lokiService.queryLogs(endpoint.accessLogLogQL, start.toLokiTimestamp(), end.toLokiTimestamp(), direction = context.direction, limit = context.pageSize),
+        return mapResponse(lokiService.queryLogs(config.accessLogLogQL, start.toLokiTimestamp(), end.toLokiTimestamp(), direction = context.direction, limit = context.pageSize),
             options, context)
     }
 
@@ -125,6 +133,6 @@ open class LokiAccessLogSource(
     )
 
 
-    override fun toString() = "Loki access log source for $endpoint"
+    override fun toString() = "Loki access log source for $config"
 
 }
