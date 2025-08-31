@@ -9,12 +9,18 @@ import java.time.Instant
     Index(columnList = "timestamp", name = "timestamp_index"),
     Index(columnList = "clientIpOrDomain", name = "clientIpOrDomain_index"),
     Index(columnList = "userAgent", name = "userAgent_index"),
+
     Index(columnList = "requestedPath", name = "requestedPath_index"),
+    Index(columnList = "requestedDomain", name = "requestedDomain_index"),
     Index(columnList = "responseStatusCode", name = "responseStatusCode_index"),
 
+    Index(name = "location_city_index", columnList = "city"),
     Index(name = "location_country_index", columnList = "country"),
     Index(name = "location_country_iso_code_index", columnList = "countryIsoCode"),
-    Index(name = "location_city_index", columnList = "city"),
+    Index(name = "location_continent_index", columnList = "continent"),
+
+    Index(name = "upstream_ingress_namespace_index", columnList = "upstreamIngressNamespace"),
+    Index(name = "upstream_service_name_index", columnList = "upstreamServiceName"),
 ])
 class AccessLogEntryEntity(
     val timestamp: Instant,
