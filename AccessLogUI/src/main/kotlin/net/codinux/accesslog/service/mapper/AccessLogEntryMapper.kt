@@ -7,8 +7,10 @@ import net.codinux.accesslog.dataaccess.entities.AccessLogEntryEntity
 import net.codinux.accesslog.dataaccess.entities.AccessLogSourceEntity
 import net.codinux.accesslog.dataaccess.entities.AccessLogSourceType
 import net.codinux.accesslog.dataaccess.entities.Location
+import net.codinux.accesslog.dataaccess.entities.UpstreamEntity
 import net.codinux.accesslog.model.IpGeoInformation
 import net.dankito.accesslog.model.AccessLogEntry
+import net.dankito.accesslog.model.UpstreamInfo
 import net.dankito.accesslog.source.AccessLogSource
 import net.dankito.accesslog.source.loki.LokiAccessLogSource
 import net.dankito.accesslog.source.loki.LokiEndpoint
@@ -25,11 +27,18 @@ class AccessLogEntryMapper {
         entry.httpReferer,
         entry.basicAuthUsername, entry.requestedDomain,
         entry.requestLength, entry.requestDuration?.inWholeMicroseconds?.toInt(), entry.requestId,
-        entry.upstream?.upstreamName,
+        mapUpstream(entry.upstream),
         entry.responseStatusCode, entry.responseBodyBytes,
         geo?.let { mapLocation(it) },
         source,
     )
+
+    private fun mapUpstream(upstream: UpstreamInfo?): UpstreamEntity? = upstream?.let { UpstreamEntity(
+        it.upstreamName, it.alternativeUpstreamName,
+        it.upstreamAddress,
+        it.upstreamResponseStatusCode, it.upstreamResponseBytes, it.upstreamResponseDuration?.inWholeMicroseconds?.toInt(),
+        it.ingressNamespace, it.serviceName, it.servicePort
+    ) }
 
     private fun mapLocation(geo: IpGeoInformation) = Location(
         geo.city, geo.countryIsoCode, geo.country,

@@ -43,7 +43,7 @@ class NginxIngressDefaultAccessLogFormatParserTest {
         assertThat(result.upstream::upstreamAddress).isEqualTo("10.244.2.144:3100")
         assertThat(result.upstream::upstreamResponseBytes).isEqualTo(6)
         assertThat(result.upstream::upstreamResponseDuration).isEqualTo(8.milliseconds)
-        assertThat(result.upstream::upstreamHttpStatusCode).isEqualTo(200)
+        assertThat(result.upstream::upstreamResponseStatusCode).isEqualTo(200)
 
         assertThat(result.upstream::ingressNamespace).isEqualTo("monitoring")
         assertThat(result.upstream::serviceName).isEqualTo("loki")

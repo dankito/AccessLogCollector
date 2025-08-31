@@ -32,6 +32,13 @@ data class UpstreamInfo(
     val upstreamAddress: String? = null,
 
     /**
+     * Status code of the response obtained from the upstream server.
+     *
+     * Nginx Ingress: `$upstream_status`
+     */
+    val upstreamResponseStatusCode: Int? = null,
+
+    /**
      * The length of the response obtained from the upstream server.
      *
      * Nginx Ingress: `$upstream_response_length`
@@ -44,13 +51,6 @@ data class UpstreamInfo(
      * Nginx Ingress: `$upstream_response_time`
      */
     val upstreamResponseDuration: Duration? = null,
-
-    /**
-     * Status code of the response obtained from the upstream server.
-     *
-     * Nginx Ingress: `$upstream_status`
-     */
-    val upstreamHttpStatusCode: Int? = null,
 
     /**
      * Namespace of the ingress.

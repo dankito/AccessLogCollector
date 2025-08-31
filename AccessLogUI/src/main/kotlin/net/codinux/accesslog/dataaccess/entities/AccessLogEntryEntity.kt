@@ -41,7 +41,8 @@ class AccessLogEntryEntity(
     val requestDurationMicroseconds: Int? = null,
     val requestId: String? = null,
 
-    val upstream: String? = null,
+    @Embedded
+    val upstream: UpstreamEntity? = null,
 
     val responseStatusCode: Int,
     val responseBodyBytes: Long? = null,
