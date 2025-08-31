@@ -47,7 +47,7 @@ class IpService {
 
             val ipLocateCountryResponse = ipLocateDatabase.lookupCountry(ipAddress)
             if (ipLocateCountryResponse != null) {
-                return IpGeoInformation(ipLocateCountryResponse.countryName, ipLocateCountryResponse.continentCode)
+                return IpGeoInformation(ipLocateCountryResponse.countryName, ipLocateCountryResponse.countryIsoCode)
             }
 
             null
