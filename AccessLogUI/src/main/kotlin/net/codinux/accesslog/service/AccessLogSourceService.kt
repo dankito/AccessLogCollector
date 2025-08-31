@@ -45,13 +45,17 @@ class AccessLogSourceService(
         }
     }
 
-    @Transactional
     fun getSource(sourceName: String): AccessLogSourceEntity? =
-        repository.findById(sourceName)?.also { source ->
+        getSourceFromDb(sourceName)?.also { source ->
             if (source.authentication?.basicAuthPassword != null) {
+                // do not set basic auth password in a @Transactional block as otherwise "****" will get saved as new password to db!
                 source.authentication!!.basicAuthPassword = "****"
             }
         }
+
+    @Transactional
+    internal fun getSourceFromDb(sourceName: String): AccessLogSourceEntity? =
+        repository.findById(sourceName)
 
     @Transactional
     fun deleteSource(sourceName: String) {
