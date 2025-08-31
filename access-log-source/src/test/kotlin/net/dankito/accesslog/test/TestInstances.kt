@@ -8,7 +8,8 @@ object TestInstances {
     val lokiSourceConfig = LokiSourceConfig(
         name = "Test Loki",
         baseUrl = "",
-        accessLogLogQL = """{namespace="ingress-nginx"}""",
+        accessLogLogQL = """{namespace="ingress-nginx"} !~ `[IWEF]\d{4} \d\d:\d\d:\d\d`""",
+//        accessLogLogQL = """{namespace="ingress-nginx"} |~ `\d{1,3}\.\d{1,3}\.\d{1,3}.\d{1,3} - `""",
 
         authentication = null,
         tenantId = null,
