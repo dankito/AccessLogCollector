@@ -89,7 +89,7 @@ open class LokiAccessLogSource(
                     .plusNanoseconds(if (context.direction == SortOrder.Forward) 1 else 0) // TODO: due to a bug in KmpDateTime we have to use 0 instead of -1
             }
 
-            allEntries.mapNotNull { mapToAccessLog(it.timestamp, it.message, options, context) }
+            allEntries.mapNotNull { mapToAccessLog(it.timestamp, it.message, context) }
                 .let { mapped ->
                     log.info { "Retrieved page ${context.countRetrievedPages.toString().padStart(2, '0')}: Extracted ${mapped.size} access log entries from ${allEntries.size} log lines" }
 
@@ -105,8 +105,8 @@ open class LokiAccessLogSource(
         return mappedResponse.body.orEmpty()
     }
 
-    protected open fun mapToAccessLog(timestamp: Instant, message: String, options: GetAccessLogOptions, context: LokiGetAccessLogContext): AccessLogEntry? =
-        if (options.isInCriLogFormat) {
+    protected open fun mapToAccessLog(timestamp: Instant, message: String, context: LokiGetAccessLogContext): AccessLogEntry? =
+        if (config.isInCriLogFormat) {
             val criLogLine = criLogFormatParser.parse(message)
             if (criLogLine == null && context.hasLoggedInvalidCriLogFormatDetected) {
                 context.hasLoggedInvalidCriLogFormatDetected = true
@@ -114,13 +114,13 @@ open class LokiAccessLogSource(
                 log.error { "We continue parsing with original log line. This message is only logged once." }
             }
 
-            mapToAccessLog(criLogLine?.timestamp ?: timestamp, criLogLine?.message ?: message, options)
+            mapToAccessLog(criLogLine?.timestamp ?: timestamp, criLogLine?.message ?: message)
         } else {
-            mapToAccessLog(timestamp, message, options)
+            mapToAccessLog(timestamp, message)
         }
 
-    protected open fun mapToAccessLog(timestamp: Instant, message: String, options: GetAccessLogOptions): AccessLogEntry? =
-        if (options.containsKlogLogLines && klogLogFormatParser.isProbablyKlogFormat(message)) {
+    protected open fun mapToAccessLog(timestamp: Instant, message: String): AccessLogEntry? =
+        if (config.containsKlogLogLines && klogLogFormatParser.isProbablyKlogFormat(message)) {
             null
         } else {
             accessLogParser.parse(message)

@@ -10,6 +10,8 @@ data class LokiSourceConfig(
 //    val accessLogLogQL: String = """{namespace="ingress-nginx"} |~ `\d{1,3}\.\d{1,3}\.\d{1,3}.\d{1,3} - `""",
 
     val accessLogFormat: AccessLogFormat = AccessLogFormat.CombinedLogFormat, // Combined Log Format is the most commonly used access log format
+    val isInCriLogFormat: Boolean = false,
+    val containsKlogLogLines: Boolean = false,
 
     val authentication: Authentication? = null,
     val tenantId: String? = null,

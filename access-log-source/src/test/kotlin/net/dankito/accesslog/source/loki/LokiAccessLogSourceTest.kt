@@ -11,14 +11,15 @@ import net.dankito.accesslog.test.TestInstances
 import net.dankito.datetime.Instant
 import net.dankito.datetime.LocalDate
 import kotlin.concurrent.atomics.ExperimentalAtomicApi
+import kotlin.test.Ignore
 import kotlin.test.Test
 
 @OptIn(ExperimentalAtomicApi::class)
 class LokiAccessLogSourceTest {
 
     private val underTest = object : LokiAccessLogSource(TestInstances.lokiSourceConfig) {
-        public override fun mapToAccessLog(timestamp: Instant, message: String, options: GetAccessLogOptions, context: LokiGetAccessLogContext): AccessLogEntry? {
-            return super.mapToAccessLog(timestamp, message, options, context)
+        public override fun mapToAccessLog(timestamp: Instant, message: String, context: LokiGetAccessLogContext): AccessLogEntry? {
+            return super.mapToAccessLog(timestamp, message, context)
         }
     }
 
@@ -27,9 +28,8 @@ class LokiAccessLogSourceTest {
     @Test
     fun filtersOutKlogLogLines() {
         val klogLogLine = "I0824 13:52:31.453360       8 main.go:107] \"successfully validated configuration, accepting\" ingress=\"monitoring/grafana\""
-        val options = GetAccessLogOptions(containsKlogLogLines = true)
 
-        val result = underTest.mapToAccessLog(Instant.now(), klogLogLine, options, LokiGetAccessLogContext(SortOrder.Forward, Instant.now()))
+        val result = underTest.mapToAccessLog(Instant.now(), klogLogLine, LokiGetAccessLogContext(SortOrder.Forward, Instant.now()))
 
         assertThat(result).isNull()
     }
@@ -37,17 +37,17 @@ class LokiAccessLogSourceTest {
     @Test
     fun filtersOutKlogLogLinesInCriLogFormat() {
         val klogLogLineInCriLogFormat = "2025-08-24T13:52:31.453634788Z stderr F I0824 13:52:31.453360       8 main.go:107] \"successfully validated configuration, accepting\" ingress=\"monitoring/grafana\""
-        val options = GetAccessLogOptions(isInCriLogFormat = true, containsKlogLogLines = true)
 
-        val result = underTest.mapToAccessLog(Instant.now(), klogLogLineInCriLogFormat, options, LokiGetAccessLogContext(SortOrder.Forward, Instant.now()))
+        val result = underTest.mapToAccessLog(Instant.now(), klogLogLineInCriLogFormat, LokiGetAccessLogContext(SortOrder.Forward, Instant.now()))
 
         assertThat(result).isNull()
     }
 
 
+    @Ignore // takes very long, do not run as automated test
     @Test
     fun getAccessLogAsync_InitialRetrieval() {
-        val result = underTest.getAccessLog(GetAccessLogOptions(true, true))
+        val result = underTest.getAccessLog(GetAccessLogOptions.Default)
 
         assertThat(result.accessLogEntries).isNotEmpty()
     }
@@ -56,7 +56,7 @@ class LokiAccessLogSourceTest {
     fun getAccessLogAsync_ResumeFromLastRetrieval() {
         val fourHoursAgo = LocalDate.today().atStartOfDay().toInstantAtUtc().minusHours(4)
 
-        val result = underTest.getAccessLog(GetAccessLogOptions(true, true, lastRetrievedEntryTimestamp = fourHoursAgo))
+        val result = underTest.getAccessLog(GetAccessLogOptions(lastRetrievedEntryTimestamp = fourHoursAgo))
 
         assertThat(result.accessLogEntries).isNotEmpty()
         assertThat(result.accessLogEntries.none { it.timestamp < fourHoursAgo }).isTrue()

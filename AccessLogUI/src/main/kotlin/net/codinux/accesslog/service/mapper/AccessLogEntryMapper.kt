@@ -75,7 +75,7 @@ class AccessLogEntryMapper {
     fun mapSource(source: AccessLogSourceEntity): AccessLogSource = when (source.type) {
         AccessLogSourceType.Loki -> LokiAccessLogSource(LokiSourceConfig(
             source.name, source.sourceUrl, source.filter!!,
-            source.accessLogFormat,
+            source.accessLogFormat, source.isInCriLogFormat, source.containsKlogLogLines,
             mapSourceAuthentication(source),
             source.lokiTenantId,
         ))

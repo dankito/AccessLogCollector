@@ -34,6 +34,9 @@ class AccessLogSourceEntity(
     @Enumerated(EnumType.STRING)
     var accessLogFormat: AccessLogFormat = AccessLogFormat.CombinedLogFormat,
 
+    val isInCriLogFormat: Boolean = false,
+    val containsKlogLogLines: Boolean = false,
+
     @Embedded
     var authentication: AccessLogSourceAuthentication? = null,
 

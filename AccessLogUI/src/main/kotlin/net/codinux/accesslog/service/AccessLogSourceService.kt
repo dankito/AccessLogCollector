@@ -24,7 +24,7 @@ class AccessLogSourceService(
         val source = AccessLogSourceEntity(
             config.name, AccessLogSourceType.Loki,
             config.baseUrl, config.accessLogLogQL,
-            config.accessLogFormat,
+            config.accessLogFormat, config.isInCriLogFormat, config.containsKlogLogLines,
             (config.authentication as? BasicAuthAuthentication)?.let { AccessLogSourceAuthentication(it.username, it.password) },
             config.tenantId,
         )
