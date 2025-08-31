@@ -41,6 +41,9 @@ class AccessLogSourceEntity(
     var authentication: AccessLogSourceAuthentication? = null,
 
     var lokiTenantId: String? = null,
+
+    val fromTime: Instant? = null,
+    val toTime: Instant? = null,
 ) {
     var lastRetrievedEntryTimestamp: Instant? = null
 

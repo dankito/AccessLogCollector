@@ -27,6 +27,7 @@ class AccessLogSourceService(
             config.accessLogFormat, config.isInCriLogFormat, config.containsKlogLogLines,
             (config.authentication as? BasicAuthAuthentication)?.let { AccessLogSourceAuthentication(it.username, it.password) },
             config.tenantId,
+            config.fromTime, config.toTime,
         )
 
         saveSource(source)

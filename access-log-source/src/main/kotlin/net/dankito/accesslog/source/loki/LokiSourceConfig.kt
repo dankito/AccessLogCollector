@@ -2,6 +2,7 @@ package net.dankito.accesslog.source.loki
 
 import net.dankito.accesslog.model.AccessLogFormat
 import net.dankito.web.client.auth.Authentication
+import java.time.Instant
 
 data class LokiSourceConfig(
     val name: String,
@@ -15,6 +16,10 @@ data class LokiSourceConfig(
 
     val authentication: Authentication? = null,
     val tenantId: String? = null,
+
+    // added already so that they get saved to databased but not applied yet in LokiAccessLogSource
+    val fromTime: Instant? = null,
+    val toTime: Instant? = null,
 ) {
     override fun toString() = "$name $baseUrl"
 }

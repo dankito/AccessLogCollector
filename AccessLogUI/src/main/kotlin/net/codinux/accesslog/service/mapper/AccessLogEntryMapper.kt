@@ -78,6 +78,7 @@ class AccessLogEntryMapper {
             source.accessLogFormat, source.isInCriLogFormat, source.containsKlogLogLines,
             mapSourceAuthentication(source),
             source.lokiTenantId,
+            source.fromTime, source.toTime,
         ))
     }
 
