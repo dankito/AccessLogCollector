@@ -14,6 +14,7 @@ import net.dankito.accesslog.model.GetAccessLogOptions
 import net.dankito.accesslog.source.AccessLogSource
 import net.dankito.accesslog.source.parser.AccessLogParser
 import net.dankito.accesslog.source.parser.CriLogFormatParser
+import net.dankito.accesslog.source.parser.CombinedLogFormatParser
 import net.dankito.accesslog.source.parser.KlogLogFormatParser
 import net.dankito.datetime.Instant
 import net.dankito.web.client.JavaHttpClientWebClient
@@ -23,7 +24,7 @@ import kotlin.concurrent.atomics.ExperimentalAtomicApi
 @OptIn(ExperimentalAtomicApi::class)
 open class LokiAccessLogSource(
     protected val endpoint: LokiEndpoint,
-    protected val accessLogParser: AccessLogParser = AccessLogParser.Default,
+    protected val accessLogParser: AccessLogParser = CombinedLogFormatParser.Default, // Combined Log Format is the most commonly used access log format
     protected val criLogFormatParser: CriLogFormatParser = CriLogFormatParser.Default,
     protected val klogLogFormatParser: KlogLogFormatParser = KlogLogFormatParser.Default,
 ) : AccessLogSource {

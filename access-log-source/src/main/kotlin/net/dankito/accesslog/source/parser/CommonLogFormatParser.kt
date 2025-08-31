@@ -14,7 +14,7 @@ import net.dankito.accesslog.model.AccessLogEntry
  */
 open class CommonLogFormatParser(
     protected open val fieldParser: LogFieldParser = LogFieldParser.Default,
-) {
+) : AccessLogParser {
 
     companion object {
         val CommonLogFormatRegex = Regex(
@@ -29,7 +29,7 @@ open class CommonLogFormatParser(
     protected val log by logger()
 
 
-    open fun parse(logLine: String): AccessLogEntry? {
+    override fun parse(logLine: String): AccessLogEntry? {
         val match = CommonLogFormatRegex.find(logLine) ?: return null
 
         val groups = match.groups

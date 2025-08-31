@@ -17,7 +17,7 @@ import net.dankito.accesslog.model.UpstreamInfo
  */
 open class NginxIngressDefaultAccessLogFormatParser(
     protected open val fieldParser: LogFieldParser = LogFieldParser.Default,
-) {
+) : AccessLogParser {
 
     companion object {
         val NginxIngressDefaultAccessLogFormatRegex = Regex(
@@ -35,7 +35,7 @@ open class NginxIngressDefaultAccessLogFormatParser(
     protected val log by logger()
 
 
-    open fun parse(logLine: String): AccessLogEntry? {
+    override fun parse(logLine: String): AccessLogEntry? {
         val match = NginxIngressDefaultAccessLogFormatRegex.find(logLine) ?: return null
 
         val groups = match.groups
