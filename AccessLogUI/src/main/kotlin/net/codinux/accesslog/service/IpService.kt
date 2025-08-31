@@ -2,6 +2,7 @@ package net.codinux.accesslog.service
 
 import jakarta.inject.Singleton
 import net.codinux.accesslog.model.IpGeoInformation
+import net.codinux.geoip.database.Continent
 import net.codinux.geoip.database.geolite2.GeoLite2LocalMaxMindGeoIpDatabase
 import net.codinux.geoip.database.iplocate.IPLocateLocalMaxMindGeoIpDatabase
 import net.codinux.log.logger
@@ -34,20 +35,22 @@ class IpService {
 
     fun getGeoInformation(ipAddress: String): IpGeoInformation? {
         return try {
-            val cityResponse = geoLite2Database.lookupCity(ipAddress)
-            if (cityResponse != null) {
-                return IpGeoInformation(cityResponse.country.countryName, cityResponse.country.countryIsoCode, cityResponse.cityName,
-                    cityResponse.location?.latitude, cityResponse.location?.longitude)
+            val city = geoLite2Database.lookupCity(ipAddress)
+            if (city != null) {
+                return IpGeoInformation(city.cityName, city.country.countryName, city.country.countryIsoCode,
+                    lookupMissingGeoLite2Continent(city.country.continent,ipAddress),
+                    city.location?.latitude, city.location?.longitude)
             }
 
-            val countryResponse = geoLite2Database.lookupCountry(ipAddress)
-            if (countryResponse != null) {
-                return IpGeoInformation(countryResponse.countryName, countryResponse.countryIsoCode)
+            val country = geoLite2Database.lookupCountry(ipAddress)
+            if (country != null) {
+                return IpGeoInformation(null, country.countryName, country.countryIsoCode,
+                    lookupMissingGeoLite2Continent(country.continent, ipAddress))
             }
 
-            val ipLocateCountryResponse = ipLocateDatabase.lookupCountry(ipAddress)
-            if (ipLocateCountryResponse != null) {
-                return IpGeoInformation(ipLocateCountryResponse.countryName, ipLocateCountryResponse.countryIsoCode)
+            val ipLocateCountry = ipLocateDatabase.lookupCountry(ipAddress)
+            if (ipLocateCountry != null) {
+                return IpGeoInformation(null, ipLocateCountry.countryName, ipLocateCountry.countryIsoCode, ipLocateCountry.continent)
             }
 
             null
@@ -56,6 +59,9 @@ class IpService {
             null
         }
     }
+
+    private fun lookupMissingGeoLite2Continent(continent: Continent?, ipAddress: String): Continent? =
+        continent ?: ipLocateDatabase.lookupCountry(ipAddress)?.continent
 
 
     private fun getResourcePath(resourceFile: String): Path {
