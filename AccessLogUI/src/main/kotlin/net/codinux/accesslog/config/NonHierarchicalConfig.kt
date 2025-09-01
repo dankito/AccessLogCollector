@@ -8,9 +8,9 @@ import jakarta.inject.Singleton
 // "Unable to properly register the hierarchy of the following classes for reflection"
 @RegisterForReflection(classNames = [
     // LokiClient:
-    "kotlinx.serialization.json.JsonArray", "kotlinx.serialization.json.JsonArray.Companion",
-    "kotlinx.serialization.json.JsonObject", "kotlinx.serialization.json.JsonObject.Companion",
-    "kotlinx.serialization.json.JsonPrimitive", "kotlinx.serialization.json.JsonPrimitive.Companion",
-    "kotlinx.serialization.json.JsonElement", "kotlinx.serialization.json.JsonElement.Companion",
+    "kotlinx.serialization.json.JsonArray",
+    "kotlinx.serialization.json.JsonObject",
+    "kotlinx.serialization.json.JsonPrimitive",
+    "kotlinx.serialization.json.JsonElement",
 ])
 class NonHierarchicalConfig
