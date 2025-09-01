@@ -76,11 +76,11 @@
             <div class="min-h-9 grid grid-cols-[155px_115px_140px_44px_56px_minmax(0,1fr)_minmax(0,1fr)] border-t border-zinc-200 even:bg-zinc-100/50 hover:bg-zinc-200/50">
               <div class="flex items-center px-1">{ formatInstant(entry.timestamp) }</div>
               <div class="flex items-center px-1">{ entry.clientIpOrDomain }</div>
-              <div class="flex items-center px-1 truncate">{ formatCityAndCountry(entry.location) }</div>
+              <div class="flex items-center px-1 truncate" title={ formatCityAndCountry(entry.location) }>{ formatCityAndCountry(entry.location) }</div>
               <div class="flex items-center px-1">{ entry.responseStatusCode }</div>
-              <div class="flex items-center px-1 truncate">{ entry.httpMethod }</div>
-              <div class="flex items-center px-1 truncate">{ entry.requestedPath }</div>
-              <div class="flex items-center px-1 truncate">{ entry.userAgent }</div>
+              <div class="flex items-center px-1 truncate" title={ entry.httpMethod }>{ entry.httpMethod }</div>
+              <div class="flex items-center px-1 truncate" title={ entry.requestedPath }>{ entry.requestedPath }</div>
+              <div class="flex items-center px-1 truncate" title={ entry.userAgent }>{ entry.userAgent }</div>
             </div>
           {/each}
         </div>
