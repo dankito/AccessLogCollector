@@ -70,7 +70,7 @@ open class JavaHttpWebSocket(
         if (onTextMessageHandlers.isEmpty()) {
             log.warn { "Retrieved message but no onTextMessage handlers are registered" }
         } else {
-            onTextMessageHandlers.forEach { handler ->
+            onTextMessageHandlers.toList().forEach { handler ->
                 try {
                     handler(message)
                 } catch (e: Throwable) {
@@ -86,7 +86,7 @@ open class JavaHttpWebSocket(
     }
 
     protected open fun invokeOnErrorHandlers(error: Throwable?) {
-        onErrorHandlers.forEach { handler ->
+        onErrorHandlers.toList().forEach { handler ->
             handler(error)
         }
     }
@@ -96,7 +96,7 @@ open class JavaHttpWebSocket(
     }
 
     protected open fun invokeOnCloseHandlers(statusCode: Int, reason: String?) {
-        onCloseHandlers.forEach { handler ->
+        onCloseHandlers.toList().forEach { handler ->
             handler(statusCode, reason)
         }
     }
