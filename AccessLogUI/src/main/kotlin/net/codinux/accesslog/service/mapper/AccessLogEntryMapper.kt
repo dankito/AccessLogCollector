@@ -3,6 +3,7 @@ package net.codinux.accesslog.service.mapper
 import jakarta.inject.Singleton
 import net.codinux.accesslog.api.dto.AccessLogEntryDto
 import net.codinux.accesslog.api.dto.LocationDto
+import net.codinux.accesslog.api.dto.UpstreamDto
 import net.codinux.accesslog.dataaccess.entities.AccessLogEntryEntity
 import net.codinux.accesslog.dataaccess.entities.AccessLogSourceEntity
 import net.codinux.accesslog.dataaccess.entities.AccessLogSourceType
@@ -62,6 +63,7 @@ class AccessLogEntryMapper {
         entry.httpMethod, entry.requestedPath,
         entry.username, entry.requestedDomain,
 //        entry.requestLength, entry.requestDurationMicroseconds, entry.requestId,
+        UpstreamDto(entry.upstream?.upstreamIngressNamespace, entry.upstream?.upstreamServiceName),
         entry.responseStatusCode, entry.responseBodyBytes,
         mapLocationToDto(entry.location),
         entry.source.name, entry.source.type,

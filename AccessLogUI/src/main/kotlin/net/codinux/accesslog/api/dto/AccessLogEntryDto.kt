@@ -20,7 +20,7 @@ data class AccessLogEntryDto(
 //    val requestDurationMicroseconds: Int? = null,
 //    val requestId: String? = null,
 
-//    val upstream: String? = null,
+    val upstream: UpstreamDto? = null,
 
     val responseStatusCode: Int,
     val responseBodyBytes: Long? = null,
