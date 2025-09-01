@@ -61,8 +61,7 @@ class AccessLogService(
     }
 
     private suspend fun readNewAccessLogsOfSource(source: AccessLogSourceWithEntity): GetAccessLogEntriesResult =
-        // TODO: make options configurable
-        source.source.getAccessLogAsync(GetAccessLogOptions(true, true,
+        source.source.getAccessLogAsync(GetAccessLogOptions(
             source.entity.lastRetrievedEntryTimestamp?.toKmpInstant(), source.entity.lastRetrievedEntryId))
 
     @Transactional
