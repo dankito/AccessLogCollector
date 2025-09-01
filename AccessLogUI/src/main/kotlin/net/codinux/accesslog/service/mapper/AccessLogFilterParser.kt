@@ -33,12 +33,12 @@ class AccessLogFilterParser {
             values("ip", includes), values("country", includes),
             values("city", includes), values("path", includes),
             values("ns", includes), values("svc", includes),
-            values("domain", includes),
+            values("domain", includes), values("as", includes),
 
             values("ip", excludes), values("country", excludes),
             values("city", excludes), values("path", excludes),
             values("ns", excludes), values("svc", excludes),
-            values("domain", excludes),
+            values("domain", excludes), values("as", excludes),
 
             values("userAgent", includes).firstOrNull(), values("userAgent", excludes).firstOrNull()
         )

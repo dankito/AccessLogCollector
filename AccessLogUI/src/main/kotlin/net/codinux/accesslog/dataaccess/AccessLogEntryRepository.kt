@@ -83,6 +83,12 @@ class AccessLogEntryRepository : PanacheRepository<AccessLogEntryEntity> {
             parameters["requestedDomainsToMatch"] = caseInsensitive(filter.requestedDomainsToMatch)
         }
 
+        if (filter.autonomousSystemToMatch.isNotEmpty()) {
+            if (parameters.isNotEmpty()) query += " AND"
+            query += " (LOWER(location.autonomousSystem.name) LIKE :autonomousSystemToMatch OR LOWER(location.autonomousSystem.organization) LIKE :autonomousSystemToMatch)"
+            parameters["autonomousSystemToMatch"] = caseInsensitive(filter.autonomousSystemToMatch).first().let { "%$it%" } // TODO: currently we only support one autonomous system filter
+        }
+
 
         if (filter.excludedIps.isNotEmpty()) {
             if (parameters.isNotEmpty()) query += " AND"
@@ -114,16 +120,22 @@ class AccessLogEntryRepository : PanacheRepository<AccessLogEntryEntity> {
             parameters["excludedNamespaces"] = caseInsensitive(filter.excludedNamespaces)
         }
 
-        if (filter.excludeServicesNames.isNotEmpty()) {
+        if (filter.excludedServicesNames.isNotEmpty()) {
             if (parameters.isNotEmpty()) query += " AND"
             query += " LOWER(upstream.upstreamServiceName) NOT IN :excludeServicesNames"
-            parameters["excludeServicesNames"] = caseInsensitive(filter.excludeServicesNames)
+            parameters["excludeServicesNames"] = caseInsensitive(filter.excludedServicesNames)
         }
 
-        if (filter.excludeRequestedDomains.isNotEmpty()) {
+        if (filter.excludedRequestedDomains.isNotEmpty()) {
             if (parameters.isNotEmpty()) query += " AND"
             query += " LOWER(requestedDomain) NOT IN :excludeRequestedDomains"
-            parameters["excludeRequestedDomains"] = caseInsensitive(filter.excludeRequestedDomains)
+            parameters["excludeRequestedDomains"] = caseInsensitive(filter.excludedRequestedDomains)
+        }
+
+        if (filter.excludedAutonomousSystem.isNotEmpty()) {
+            if (parameters.isNotEmpty()) query += " AND"
+            query += " (LOWER(location.autonomousSystem.name) NOT LIKE :excludedAutonomousSystem AND LOWER(location.autonomousSystem.organization) NOT LIKE :excludedAutonomousSystem)"
+            parameters["excludedAutonomousSystem"] = caseInsensitive(filter.excludedAutonomousSystem).first().let { "%$it%" } // TODO: currently we only support one autonomous system filter
         }
 
 
@@ -145,9 +157,11 @@ class AccessLogEntryRepository : PanacheRepository<AccessLogEntryEntity> {
 
     private val AccessLogEntryFilter.isAnyFilterSet: Boolean
         get() = this.ipsToMatch.isNotEmpty() || this.countriesToMatch.isNotEmpty() || this.citiesToMatch.isNotEmpty() || this.pathsToMatch.isNotEmpty()
-                || this.namespacesToMatch.isNotEmpty() || this.servicesNamesToMatch.isNotEmpty() || this.requestedDomainsToMatch.isNotEmpty()
+                || this.namespacesToMatch.isNotEmpty() || this.servicesNamesToMatch.isNotEmpty()
+                || this.requestedDomainsToMatch.isNotEmpty() || this.autonomousSystemToMatch.isNotEmpty()
                 || this.excludedIps.isNotEmpty() || this.excludedCountries.isNotEmpty() || this.excludedCities.isNotEmpty() || this.excludedPaths.isNotEmpty()
-                || this.excludedNamespaces.isNotEmpty() || this.excludeServicesNames.isNotEmpty() || this.excludeRequestedDomains.isNotEmpty()
+                || this.excludedNamespaces.isNotEmpty() || this.excludedServicesNames.isNotEmpty()
+                || this.excludedRequestedDomains.isNotEmpty() || this.excludedAutonomousSystem.isNotEmpty()
                 || this.userAgentFilter != null || this.excludeUserAgentFilter != null
 
 

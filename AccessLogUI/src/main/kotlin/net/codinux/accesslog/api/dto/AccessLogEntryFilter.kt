@@ -58,6 +58,11 @@ data class AccessLogEntryFilter(
     @field:Parameter(description = "Requested domains to include", required = false, allowEmptyValue = true)
     var requestedDomainsToMatch: List<String> = emptyList(),
 
+    @field:QueryParam("matchAutonomousSystem")
+    @field:Separator(",")
+    @field:Parameter(description = "Autonomous systems to include", required = false, allowEmptyValue = true)
+    var autonomousSystemToMatch: List<String> = emptyList(),
+
 
     @field:QueryParam("excludeIp")
     @field:Separator(",")
@@ -87,12 +92,17 @@ data class AccessLogEntryFilter(
     @field:QueryParam("excludeService")
     @field:Separator(",")
     @field:Parameter(description = "Service names to exclude", required = false, allowEmptyValue = true)
-    var excludeServicesNames: List<String> = emptyList(),
+    var excludedServicesNames: List<String> = emptyList(),
 
     @field:QueryParam("excludeDomain")
     @field:Separator(",")
     @field:Parameter(description = "Requested domains to exclude", required = false, allowEmptyValue = true)
-    var excludeRequestedDomains: List<String> = emptyList(),
+    var excludedRequestedDomains: List<String> = emptyList(),
+
+    @field:QueryParam("excludeAutonomousSystem")
+    @field:Separator(",")
+    @field:Parameter(description = "Autonomous systems to exclude", required = false, allowEmptyValue = true)
+    var excludedAutonomousSystem: List<String> = emptyList(),
 
 
     @field:QueryParam("filterUserAgent")
