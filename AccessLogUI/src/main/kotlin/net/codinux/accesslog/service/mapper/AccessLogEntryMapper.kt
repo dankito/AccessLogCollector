@@ -68,7 +68,7 @@ class AccessLogEntryMapper {
     )
 
     private fun mapLocationToDto(location: Location?): LocationDto? = location?.let {
-        LocationDto(it.city, it.countryIsoCode, it.country, it.latitude, it.longitude, mapSubdivisionCode(it))
+        LocationDto(it.city, it.countryIsoCode, it.country, it.latitude, it.longitude, mapSubdivisionCode(it), mapSubdivisionName(it))
     }
 
     private fun mapSubdivisionCode(location: Location): String? = location.leastSpecificSubdivisionIsoCode?.let { leastSpecific ->
@@ -76,6 +76,14 @@ class AccessLogEntryMapper {
             leastSpecific
         } else {
             "$leastSpecific-${location.mostSpecificSubdivisionIsoCode}"
+        }
+    }
+
+    private fun mapSubdivisionName(location: Location): String? = location.leastSpecificSubdivisionName?.let { leastSpecific ->
+        if (location.mostSpecificSubdivisionName == null || leastSpecific == location.mostSpecificSubdivisionName) {
+            leastSpecific
+        } else {
+            "$leastSpecific, ${location.mostSpecificSubdivisionName}"
         }
     }
 

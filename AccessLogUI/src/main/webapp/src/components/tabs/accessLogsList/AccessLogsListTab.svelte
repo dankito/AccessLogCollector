@@ -34,9 +34,20 @@
       return ""
     } else if (location.city != null) {
       const city = location.city + (location.subdivisionCode ? `, ${location.subdivisionCode}` : "")
-      return `${city} / ${location.countryIsoCode}`
+      return `${city}, ${location.countryIsoCode}`
     } else {
-      return `- / ${location.country}`
+      return `-, ${location.country}`
+    }
+  }
+
+  function formatCityAndCountryTooltip(location: LocationDto | null): string {
+    if (location == null) {
+      return ""
+    } else if (location.city != null) {
+      const city = location.city + (location.subdivisionName ? `, ${location.subdivisionName}` : "")
+      return `${city}, ${location.country}`
+    } else {
+      return `-, ${location.country}`
     }
   }
 
@@ -77,7 +88,7 @@
             <div class="min-h-9 grid grid-cols-[155px_115px_145px_44px_56px_minmax(0,1fr)_minmax(0,1fr)] border-t border-zinc-200 even:bg-zinc-100/50 hover:bg-zinc-200/50">
               <div class="flex items-center px-1">{ formatInstant(entry.timestamp) }</div>
               <div class="flex items-center px-1">{ entry.clientIpOrDomain }</div>
-              <div class="flex items-center px-1 truncate" title={ formatCityAndCountry(entry.location) }>{ formatCityAndCountry(entry.location) }</div>
+              <div class="flex items-center px-1 truncate" title={ formatCityAndCountryTooltip(entry.location) }>{ formatCityAndCountry(entry.location) }</div>
               <div class="flex items-center px-1">{ entry.responseStatusCode }</div>
               <div class="flex items-center px-1 truncate" title={ entry.httpMethod }>{ entry.httpMethod }</div>
               <div class="flex items-center px-1 truncate" title={ entry.requestedPath }>{ entry.requestedPath }</div>

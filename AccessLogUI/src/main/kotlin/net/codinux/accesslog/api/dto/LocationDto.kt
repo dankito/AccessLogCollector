@@ -9,4 +9,5 @@ data class LocationDto(
     val longitude: Double? = null,
 
     val subdivisionCode: String? = null,
+    val subdivisionName: String? = null,
 )
