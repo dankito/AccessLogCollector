@@ -1,5 +1,8 @@
 package net.dankito.accesslog.source.websocket
 
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
 import net.codinux.log.logger
 import net.dankito.web.client.auth.Authentication
 import net.dankito.web.client.auth.BasicAuthAuthentication
@@ -20,6 +23,8 @@ open class JavaHttpWebSocket(
     protected val onErrorHandlers = CopyOnWriteArrayList<(Throwable?) -> Unit>()
 
     protected val onCloseHandlers = CopyOnWriteArrayList<(Int, String?) -> Unit>()
+
+    protected val coroutineScope = CoroutineScope(Dispatchers.IO)
 
     protected val log by logger()
 
@@ -66,17 +71,17 @@ open class JavaHttpWebSocket(
         onTextMessageHandlers.add(handler)
     }
 
-    protected open fun handleTextMessage(message: String) {
+    protected open fun handleTextMessage(message: String) = coroutineScope.launch { // get off WebSocket thread to not block it for further messages
         if (onTextMessageHandlers.isEmpty()) {
             log.warn { "Retrieved message but no onTextMessage handlers are registered" }
         } else {
-            onTextMessageHandlers.toList().forEach { handler ->
+            onTextMessageHandlers.toList().forEach { handler -> launch {
                 try {
                     handler(message)
                 } catch (e: Throwable) {
                     log.error(e) { "$handler threw an error while handling message: $message" }
                 }
-            }
+            } }
         }
     }
 
