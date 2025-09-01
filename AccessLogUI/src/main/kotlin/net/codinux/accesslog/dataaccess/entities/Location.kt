@@ -21,5 +21,5 @@ class Location(
 
     val autonomousSystem: AutonomousSystemEntity? = null,
 ) {
-    override fun toString() = "${city ?: "-"} ${country ?: countryIsoCode ?: "-"}"
+    override fun toString() = "${city ?: "-"}, $country"
 }
