@@ -14,6 +14,7 @@ import net.dankito.accesslog.model.AccessLogFormat
 import net.dankito.accesslog.model.GetAccessLogEntriesResult
 import net.dankito.accesslog.model.GetAccessLogOptions
 import net.dankito.accesslog.source.AccessLogSourceWithContinuousRetrieval
+import net.dankito.accesslog.source.ContinuouslyRetrievingSource
 import net.dankito.accesslog.source.parser.AccessLogParser
 import net.dankito.accesslog.source.parser.CombinedLogFormatParser
 import net.dankito.accesslog.source.parser.CommonLogFormatParser
@@ -50,13 +51,13 @@ open class LokiAccessLogSource(
     /**
      * Do not call this method when no entries have been retrieved yet. In this case call [getAccessLogAsync] first.
      */
-    override fun getAccessLogsContinuously(options: GetAccessLogOptions, logsReceived: (GetAccessLogEntriesResult) -> Unit) {
+    override fun getAccessLogsContinuously(options: GetAccessLogOptions, logsReceived: (GetAccessLogEntriesResult) -> Unit): ContinuouslyRetrievingSource? {
         val start = options.lastRetrievedEntryTimestamp
         if (start == null) {
             log.warn { "Not starting continuous log retrieval from Loki as GetAccessLogOptions.lastRetrievedEntryTimestamp is not set. " +
                     "Loki only returns at maximum 1.000 old log entries, so if start timestamp is too far in the past most log entries get dropped. " +
                     "Call getAccessLogAsync() first." }
-            return
+            return null
         }
 
         val url = config.baseUrl.replace("http", "ws") + "loki/api/v1/tail?start=$start&delay_for=2&limit=${Int.MAX_VALUE}&query=${URLEncoder.encode(config.accessLogLogQL, Charsets.UTF_8)}"
@@ -76,6 +77,12 @@ open class LokiAccessLogSource(
 
         webSocket.onClose { statusCode, reason ->
             log.info { "WebSocket to Loki has been closed: $statusCode, $reason" }
+        }
+
+        return object : ContinuouslyRetrievingSource {
+            override fun stop(reason: String?) {
+                webSocket.close(reason)
+            }
         }
     }
 

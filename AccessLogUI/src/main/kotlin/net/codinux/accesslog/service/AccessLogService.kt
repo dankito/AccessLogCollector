@@ -1,5 +1,7 @@
 package net.codinux.accesslog.service
 
+import io.quarkus.runtime.ShutdownEvent
+import jakarta.enterprise.event.Observes
 import jakarta.inject.Singleton
 import jakarta.transaction.Transactional
 import kotlinx.coroutines.CoroutineScope
@@ -16,7 +18,9 @@ import net.dankito.accesslog.model.AccessLogEntry
 import net.dankito.accesslog.model.GetAccessLogEntriesResult
 import net.dankito.accesslog.model.GetAccessLogOptions
 import net.dankito.accesslog.source.AccessLogSourceWithContinuousRetrieval
+import net.dankito.accesslog.source.ContinuouslyRetrievingSource
 import net.dankito.datetime.toKmpInstant
+import java.util.concurrent.CopyOnWriteArrayList
 
 @Singleton
 class AccessLogService(
@@ -27,9 +31,19 @@ class AccessLogService(
     private val mapper: AccessLogEntryMapper,
 ) {
 
+    private val continuouslyRetrievingSources = CopyOnWriteArrayList<ContinuouslyRetrievingSource>()
+
     private val coroutineScope = CoroutineScope(Dispatchers.IO)
 
     private val log by logger()
+
+
+    fun onStop(@Observes event: ShutdownEvent) {
+        continuouslyRetrievingSources.forEach {
+            it.stop("Shutting down application")
+        }
+        log.info { "Closed ${continuouslyRetrievingSources.size} WebSocket(s)." }
+    }
 
 
     fun getAccessLogs(filter: String, page: Int? = null, pageSize: Int? = null): List<AccessLogEntryDto> =
@@ -81,7 +95,7 @@ class AccessLogService(
             if (chunk.successful && chunk.accessLogEntries.isNotEmpty()) {
                 saveRetrievedData(source, chunk)
             }
-        }
+        }?.let { continuouslyRetrievingSources.add(it) }
     }
 
     @Transactional

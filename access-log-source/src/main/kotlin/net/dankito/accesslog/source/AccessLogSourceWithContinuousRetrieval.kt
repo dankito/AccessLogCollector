@@ -5,6 +5,6 @@ import net.dankito.accesslog.model.GetAccessLogOptions
 
 interface AccessLogSourceWithContinuousRetrieval : AccessLogSource {
 
-    fun getAccessLogsContinuously(options: GetAccessLogOptions, logsReceived: (GetAccessLogEntriesResult) -> Unit)
+    fun getAccessLogsContinuously(options: GetAccessLogOptions, logsReceived: (GetAccessLogEntriesResult) -> Unit): ContinuouslyRetrievingSource?
 
 }
