@@ -2,6 +2,7 @@ package net.codinux.accesslog.service.mapper
 
 import jakarta.inject.Singleton
 import net.codinux.accesslog.api.dto.AccessLogEntryDto
+import net.codinux.accesslog.api.dto.AutonomousSystemDto
 import net.codinux.accesslog.api.dto.LocationDto
 import net.codinux.accesslog.api.dto.UpstreamDto
 import net.codinux.accesslog.dataaccess.entities.AccessLogEntryEntity
@@ -70,7 +71,10 @@ class AccessLogEntryMapper {
     )
 
     private fun mapLocationToDto(location: Location?): LocationDto? = location?.let {
-        LocationDto(it.city, it.countryIsoCode, it.country, it.latitude, it.longitude, mapSubdivisionCode(it), mapSubdivisionName(it))
+        LocationDto(it.city, it.countryIsoCode, it.country, it.latitude, it.longitude,
+            mapSubdivisionCode(it), mapSubdivisionName(it),
+            mapAutonomousSystem(it.autonomousSystem),
+        )
     }
 
     private fun mapSubdivisionCode(location: Location): String? = location.leastSpecificSubdivisionIsoCode?.let { leastSpecific ->
@@ -87,6 +91,10 @@ class AccessLogEntryMapper {
         } else {
             "$leastSpecific, ${location.mostSpecificSubdivisionName}"
         }
+    }
+
+    private fun mapAutonomousSystem(autonomousSystem: AutonomousSystemEntity?): AutonomousSystemDto? = autonomousSystem?.let {
+        AutonomousSystemDto(it.name, it.organization, it.domain)
     }
 
 

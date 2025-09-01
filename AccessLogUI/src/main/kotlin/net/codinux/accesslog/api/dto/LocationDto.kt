@@ -10,4 +10,6 @@ data class LocationDto(
 
     val subdivisionCode: String? = null,
     val subdivisionName: String? = null,
+
+    val autonomousSystem: AutonomousSystemDto? = null,
 )

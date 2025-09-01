@@ -61,6 +61,20 @@
     }
   }
 
+  function formatAutonomousSystem(entry: AccessLogEntryDto): string {
+    if (entry.location?.autonomousSystem) {
+      const as = entry.location!!.autonomousSystem
+      const name = as.organization ?? as.name
+      if (as.domain) {
+        return `${as.domain} ${name}`
+      } else {
+        return name
+      }
+    } else {
+      return ""
+    }
+  }
+
   function formatInstant(instant: string): string {
     const date = new Date(instant)
 
@@ -79,9 +93,10 @@
 
       <div class="flex-1 w-full mt-2 grid grid-rows-[auto_1fr] text-sm">
         <div class="thead sticky top-0 z-[2]">
-          <div class="h-9 grid grid-cols-[155px_115px_145px_44px_56px_175px_minmax(0,1fr)_minmax(0,1fr)] font-bold text-zinc-500 bg-zinc-200 border-b border-zinc-500">
+          <div class="h-9 grid grid-cols-[155px_115px_145px_145px_44px_56px_175px_minmax(0,1fr)_minmax(0,1fr)] font-bold text-zinc-500 bg-zinc-200 border-b border-zinc-500">
             <div class="flex items-center justify-center">Time</div>
             <div class="flex items-center justify-center">IP</div>
+            <div class="flex items-center justify-center">AS</div>
             <div class="flex items-center justify-center">City / Country</div>
             <div class="flex items-center justify-center">Status</div>
             <div class="flex items-center justify-center">Meth.</div>
@@ -96,9 +111,10 @@
         <!-- The inner card div applies a padding of p-2 lg:p-4. SectionHeader has a height of 28px. Below SectionHeader is a margin of mt-2 mb-1. thead has a height of 36px. -->
         <div class="tbody max-h-[calc(100dvh-1rem-40px-0.75rem-62px-0.75rem-2rem-28px-0.5rem-2rem)] overflow-x-hidden overflow-y-auto">
           {#each logEntries as entry}
-            <div class="min-h-9 grid grid-cols-[155px_115px_145px_44px_56px_175px_minmax(0,1fr)_minmax(0,1fr)] border-t border-zinc-200 even:bg-zinc-100/50 hover:bg-zinc-200/50">
+            <div class="min-h-9 grid grid-cols-[155px_115px_145px_145px_44px_56px_175px_minmax(0,1fr)_minmax(0,1fr)] border-t border-zinc-200 even:bg-zinc-100/50 hover:bg-zinc-200/50">
               <div class="flex items-center px-1">{ formatInstant(entry.timestamp) }</div>
               <div class="flex items-center px-1">{ entry.clientIpOrDomain }</div>
+              <div class="flex items-center px-1 truncate" title={ formatAutonomousSystem(entry) }>{ formatAutonomousSystem(entry) }</div>
               <div class="flex items-center px-1 truncate" title={ formatCityAndCountryTooltip(entry.location) }>{ formatCityAndCountry(entry.location) }</div>
               <div class="flex items-center px-1">{ entry.responseStatusCode }</div>
               <div class="flex items-center px-1 truncate" title={ entry.httpMethod }>{ entry.httpMethod }</div>
