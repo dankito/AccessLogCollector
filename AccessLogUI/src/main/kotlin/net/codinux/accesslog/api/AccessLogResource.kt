@@ -24,7 +24,7 @@ class AccessLogResource(
         @Valid @BeanParam filter: AccessLogEntryFilter,
         @QueryParam("filter") filterString: String? = null
     ): List<AccessLogEntryDto> = when {
-        filterString != null -> service.getAccessLogs(filterString)
+        filterString != null -> service.getAccessLogs(filterString, filter.page, filter.pageSize)
         else -> service.getAccessLogs(filter)
     }
 

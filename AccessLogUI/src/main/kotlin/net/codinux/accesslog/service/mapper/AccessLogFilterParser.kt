@@ -15,7 +15,7 @@ class AccessLogFilterParser {
     private val log by logger()
 
 
-    fun parse(filter: String): AccessLogEntryFilter {
+    fun parse(filter: String, page: Int? = null, pageSize: Int? = null): AccessLogEntryFilter {
         val matches = FilterFieldsRegex.findAll(filter).toList()
 
         if (matches.isEmpty()) {
@@ -23,13 +23,13 @@ class AccessLogFilterParser {
             return AccessLogEntryFilter()
         }
 
-        return mapMatchesToAccessLogEntryFilter(matches)
+        return mapMatchesToAccessLogEntryFilter(matches, page, pageSize)
     }
 
-    private fun mapMatchesToAccessLogEntryFilter(matches: List<MatchResult>): AccessLogEntryFilter {
+    private fun mapMatchesToAccessLogEntryFilter(matches: List<MatchResult>, page: Int?, pageSize: Int?): AccessLogEntryFilter {
         val (includes, excludes) = mapMatches(matches)
 
-        return AccessLogEntryFilter(0, AccessLogEntryFilter.DefaultPageSize,
+        return AccessLogEntryFilter(page ?: 0, pageSize ?: AccessLogEntryFilter.DefaultPageSize,
             values("ip", includes), values("country", includes),
             values("city", includes), values("path", includes),
             values("ip", excludes), values("country", excludes),

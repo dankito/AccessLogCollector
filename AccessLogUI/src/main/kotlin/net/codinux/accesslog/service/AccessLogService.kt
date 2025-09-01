@@ -31,8 +31,8 @@ class AccessLogService(
     private val log by logger()
 
 
-    fun getAccessLogs(filter: String): List<AccessLogEntryDto> =
-        getAccessLogs(filterParser.parse(filter))
+    fun getAccessLogs(filter: String, page: Int? = null, pageSize: Int? = null): List<AccessLogEntryDto> =
+        getAccessLogs(filterParser.parse(filter, page, pageSize))
 
     fun getAccessLogs(filter: AccessLogEntryFilter): List<AccessLogEntryDto> =
         repository.find(filter).map { mapper.mapAccessLogEntryToDto(it) }
