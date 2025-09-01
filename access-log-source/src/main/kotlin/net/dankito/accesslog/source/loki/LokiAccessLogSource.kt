@@ -125,8 +125,8 @@ open class LokiAccessLogSource(
         }
 
 
-    protected open fun createClient(endpoint: LokiSourceConfig) = LokiClient(
-        LokiConfig(endpoint.baseUrl, endpoint.authentication, endpoint.tenantId),
+    protected open fun createClient(config: LokiSourceConfig) = LokiClient(
+        LokiConfig(config.baseUrl, config.authentication, config.tenantId),
         JavaHttpClientWebClient()
     )
 
