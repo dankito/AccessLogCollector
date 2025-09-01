@@ -42,25 +42,29 @@ class AccessLogService(
         val sources = getSources()
         sources.forEach { source ->
             coroutineScope.launch {
-                try {
-                    val result = readNewAccessLogsOfSource(source)
-                    if (result.successful) {
-                        log.info { "Saving ${result.accessLogEntries.size} access logs from source '$source' ..." }
-
-                        saveRetrievedData(source, result)
-
-                        log.info { "Retrieved and saved ${result.accessLogEntries.size} new access logs from source '$source' up to ${result.endTimestamp}." } // log after transactional saveRetrievedData() ended
-                    }
-                } catch (e: Throwable) {
-                    log.error(e) { "Could not read and save access logs of source '$source'" }
-                }
+                readNewAccessLogsOfSource(source)
             }
         }
     } catch (e: Throwable) {
         log.error(e) { "Could not read access logs" }
     }
 
-    private suspend fun readNewAccessLogsOfSource(source: AccessLogSourceWithEntity): GetAccessLogEntriesResult =
+    private suspend fun readNewAccessLogsOfSource(source: AccessLogSourceWithEntity) {
+        try {
+            val result = readNewAccessLogsOfSourceOneShot(source)
+            if (result.successful) {
+                log.info { "Saving ${result.accessLogEntries.size} access logs from source '$source' ..." }
+
+                saveRetrievedData(source, result)
+
+                log.info { "Retrieved and saved ${result.accessLogEntries.size} new access logs from source '$source' up to ${result.endTimestamp}." } // log after transactional saveRetrievedData() ended
+            }
+        } catch (e: Throwable) {
+            log.error(e) { "Could not read and save access logs of source '$source'" }
+        }
+    }
+
+    private suspend fun readNewAccessLogsOfSourceOneShot(source: AccessLogSourceWithEntity): GetAccessLogEntriesResult =
         source.source.getAccessLogAsync(GetAccessLogOptions(
             source.entity.lastRetrievedEntryTimestamp?.toKmpInstant(), source.entity.lastRetrievedEntryId))
 
