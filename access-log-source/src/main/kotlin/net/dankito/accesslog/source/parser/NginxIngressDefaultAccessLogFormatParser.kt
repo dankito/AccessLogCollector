@@ -28,6 +28,8 @@ open class NginxIngressDefaultAccessLogFormatParser(
             RegexOption.MULTILINE
         )
 
+        private val DomainMatcherRegex = Regex("""(?=.{1,253}$)([a-zA-Z0-9][a-zA-Z0-9-]*[a-zA-Z0-9]\.)+[a-z]{2,63}""")
+
         val Default = NginxIngressDefaultAccessLogFormatParser()
     }
 
@@ -42,6 +44,7 @@ open class NginxIngressDefaultAccessLogFormatParser(
 
         val timestamp = fieldParser.parseCommonLogFormatLocalTime(groups["timestamp"]!!) ?: return null
         val (httpMethod, path, httpVersion) = fieldParser.parseRequestLine(groups["requestLine"]!!) ?: return null
+        val restOfLine = groups["remainder"]?.value
 
         return AccessLogEntry(
             timestamp = timestamp,
@@ -64,11 +67,11 @@ open class NginxIngressDefaultAccessLogFormatParser(
             requestDuration = fieldParser.parseDuration(groups["requestTime"])!!,
 
             requestId = groups["requestId"]!!.value,
-            requestedDomain = null,
+            requestedDomain = checkIfDomainIsSpecified(restOfLine),
 
             upstream = parseUpstream(groups),
 
-            restOfLine = groups["remainder"]?.value,
+            restOfLine = restOfLine,
             parsedLogLine = logLine,
         )
     }
@@ -149,6 +152,12 @@ open class NginxIngressDefaultAccessLogFormatParser(
                 null
             }
         }
+    }
+
+
+    // actually a speciality of my access logs that add the called domain at end of access log line
+    protected open fun checkIfDomainIsSpecified(restOfLine: String?): String? = restOfLine?.let {
+        DomainMatcherRegex.find(restOfLine)?.value
     }
 
 }

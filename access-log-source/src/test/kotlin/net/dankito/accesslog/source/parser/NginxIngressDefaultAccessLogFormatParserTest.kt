@@ -92,4 +92,18 @@ class NginxIngressDefaultAccessLogFormatParserTest {
         assertThat(result::upstream).isNull()
     }
 
+    @Test
+    fun containsAdditionalHost() {
+        val result = underTest.parse("""123.45.67.89 - - [01/Sep/2025:02:40:07 +0000]  "GET /party-events/articles?includePayWallArticles=false HTTP/2.0" 499 0  "https://apps.example.net/party-events/" "Mozilla/5.0 (X11; Linux x86_64; rv:141.0) Gecko/20100101 Firefox/141.0"  53 4.787  [apps-party-events-8080] [] 10.244.2.112:8080  0 4.787 - 19ed3fe991fcc0eaed99c16c88af3066 apps.example.net""")
+
+        assertThat(result).isNotNull()
+        assertThat(result!!::clientIpOrDomain).isEqualTo("123.45.67.89")
+
+        assertThat(result::upstream).isNotNull()
+        assertThat(result.upstream!!::ingressNamespace).isEqualTo("apps")
+        assertThat(result.upstream::serviceName).isEqualTo("party-events")
+
+        assertThat(result::requestedDomain).isEqualTo("apps.example.net")
+    }
+
 }
