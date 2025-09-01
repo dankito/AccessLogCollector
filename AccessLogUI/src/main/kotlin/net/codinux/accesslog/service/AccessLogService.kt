@@ -62,7 +62,7 @@ class AccessLogService(
 
                 if (source.source is AccessLogSourceWithContinuousRetrieval) {
                     val options = GetAccessLogOptions(result.endTimestamp, result.endId)
-                    continuouslyRetrieveAccessLogs(source.source, options)
+                    continuouslyRetrieveAccessLogs(source.source, source, options)
                 }
             }
         } catch (e: Throwable) {
@@ -74,11 +74,13 @@ class AccessLogService(
         source.source.getAccessLogAsync(GetAccessLogOptions(
             source.entity.lastRetrievedEntryTimestamp?.toKmpInstant(), source.entity.lastRetrievedEntryId))
 
-    private fun continuouslyRetrieveAccessLogs(source: AccessLogSourceWithContinuousRetrieval, options: GetAccessLogOptions) {
+    private fun continuouslyRetrieveAccessLogs(sourceWithContinuousRetrieval: AccessLogSourceWithContinuousRetrieval, source: AccessLogSourceWithEntity, options: GetAccessLogOptions) {
         log.info { "Continuously retrieving access logs for '$source' from ${options.lastRetrievedEntryTimestamp ?: options.lastRetrievedEntryId}." }
 
-        source.getAccessLogsContinuously(options) { chunk ->
-            log.info { "Received ${chunk.size} access log entries" }
+        sourceWithContinuousRetrieval.getAccessLogsContinuously(options) { chunk ->
+            if (chunk.successful && chunk.accessLogEntries.isNotEmpty()) {
+                saveRetrievedData(source, chunk)
+            }
         }
     }
 

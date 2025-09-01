@@ -25,6 +25,7 @@ import net.dankito.datetime.Instant
 import net.dankito.web.client.JavaHttpClientWebClient
 import net.dankito.web.client.WebClientResult
 import net.dankito.web.client.serialization.KotlinxJsonSerializer
+import net.dankito.web.client.serialization.Serializer
 import java.net.URLEncoder
 
 open class LokiAccessLogSource(
@@ -49,7 +50,7 @@ open class LokiAccessLogSource(
     /**
      * Do not call this method when no entries have been retrieved yet. In this case call [getAccessLogAsync] first.
      */
-    override fun getAccessLogsContinuously(options: GetAccessLogOptions, logsReceived: (List<AccessLogEntry>) -> Unit) {
+    override fun getAccessLogsContinuously(options: GetAccessLogOptions, logsReceived: (GetAccessLogEntriesResult) -> Unit) {
         val start = options.lastRetrievedEntryTimestamp
         if (start == null) {
             log.warn { "Not starting continuous log retrieval from Loki as GetAccessLogOptions.lastRetrievedEntryTimestamp is not set. " +
@@ -58,31 +59,15 @@ open class LokiAccessLogSource(
             return
         }
 
-        val url = config.baseUrl.replace("http", "ws") + "loki/api/v1/tail?start=$start&limit=${Int.MAX_VALUE}&query=${URLEncoder.encode(config.accessLogLogQL, Charsets.UTF_8)}"
+        val url = config.baseUrl.replace("http", "ws") + "loki/api/v1/tail?start=$start&delay_for=2&limit=${Int.MAX_VALUE}&query=${URLEncoder.encode(config.accessLogLogQL, Charsets.UTF_8)}"
 
-        val context = LokiGetAccessLogContext(SortOrder.Forward, options.lastRetrievedEntryTimestamp!!)
+        val context = LokiGetAccessLogContext(SortOrder.Forward, start)
         val serializer = KotlinxJsonSerializer()
 
         val webSocket = JavaHttpWebSocket(url, config.authentication)
 
         webSocket.onTextMessage { message ->
-            val tailMessage = serializer.deserialize(message, WebSocketTailMessage::class)
-            if (tailMessage.droppedEntries.isNotEmpty()) {
-                log.warn { "WebSocket message indicates that ${tailMessage.droppedEntries.size} log entries have been dropped" }
-            }
-
-            val allEntries = tailMessage.streams.flatMap { it.values }
-            val mapped = allEntries.mapNotNull { entry ->
-                mapToAccessLog(entry.timestamp, entry.message, context)
-            }
-
-            if (mapped.isNotEmpty()) {
-                val lastRetrievedTimestamp = mapped.maxOf { it.timestamp }
-                log.info { "Extracted ${mapped.size} access log entries from ${allEntries.size} log lines up to $lastRetrievedTimestamp" }
-                logsReceived(mapped)
-            } else {
-                log.warn { "Of ${allEntries.size} retrieved log lines could not map any to access log entry" }
-            }
+            handleWebSocketMessage(message, context, serializer, logsReceived)
         }
 
         webSocket.onError { error ->
@@ -91,6 +76,31 @@ open class LokiAccessLogSource(
 
         webSocket.onClose { statusCode, reason ->
             log.info { "WebSocket to Loki has been closed: $statusCode, $reason" }
+        }
+    }
+
+    protected open fun handleWebSocketMessage(message: String, context: LokiGetAccessLogContext, serializer: Serializer, logsReceived: (GetAccessLogEntriesResult) -> Unit) {
+        context.countRetrievedPages++
+
+        val tailMessage = serializer.deserialize(message, WebSocketTailMessage::class)
+        if (tailMessage.droppedEntries.isNotEmpty()) {
+            log.warn { "WebSocket message indicates that ${tailMessage.droppedEntries.size} log entries have been dropped" }
+        }
+
+        val allEntries = tailMessage.streams.flatMap { it.values }
+        val mapped = allEntries.mapNotNull { entry ->
+            mapToAccessLog(entry.timestamp, entry.message, context)
+        }
+
+        context.countRetrievedLogLines += allEntries.size
+
+        if (mapped.isNotEmpty()) {
+            val lastRetrievedTimestamp = mapped.maxOf { it.timestamp }
+            log.info { "Extracted ${mapped.size} access log entries from ${allEntries.size} log lines up to $lastRetrievedTimestamp" }
+
+            logsReceived(GetAccessLogEntriesResult(true, mapped, null, lastRetrievedTimestamp, null, context.countRetrievedPages, context.countRetrievedLogLines))
+        } else {
+            log.warn { "Of ${allEntries.size} retrieved log lines could not map any to access log entry" }
         }
     }
 
