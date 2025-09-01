@@ -22,9 +22,7 @@ import net.dankito.accesslog.source.parser.NginxIngressDefaultAccessLogFormatPar
 import net.dankito.datetime.Instant
 import net.dankito.web.client.JavaHttpClientWebClient
 import net.dankito.web.client.WebClientResult
-import kotlin.concurrent.atomics.ExperimentalAtomicApi
 
-@OptIn(ExperimentalAtomicApi::class)
 open class LokiAccessLogSource(
     protected val config: LokiSourceConfig,
     protected val criLogFormatParser: CriLogFormatParser = CriLogFormatParser.Default,
