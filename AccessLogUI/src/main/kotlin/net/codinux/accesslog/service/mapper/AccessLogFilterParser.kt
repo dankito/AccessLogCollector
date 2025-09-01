@@ -29,7 +29,7 @@ class AccessLogFilterParser {
     private fun mapMatchesToAccessLogEntryFilter(matches: List<MatchResult>): AccessLogEntryFilter {
         val (includes, excludes) = mapMatches(matches)
 
-        return AccessLogEntryFilter(0, 100,
+        return AccessLogEntryFilter(0, AccessLogEntryFilter.DefaultPageSize,
             values("ip", includes), values("country", includes),
             values("city", includes), values("path", includes),
             values("ip", excludes), values("country", excludes),

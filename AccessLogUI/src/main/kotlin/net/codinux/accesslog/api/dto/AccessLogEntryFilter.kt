@@ -20,7 +20,7 @@ data class AccessLogEntryFilter(
     @field:Min(1)
     @field:Max(5000)
     @field:Schema(description = "Number of results per page", minimum = "1", maximum = "5000", defaultValue = "100")
-    var pageSize: Int = 100,
+    var pageSize: Int = DefaultPageSize,
 
 
     @field:QueryParam("matchIp")
@@ -71,5 +71,9 @@ data class AccessLogEntryFilter(
     @field:QueryParam("excludeUserAgent")
     var excludeUserAgentFilter: String? = null,
 ) {
+    companion object {
+        const val DefaultPageSize = 100
+    }
+
     override fun toString() = "Page $page of size $pageSize"
 }
