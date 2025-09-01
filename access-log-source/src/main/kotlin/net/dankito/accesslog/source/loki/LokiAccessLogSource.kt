@@ -60,7 +60,8 @@ open class LokiAccessLogSource(
             return null
         }
 
-        val url = config.baseUrl.replace("http", "ws") + "loki/api/v1/tail?start=$start&delay_for=2&limit=${Int.MAX_VALUE}&query=${URLEncoder.encode(config.accessLogLogQL, Charsets.UTF_8)}"
+        val url = config.baseUrl.replace("http", "ws").trimEnd('/') +
+                "/loki/api/v1/tail?start=$start&delay_for=2&limit=${Int.MAX_VALUE}&query=${URLEncoder.encode(config.accessLogLogQL, Charsets.UTF_8)}"
 
         val context = LokiGetAccessLogContext(SortOrder.Forward, start)
         val serializer = KotlinxJsonSerializer()
