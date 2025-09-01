@@ -5,6 +5,7 @@
   import Card from "../../common/form/Card.svelte"
   import SectionHeader from "../../common/form/SectionHeader.svelte"
   import AccessLogStringFilterBar from "../../common/filter/AccessLogStringFilterBar.svelte"
+  import {LocationDto} from "../../../ts/clients/accessLog/dto/LocationDto"
 
   let filter: string = $state("")
 
@@ -28,6 +29,16 @@
     updateLogEntries()
   }
 
+  function formatCityAndCountry(location: LocationDto | null): string {
+    if (location == null) {
+      return ""
+    } else if (location.city != null) {
+      return `${location.city} / ${location.countryIsoCode}`
+    } else {
+      return `- / ${location.country}`
+    }
+  }
+
   function formatInstant(instant: string): string {
     const date = new Date(instant)
 
@@ -46,11 +57,10 @@
 
       <div class="flex-1 w-full mt-2 grid grid-rows-[auto_1fr] text-sm">
         <div class="thead sticky top-0 z-[2]">
-          <div class="h-9 grid grid-cols-[155px_115px_120px_120px_32px_minmax(0,1fr)_minmax(0,1fr)] font-bold text-zinc-500 bg-zinc-200 border-b border-zinc-500">
+          <div class="h-9 grid grid-cols-[155px_115px_140px_44px_minmax(0,1fr)_minmax(0,1fr)] font-bold text-zinc-500 bg-zinc-200 border-b border-zinc-500">
             <div class="flex items-center justify-center">Time</div>
             <div class="flex items-center justify-center">IP</div>
-            <div class="flex items-center justify-center">Country</div>
-            <div class="flex items-center justify-center">City</div>
+            <div class="flex items-center justify-center">City / Country</div>
             <div class="flex items-center justify-center">Status</div>
             <div class="flex items-center justify-center">Path</div>
             <div class="flex items-center justify-center">User Agent</div>
@@ -62,11 +72,10 @@
         <!-- The inner card div applies a padding of p-2 lg:p-4. SectionHeader has a height of 28px. Below SectionHeader is a margin of mt-2 mb-1. thead has a height of 36px. -->
         <div class="tbody max-h-[calc(100dvh-1rem-40px-0.75rem-62px-0.75rem-2rem-28px-0.5rem-2rem)] overflow-x-hidden overflow-y-auto">
           {#each logEntries as entry}
-            <div class="min-h-9 grid grid-cols-[155px_115px_120px_120px_32px_minmax(0,1fr)_minmax(0,1fr)] border-t border-zinc-200 even:bg-zinc-100/50 hover:bg-zinc-200/50">
+            <div class="min-h-9 grid grid-cols-[155px_115px_140px_44px_minmax(0,1fr)_minmax(0,1fr)] border-t border-zinc-200 even:bg-zinc-100/50 hover:bg-zinc-200/50">
               <div class="flex items-center px-1 justify-end">{ formatInstant(entry.timestamp) }</div>
               <div class="flex items-center px-1">{ entry.clientIpOrDomain }</div>
-              <div class="flex items-center px-1 truncate">{ entry.location?.country ?? "" }</div>
-              <div class="flex items-center px-1 truncate">{ entry.location?.city ?? "" }</div>
+              <div class="flex items-center px-1 truncate">{ formatCityAndCountry(entry.location) }</div>
               <div class="flex items-center px-1">{ entry.responseStatusCode }</div>
               <div class="flex items-center px-1 truncate">{ entry.requestedPath }</div>
               <div class="flex items-center px-1 truncate">{ entry.userAgent }</div>
