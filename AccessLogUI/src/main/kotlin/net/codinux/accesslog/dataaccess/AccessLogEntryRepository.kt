@@ -49,14 +49,14 @@ class AccessLogEntryRepository : PanacheRepository<AccessLogEntryEntity> {
 
         if (filter.countriesToMatch.isNotEmpty()) {
             if (parameters.isNotEmpty()) query += " AND"
-            query += " (location.country IN :countriesToMatch OR location.countryIsoCode IN :countriesToMatch)"
-            parameters["countriesToMatch"] = filter.countriesToMatch
+            query += " (LOWER(location.country) IN :countriesToMatch OR LOWER(location.countryIsoCode) IN :countriesToMatch)"
+            parameters["countriesToMatch"] = caseInsensitive(filter.countriesToMatch)
         }
 
         if (filter.citiesToMatch.isNotEmpty()) {
             if (parameters.isNotEmpty()) query += " AND"
-            query += " location.city IN :citiesToMatch"
-            parameters["citiesToMatch"] = filter.citiesToMatch
+            query += " LOWER(location.city) IN :citiesToMatch"
+            parameters["citiesToMatch"] = caseInsensitive(filter.citiesToMatch)
         }
 
         if (filter.pathsToMatch.isNotEmpty()) {
@@ -74,14 +74,14 @@ class AccessLogEntryRepository : PanacheRepository<AccessLogEntryEntity> {
 
         if (filter.excludedCountries.isNotEmpty()) {
             if (parameters.isNotEmpty()) query += " AND"
-            query += " (location.country NOT IN :excludedCountries AND location.countryIsoCode NOT IN :excludedCountries)"
-            parameters["excludedCountries"] = filter.excludedCountries
+            query += " (LOWER(location.country) NOT IN :excludedCountries AND LOWER(location.countryIsoCode) NOT IN :excludedCountries)"
+            parameters["excludedCountries"] = caseInsensitive(filter.excludedCountries)
         }
 
         if (filter.excludedCities.isNotEmpty()) {
             if (parameters.isNotEmpty()) query += " AND"
-            query += " location.city NOT IN :excludedCities"
-            parameters["excludedCities"] = filter.excludedCities
+            query += " LOWER(location.city) NOT IN :excludedCities"
+            parameters["excludedCities"] = caseInsensitive(filter.excludedCities)
         }
 
         if (filter.excludedPaths.isNotEmpty()) {
@@ -148,14 +148,14 @@ class AccessLogEntryRepository : PanacheRepository<AccessLogEntryEntity> {
 
         if (filter.excludedCountries.isNotEmpty()) {
             if (parameters.isNotEmpty()) query += " AND"
-            query += " (location.country NOT IN :excludedCountries AND location.countryIsoCode NOT IN :excludedCountries)"
-            parameters["excludedCountries"] = filter.excludedCountries
+            query += " (LOWER(location.country) NOT IN :excludedCountries AND LOWER(location.countryIsoCode) NOT IN :excludedCountries)"
+            parameters["excludedCountries"] = caseInsensitive(filter.excludedCountries)
         }
 
         if (filter.excludedCities.isNotEmpty()) {
             if (parameters.isNotEmpty()) query += " AND"
-            query += " location.city NOT IN :excludedCities"
-            parameters["excludedCities"] = filter.excludedCities
+            query += " LOWER(location.city) NOT IN :excludedCities"
+            parameters["excludedCities"] = caseInsensitive(filter.excludedCities)
         }
 
         if (filter.userAgentFilter != null) {
@@ -175,6 +175,9 @@ class AccessLogEntryRepository : PanacheRepository<AccessLogEntryEntity> {
     private val GetDistributionsFilter.isAnyFilterSet: Boolean
         get() = this.excludedIPs.isNotEmpty() || this.excludedCountries.isNotEmpty() || this.excludedCities.isNotEmpty()
                 || this.userAgentFilter != null
+
+
+    private fun caseInsensitive(values: List<String>) = values.map { it.lowercase() }
 
 
 }
