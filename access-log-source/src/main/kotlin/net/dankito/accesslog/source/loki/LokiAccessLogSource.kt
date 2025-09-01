@@ -4,6 +4,7 @@ import net.codinux.log.logger
 import net.codinux.log.loki.client.LokiClient
 import net.codinux.log.loki.client.LokiConfig
 import net.codinux.log.loki.client.dto.SortOrder
+import net.codinux.log.loki.client.dto.WebSocketTailMessage
 import net.codinux.log.loki.extensions.toLokiTimestamp
 import net.codinux.log.loki.model.PrometheusDuration
 import net.codinux.log.loki.model.QueryLogResult
@@ -12,22 +13,25 @@ import net.dankito.accesslog.model.AccessLogEntry
 import net.dankito.accesslog.model.AccessLogFormat
 import net.dankito.accesslog.model.GetAccessLogEntriesResult
 import net.dankito.accesslog.model.GetAccessLogOptions
-import net.dankito.accesslog.source.AccessLogSource
+import net.dankito.accesslog.source.AccessLogSourceWithContinuousRetrieval
 import net.dankito.accesslog.source.parser.AccessLogParser
 import net.dankito.accesslog.source.parser.CombinedLogFormatParser
 import net.dankito.accesslog.source.parser.CommonLogFormatParser
 import net.dankito.accesslog.source.parser.CriLogFormatParser
 import net.dankito.accesslog.source.parser.KlogLogFormatParser
 import net.dankito.accesslog.source.parser.NginxIngressDefaultAccessLogFormatParser
+import net.dankito.accesslog.source.websocket.JavaHttpWebSocket
 import net.dankito.datetime.Instant
 import net.dankito.web.client.JavaHttpClientWebClient
 import net.dankito.web.client.WebClientResult
+import net.dankito.web.client.serialization.KotlinxJsonSerializer
+import java.net.URLEncoder
 
 open class LokiAccessLogSource(
     protected val config: LokiSourceConfig,
     protected val criLogFormatParser: CriLogFormatParser = CriLogFormatParser.Default,
     protected val klogLogFormatParser: KlogLogFormatParser = KlogLogFormatParser.Default,
-) : AccessLogSource {
+) : AccessLogSourceWithContinuousRetrieval {
 
     protected val accessLogParser: AccessLogParser = when (config.accessLogFormat) {
         AccessLogFormat.CommonLogFormat -> CommonLogFormatParser.Default
@@ -40,6 +44,55 @@ open class LokiAccessLogSource(
     protected val lokiService: LokiService = LokiService(client)
 
     protected val log by logger()
+
+
+    /**
+     * Do not call this method when no entries have been retrieved yet. In this case call [getAccessLogAsync] first.
+     */
+    override fun getAccessLogsContinuously(options: GetAccessLogOptions, logsReceived: (List<AccessLogEntry>) -> Unit) {
+        val start = options.lastRetrievedEntryTimestamp
+        if (start == null) {
+            log.warn { "Not starting continuous log retrieval from Loki as GetAccessLogOptions.lastRetrievedEntryTimestamp is not set. " +
+                    "Loki only returns at maximum 1.000 old log entries, so if start timestamp is too far in the past most log entries get dropped. " +
+                    "Call getAccessLogAsync() first." }
+            return
+        }
+
+        val url = config.baseUrl.replace("http", "ws") + "loki/api/v1/tail?start=$start&limit=${Int.MAX_VALUE}&query=${URLEncoder.encode(config.accessLogLogQL, Charsets.UTF_8)}"
+
+        val context = LokiGetAccessLogContext(SortOrder.Forward, options.lastRetrievedEntryTimestamp!!)
+        val serializer = KotlinxJsonSerializer()
+
+        val webSocket = JavaHttpWebSocket(url, config.authentication)
+
+        webSocket.onTextMessage { message ->
+            val tailMessage = serializer.deserialize(message, WebSocketTailMessage::class)
+            if (tailMessage.droppedEntries.isNotEmpty()) {
+                log.warn { "WebSocket message indicates that ${tailMessage.droppedEntries.size} log entries have been dropped" }
+            }
+
+            val allEntries = tailMessage.streams.flatMap { it.values }
+            val mapped = allEntries.mapNotNull { entry ->
+                mapToAccessLog(entry.timestamp, entry.message, context)
+            }
+
+            if (mapped.isNotEmpty()) {
+                val lastRetrievedTimestamp = mapped.maxOf { it.timestamp }
+                log.info { "Extracted ${mapped.size} access log entries from ${allEntries.size} log lines up to $lastRetrievedTimestamp" }
+                logsReceived(mapped)
+            } else {
+                log.warn { "Of ${allEntries.size} retrieved log lines could not map any to access log entry" }
+            }
+        }
+
+        webSocket.onError { error ->
+            log.error(error) { "Retrieved error for WebSocket to Loki" }
+        }
+
+        webSocket.onClose { statusCode, reason ->
+            log.info { "WebSocket to Loki has been closed: $statusCode, $reason" }
+        }
+    }
 
 
     override suspend fun getAccessLogAsync(options: GetAccessLogOptions): GetAccessLogEntriesResult {

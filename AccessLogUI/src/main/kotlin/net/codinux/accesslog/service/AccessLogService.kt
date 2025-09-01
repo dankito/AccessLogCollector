@@ -15,6 +15,7 @@ import net.codinux.log.logger
 import net.dankito.accesslog.model.AccessLogEntry
 import net.dankito.accesslog.model.GetAccessLogEntriesResult
 import net.dankito.accesslog.model.GetAccessLogOptions
+import net.dankito.accesslog.source.AccessLogSourceWithContinuousRetrieval
 import net.dankito.datetime.toKmpInstant
 
 @Singleton
@@ -57,7 +58,12 @@ class AccessLogService(
 
                 saveRetrievedData(source, result)
 
-                log.info { "Retrieved and saved ${result.accessLogEntries.size} new access logs from source '$source' up to ${result.endTimestamp}." } // log after transactional saveRetrievedData() ended
+                log.info { "Retrieved and saved ${result.accessLogEntries.size} new access logs from source '$source' up to ${result.endTimestamp ?: result.endId}." } // log after transactional saveRetrievedData() ended
+
+                if (source.source is AccessLogSourceWithContinuousRetrieval) {
+                    val options = GetAccessLogOptions(result.endTimestamp, result.endId)
+                    continuouslyRetrieveAccessLogs(source.source, options)
+                }
             }
         } catch (e: Throwable) {
             log.error(e) { "Could not read and save access logs of source '$source'" }
@@ -67,6 +73,14 @@ class AccessLogService(
     private suspend fun readNewAccessLogsOfSourceOneShot(source: AccessLogSourceWithEntity): GetAccessLogEntriesResult =
         source.source.getAccessLogAsync(GetAccessLogOptions(
             source.entity.lastRetrievedEntryTimestamp?.toKmpInstant(), source.entity.lastRetrievedEntryId))
+
+    private fun continuouslyRetrieveAccessLogs(source: AccessLogSourceWithContinuousRetrieval, options: GetAccessLogOptions) {
+        log.info { "Continuously retrieving access logs for '$source' from ${options.lastRetrievedEntryTimestamp ?: options.lastRetrievedEntryId}." }
+
+        source.getAccessLogsContinuously(options) { chunk ->
+            log.info { "Received ${chunk.size} access log entries" }
+        }
+    }
 
     @Transactional
     internal fun saveRetrievedData(source: AccessLogSourceWithEntity, result: GetAccessLogEntriesResult) {

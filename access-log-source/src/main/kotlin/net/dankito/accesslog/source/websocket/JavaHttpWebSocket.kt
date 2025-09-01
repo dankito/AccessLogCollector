@@ -1,0 +1,125 @@
+package net.dankito.accesslog.source.websocket
+
+import net.codinux.log.logger
+import net.dankito.web.client.auth.Authentication
+import net.dankito.web.client.auth.BasicAuthAuthentication
+import net.dankito.web.client.auth.BearerAuthentication
+import java.net.URI
+import java.net.http.HttpClient
+import java.util.Base64
+import java.util.concurrent.CompletionStage
+import java.util.concurrent.CopyOnWriteArrayList
+
+open class JavaHttpWebSocket(
+    protected val url: String,
+    authentication: Authentication? = null,
+) : WebSocket {
+
+    protected val onTextMessageHandlers = CopyOnWriteArrayList<(String) -> Unit>()
+
+    protected val onErrorHandlers = CopyOnWriteArrayList<(Throwable?) -> Unit>()
+
+    protected val onCloseHandlers = CopyOnWriteArrayList<(Int, String?) -> Unit>()
+
+    protected val log by logger()
+
+
+    protected val webSocket = configureNewWebSocket(authentication).buildAsync(URI(url), object : java.net.http.WebSocket.Listener {
+        private val buffer = StringBuilder()
+
+        override fun onText(webSocket: java.net.http.WebSocket, data: CharSequence, last: Boolean): CompletionStage<*>? {
+            if (last == false) { // partial message (large messages sometimes get broken into parts/chunks) -> add to buffer
+                buffer.append(data)
+            } else {
+                if (buffer.isEmpty()) { // full message at once
+                    handleTextMessage(data.toString())
+                } else { // last part of chunked message retrieved
+                    buffer.append(data)
+                    handleTextMessage(buffer.toString())
+                    buffer.clear()
+                }
+            }
+
+            return super.onText(webSocket, data, last)
+        }
+
+        override fun onError(webSocket: java.net.http.WebSocket?, error: Throwable?) {
+            invokeOnErrorHandlers(error)
+            super.onError(webSocket, error)
+        }
+
+        override fun onClose(webSocket: java.net.http.WebSocket?, statusCode: Int, reason: String?): CompletionStage<*>? {
+            invokeOnCloseHandlers(statusCode, reason)
+            return super.onClose(webSocket, statusCode, reason)
+        }
+    }).join()
+
+
+    override fun close(reason: String?) {
+        // 1000 indicates a normal closure, meaning that the purpose for which the connection was established has been fulfilled.
+        // 1001 indicates that an endpoint is "going away", such as a server going down or a browser having navigated away from a page.
+        webSocket.sendClose(1001, reason)
+    }
+
+
+    override fun onTextMessage(handler: (String) -> Unit) {
+        onTextMessageHandlers.add(handler)
+    }
+
+    protected open fun handleTextMessage(message: String) {
+        if (onTextMessageHandlers.isEmpty()) {
+            log.warn { "Retrieved message but no onTextMessage handlers are registered" }
+        } else {
+            onTextMessageHandlers.forEach { handler ->
+                try {
+                    handler(message)
+                } catch (e: Throwable) {
+                    log.error(e) { "$handler threw an error while handling message: $message" }
+                }
+            }
+        }
+    }
+
+
+    override fun onError(handler: (error: Throwable?) -> Unit) {
+        onErrorHandlers.add(handler)
+    }
+
+    protected open fun invokeOnErrorHandlers(error: Throwable?) {
+        onErrorHandlers.forEach { handler ->
+            handler(error)
+        }
+    }
+
+    override fun onClose(handler: (statusCode: Int, reason: String?) -> Unit) {
+        onCloseHandlers.add(handler)
+    }
+
+    protected open fun invokeOnCloseHandlers(statusCode: Int, reason: String?) {
+        onCloseHandlers.forEach { handler ->
+            handler(statusCode, reason)
+        }
+    }
+
+
+    protected open fun configureNewWebSocket(authentication: Authentication?): java.net.http.WebSocket.Builder {
+        val httpClient = HttpClient.newBuilder()
+            .followRedirects(HttpClient.Redirect.NORMAL)
+            .build()
+
+        val builder = httpClient.newWebSocketBuilder()
+
+        (authentication as? BasicAuthAuthentication)?.let { basicAuth ->
+            val authHeader = "Basic " + Base64.getEncoder()
+                .encodeToString("${basicAuth.username}:${basicAuth.password}".toByteArray())
+            builder.header("Authorization", authHeader)
+        }
+
+        (authentication as? BearerAuthentication)?.let { bearerAuth ->
+            builder.header("Authorization", "Bearer ${bearerAuth.bearerToken}")
+        }
+
+        return builder
+    }
+
+}
