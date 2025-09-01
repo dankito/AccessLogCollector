@@ -45,7 +45,7 @@ class AccessLogService(
                 try {
                     val result = readNewAccessLogsOfSource(source)
                     if (result.successful) {
-                        log.info { "Saving {${result.accessLogEntries.size} retrieved access logs from source '$source' ..." }
+                        log.info { "Saving ${result.accessLogEntries.size} access logs from source '$source' ..." }
 
                         saveRetrievedData(source, result)
 
