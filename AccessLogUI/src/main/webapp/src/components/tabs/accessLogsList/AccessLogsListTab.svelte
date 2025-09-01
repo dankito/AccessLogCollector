@@ -52,7 +52,9 @@
   }
 
   function formatUpstream(entry: AccessLogEntryDto): string {
-    if (entry.upstream == null || entry.upstream.ingressNamespace == null || entry.upstream.serviceName == null) {
+    if (entry.requestedDomain) {
+      return entry.requestedDomain
+    } else if (entry.upstream == null || entry.upstream.ingressNamespace == null || entry.upstream.serviceName == null) {
       return ""
     } else {
       return `${entry.upstream.ingressNamespace} / ${entry.upstream.serviceName}`
