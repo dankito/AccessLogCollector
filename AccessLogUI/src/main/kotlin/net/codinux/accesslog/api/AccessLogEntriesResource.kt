@@ -15,7 +15,7 @@ import net.codinux.accesslog.service.AccessLogService
 @Path(PathConfig.AccessLogEntriesPath)
 @Consumes(MediaType.APPLICATION_JSON)
 @Produces(MediaType.APPLICATION_JSON)
-class AccessLogResource(
+class AccessLogEntriesResource(
     private val service: AccessLogService
 ) {
 
