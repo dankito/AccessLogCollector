@@ -65,6 +65,24 @@ class AccessLogEntryRepository : PanacheRepository<AccessLogEntryEntity> {
             parameters["pathsToMatch"] = filter.pathsToMatch.first().let { "%$it%" } // TODO: currently we only support one path filter
         }
 
+        if (filter.namespacesToMatch.isNotEmpty()) {
+            if (parameters.isNotEmpty()) query += " AND"
+            query += " LOWER(upstream.upstreamIngressNamespace) IN :namespacesToMatch"
+            parameters["namespacesToMatch"] = caseInsensitive(filter.namespacesToMatch)
+        }
+
+        if (filter.servicesNamesToMatch.isNotEmpty()) {
+            if (parameters.isNotEmpty()) query += " AND"
+            query += " LOWER(upstream.upstreamServiceName) IN :servicesNamesToMatch"
+            parameters["servicesNamesToMatch"] = caseInsensitive(filter.servicesNamesToMatch)
+        }
+
+        if (filter.requestedDomainsToMatch.isNotEmpty()) {
+            if (parameters.isNotEmpty()) query += " AND"
+            query += " LOWER(requestedDomain) IN :requestedDomainsToMatch"
+            parameters["requestedDomainsToMatch"] = caseInsensitive(filter.requestedDomainsToMatch)
+        }
+
 
         if (filter.excludedIps.isNotEmpty()) {
             if (parameters.isNotEmpty()) query += " AND"
@@ -90,6 +108,24 @@ class AccessLogEntryRepository : PanacheRepository<AccessLogEntryEntity> {
             parameters["excludedPaths"] = filter.excludedPaths.first().let { "%$it%" } // TODO: currently we only support one path filter
         }
 
+        if (filter.excludedNamespaces.isNotEmpty()) {
+            if (parameters.isNotEmpty()) query += " AND"
+            query += " LOWER(upstream.upstreamIngressNamespace) NOT IN :excludedNamespaces"
+            parameters["excludedNamespaces"] = caseInsensitive(filter.excludedNamespaces)
+        }
+
+        if (filter.excludeServicesNames.isNotEmpty()) {
+            if (parameters.isNotEmpty()) query += " AND"
+            query += " LOWER(upstream.upstreamServiceName) NOT IN :excludeServicesNames"
+            parameters["excludeServicesNames"] = caseInsensitive(filter.excludeServicesNames)
+        }
+
+        if (filter.excludeRequestedDomains.isNotEmpty()) {
+            if (parameters.isNotEmpty()) query += " AND"
+            query += " LOWER(requestedDomain) NOT IN :excludeRequestedDomains"
+            parameters["excludeRequestedDomains"] = caseInsensitive(filter.excludeRequestedDomains)
+        }
+
 
         if (filter.userAgentFilter != null) {
             if (parameters.isNotEmpty()) query += " AND"
@@ -109,7 +145,9 @@ class AccessLogEntryRepository : PanacheRepository<AccessLogEntryEntity> {
 
     private val AccessLogEntryFilter.isAnyFilterSet: Boolean
         get() = this.ipsToMatch.isNotEmpty() || this.countriesToMatch.isNotEmpty() || this.citiesToMatch.isNotEmpty() || this.pathsToMatch.isNotEmpty()
-            || this.excludedIps.isNotEmpty() || this.excludedCountries.isNotEmpty() || this.excludedCities.isNotEmpty() || this.excludedPaths.isNotEmpty()
+                || this.namespacesToMatch.isNotEmpty() || this.servicesNamesToMatch.isNotEmpty() || this.requestedDomainsToMatch.isNotEmpty()
+                || this.excludedIps.isNotEmpty() || this.excludedCountries.isNotEmpty() || this.excludedCities.isNotEmpty() || this.excludedPaths.isNotEmpty()
+                || this.excludedNamespaces.isNotEmpty() || this.excludeServicesNames.isNotEmpty() || this.excludeRequestedDomains.isNotEmpty()
                 || this.userAgentFilter != null || this.excludeUserAgentFilter != null
 
 

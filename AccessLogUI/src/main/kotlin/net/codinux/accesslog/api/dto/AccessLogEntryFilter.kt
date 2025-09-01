@@ -43,6 +43,21 @@ data class AccessLogEntryFilter(
     @field:Parameter(description = "Paths to include", required = false, allowEmptyValue = true)
     var pathsToMatch: List<String> = emptyList(),
 
+    @field:QueryParam("matchNamespace")
+    @field:Separator(",")
+    @field:Parameter(description = "Namespaces to include", required = false, allowEmptyValue = true)
+    var namespacesToMatch: List<String> = emptyList(),
+
+    @field:QueryParam("matchService")
+    @field:Separator(",")
+    @field:Parameter(description = "Service names to include", required = false, allowEmptyValue = true)
+    var servicesNamesToMatch: List<String> = emptyList(),
+
+    @field:QueryParam("matchDomain")
+    @field:Separator(",")
+    @field:Parameter(description = "Requested domains to include", required = false, allowEmptyValue = true)
+    var requestedDomainsToMatch: List<String> = emptyList(),
+
 
     @field:QueryParam("excludeIp")
     @field:Separator(",")
@@ -63,6 +78,21 @@ data class AccessLogEntryFilter(
     @field:Separator(",")
     @field:Parameter(description = "Paths to exclude", required = false, allowEmptyValue = true)
     var excludedPaths: List<String> = emptyList(),
+
+    @field:QueryParam("excludeNamespace")
+    @field:Separator(",")
+    @field:Parameter(description = "Namespaces to exclude", required = false, allowEmptyValue = true)
+    var excludedNamespaces: List<String> = emptyList(),
+
+    @field:QueryParam("excludeService")
+    @field:Separator(",")
+    @field:Parameter(description = "Service names to exclude", required = false, allowEmptyValue = true)
+    var excludeServicesNames: List<String> = emptyList(),
+
+    @field:QueryParam("excludeDomain")
+    @field:Separator(",")
+    @field:Parameter(description = "Requested domains to exclude", required = false, allowEmptyValue = true)
+    var excludeRequestedDomains: List<String> = emptyList(),
 
 
     @field:QueryParam("filterUserAgent")
