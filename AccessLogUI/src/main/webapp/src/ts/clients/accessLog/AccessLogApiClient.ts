@@ -10,7 +10,7 @@ export class AccessLogApiClient {
 
   async getLogEntries(filter: string | null = null): Promise<AccessLogEntryDto[]> {
     if (filter) {
-      return this.webClient.get(`/log-entries?filter=${filter}`)
+      return this.webClient.get(`/log-entries?filter=${encodeURIComponent(filter)}`)
     } else {
       return this.webClient.get("/log-entries")
     }
