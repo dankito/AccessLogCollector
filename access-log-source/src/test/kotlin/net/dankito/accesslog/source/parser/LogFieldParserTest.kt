@@ -23,4 +23,26 @@ class LogFieldParserTest {
         assertThat(result).isEqualTo("""/loki/api/v1/query_range?query={job="podlogs", namespace="ingress-nginx"} !~ `[IWEF]\d{4} \d\d:\d\d:\d\d`&start=1756782046000000000&end=1756782178362725220&limit=5000&direction=forward""")
     }
 
+
+    @Test
+    fun noQuery() {
+        val result = underTest.decodeQueryParameter("196.251.70.234:80")
+
+        assertThat(result).isEqualTo("196.251.70.234:80")
+    }
+
+    @Test
+    fun invalidUrl() {
+        val result = underTest.decodeQueryParameter("/cgi-bin/%%32%65%%32%65/%%32%65%%32%65/%%32%65%%32%65/%%32%65%%32%65/%%32%65%%32%65/%%32%65%%32%65/%%32%65%%32%65/bin/sh")
+
+        assertThat(result).isEqualTo("/cgi-bin/%%32%65%%32%65/%%32%65%%32%65/%%32%65%%32%65/%%32%65%%32%65/%%32%65%%32%65/%%32%65%%32%65/%%32%65%%32%65/bin/sh")
+    }
+
+    @Test
+    fun invalidUrl2() {
+        val result = underTest.decodeQueryParameter("/.git/config</pre>")
+
+        assertThat(result).isEqualTo("/.git/config</pre>")
+    }
+
 }
