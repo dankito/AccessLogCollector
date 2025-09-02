@@ -23,6 +23,7 @@ import net.dankito.accesslog.source.parser.CriLogFormatParser
 import net.dankito.accesslog.source.parser.KlogLogFormatParser
 import net.dankito.accesslog.source.parser.NginxIngressDefaultAccessLogFormatParser
 import net.dankito.accesslog.source.websocket.JavaHttpWebSocket
+import net.dankito.accesslog.source.websocket.WebSocket
 import net.dankito.datetime.Instant
 import net.dankito.web.client.JavaHttpClientWebClient
 import net.dankito.web.client.WebClientResult
@@ -65,8 +66,16 @@ open class LokiAccessLogSource(
                 "/loki/api/v1/tail?start=$start&delay_for=2&limit=${Int.MAX_VALUE}&query=${URLEncoder.encode(config.accessLogLogQL, Charsets.UTF_8)}"
 
         val context = LokiGetAccessLogContext(SortOrder.Forward, start)
-        val serializer = KotlinxJsonSerializer()
+        val webSocket = connectToWebSocket(url, context, logsReceived)
 
+        return object : ContinuouslyRetrievingSource {
+            override fun stop(reason: String?) {
+                webSocket.close(reason)
+            }
+        }
+    }
+
+    private fun connectToWebSocket(url: String, context: LokiGetAccessLogContext, logsReceived: (GetAccessLogEntriesResult) -> Unit, serializer: Serializer = KotlinxJsonSerializer()): WebSocket {
         val webSocket = JavaHttpWebSocket(url, config.authentication)
 
         webSocket.onTextMessage { message ->
@@ -81,11 +90,7 @@ open class LokiAccessLogSource(
             log.info { "WebSocket to Loki has been closed: $statusCode, $reason" }
         }
 
-        return object : ContinuouslyRetrievingSource {
-            override fun stop(reason: String?) {
-                webSocket.close(reason)
-            }
-        }
+        return webSocket
     }
 
     protected open fun handleWebSocketMessage(message: String, context: LokiGetAccessLogContext, serializer: Serializer, logsReceived: (GetAccessLogEntriesResult) -> Unit) {
