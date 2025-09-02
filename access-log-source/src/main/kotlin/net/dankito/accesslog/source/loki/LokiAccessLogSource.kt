@@ -97,7 +97,7 @@ open class LokiAccessLogSource(
 
         val allEntries = tailMessage.streams.flatMap { it.values }
         val mapped = allEntries.mapNotNull { entry ->
-            mapToAccessLog(entry.timestamp, entry.message, context)
+            parseAccessLog(entry.timestamp, entry.message, context)
         }
 
         context.countRetrievedLogLines += allEntries.size
@@ -158,7 +158,7 @@ open class LokiAccessLogSource(
                     .plusNanoseconds(if (context.direction == SortOrder.Forward) 1 else 0) // TODO: due to a bug in KmpDateTime we have to use 0 instead of -1
             }
 
-            allEntries.mapNotNull { mapToAccessLog(it.timestamp, it.message, context) }
+            allEntries.mapNotNull { parseAccessLog(it.timestamp, it.message, context) }
                 .let { mapped ->
                     log.info { "Retrieved page ${context.countRetrievedPages.toString().padStart(2, '0')}: Extracted ${mapped.size} access log entries from ${allEntries.size} log lines" }
 
@@ -174,7 +174,7 @@ open class LokiAccessLogSource(
         return mappedResponse.body.orEmpty()
     }
 
-    protected open fun mapToAccessLog(timestamp: Instant, message: String, context: LokiGetAccessLogContext): AccessLogEntry? =
+    protected open fun parseAccessLog(timestamp: Instant, message: String, context: LokiGetAccessLogContext): AccessLogEntry? =
         if (config.isInCriLogFormat) {
             val criLogLine = criLogFormatParser.parse(message)
             if (criLogLine == null && context.hasLoggedInvalidCriLogFormatDetected) {
@@ -182,20 +182,24 @@ open class LokiAccessLogSource(
                 log.error { "Expected log line to be in CRI log format `<Timestamp ISO string> <stdout|stderr> <F|P> <message>`, but encountered invalid: $message" }
                 log.error { "We continue parsing with original log line. This message is only logged once." }
             }
+            context.recordCriLogFormatStat(criLogLine)
 
-            mapToAccessLog(criLogLine?.timestamp ?: timestamp, criLogLine?.message ?: message)
+            parseUnwrappedAccessLog(criLogLine?.timestamp ?: timestamp, criLogLine?.message ?: message, context)
         } else {
-            mapToAccessLog(timestamp, message)
+            parseUnwrappedAccessLog(timestamp, message, context)
         }
 
-    protected open fun mapToAccessLog(timestamp: Instant, message: String): AccessLogEntry? =
+    protected open fun parseUnwrappedAccessLog(timestamp: Instant, message: String, context: LokiGetAccessLogContext): AccessLogEntry? =
         if (config.containsKlogLogLines && klogLogFormatParser.isProbablyKlogFormat(message)) {
+            context.countDetectedKlogLogLines++
             null
         } else {
             val result = accessLogParser.parse(message)
             if (result.successful) {
+                context.countSuccessfullyParsedLogLines++
                 result.entry
             } else {
+                context.recordParsingAccessLogLineFailed(result)
                 null
             }
         }

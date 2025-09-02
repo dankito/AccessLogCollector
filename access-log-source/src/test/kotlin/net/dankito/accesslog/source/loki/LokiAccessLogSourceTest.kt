@@ -18,8 +18,8 @@ import kotlin.test.Test
 class LokiAccessLogSourceTest {
 
     private val underTest = object : LokiAccessLogSource(TestInstances.lokiSourceConfig) {
-        public override fun mapToAccessLog(timestamp: Instant, message: String, context: LokiGetAccessLogContext): AccessLogEntry? {
-            return super.mapToAccessLog(timestamp, message, context)
+        public override fun parseAccessLog(timestamp: Instant, message: String, context: LokiGetAccessLogContext): AccessLogEntry? {
+            return super.parseAccessLog(timestamp, message, context)
         }
     }
 
@@ -29,7 +29,7 @@ class LokiAccessLogSourceTest {
     fun filtersOutKlogLogLines() {
         val klogLogLine = "I0824 13:52:31.453360       8 main.go:107] \"successfully validated configuration, accepting\" ingress=\"monitoring/grafana\""
 
-        val result = underTest.mapToAccessLog(Instant.now(), klogLogLine, LokiGetAccessLogContext(SortOrder.Forward, Instant.now()))
+        val result = underTest.parseAccessLog(Instant.now(), klogLogLine, LokiGetAccessLogContext(SortOrder.Forward, Instant.now()))
 
         assertThat(result).isNull()
     }
@@ -38,7 +38,7 @@ class LokiAccessLogSourceTest {
     fun filtersOutKlogLogLinesInCriLogFormat() {
         val klogLogLineInCriLogFormat = "2025-08-24T13:52:31.453634788Z stderr F I0824 13:52:31.453360       8 main.go:107] \"successfully validated configuration, accepting\" ingress=\"monitoring/grafana\""
 
-        val result = underTest.mapToAccessLog(Instant.now(), klogLogLineInCriLogFormat, LokiGetAccessLogContext(SortOrder.Forward, Instant.now()))
+        val result = underTest.parseAccessLog(Instant.now(), klogLogLineInCriLogFormat, LokiGetAccessLogContext(SortOrder.Forward, Instant.now()))
 
         assertThat(result).isNull()
     }
