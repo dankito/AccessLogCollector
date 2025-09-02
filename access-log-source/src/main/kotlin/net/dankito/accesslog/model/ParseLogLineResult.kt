@@ -14,5 +14,7 @@ data class ParseLogLineResult(
         fun parsingDateTimeFailed(logLine: String) = ParseLogLineResult(false, logLine, null, ParseLogLineResultErrorType.ParsingDateTimeFailed)
 
         fun parsingRequestLineFailed(logLine: String) = ParseLogLineResult(false, logLine, null, ParseLogLineResultErrorType.ParsingRequestLineFailed)
+
+        fun isKlogFormat(logLine: String) = ParseLogLineResult(false, logLine, null, ParseLogLineResultErrorType.IsKlogFormat)
     }
 }

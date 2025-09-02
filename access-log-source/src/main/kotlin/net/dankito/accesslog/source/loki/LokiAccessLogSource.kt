@@ -13,6 +13,7 @@ import net.dankito.accesslog.model.AccessLogEntry
 import net.dankito.accesslog.model.AccessLogFormat
 import net.dankito.accesslog.model.GetAccessLogEntriesResult
 import net.dankito.accesslog.model.GetAccessLogOptions
+import net.dankito.accesslog.model.ParseLogLineResult
 import net.dankito.accesslog.source.AccessLogSourceWithContinuousRetrieval
 import net.dankito.accesslog.source.ContinuouslyRetrievingSource
 import net.dankito.accesslog.source.parser.AccessLogParser
@@ -96,17 +97,16 @@ open class LokiAccessLogSource(
         }
 
         val allEntries = tailMessage.streams.flatMap { it.values }
-        val mapped = allEntries.mapNotNull { entry ->
-            parseAccessLog(entry.timestamp, entry.message, context)
-        }
+        val result = allEntries.map { entry -> parseAccessLog(entry.timestamp, entry.message, context) }
+        val success = recordStatsAndGetSuccessfulOnes(result, context)
 
         context.countRetrievedLogLines += allEntries.size
 
-        if (mapped.isNotEmpty()) {
-            val lastRetrievedTimestamp = mapped.maxOf { it.timestamp }
-            log.info { "Extracted ${mapped.size} access log entries from ${allEntries.size} log lines up to $lastRetrievedTimestamp" }
+        if (success.isNotEmpty()) {
+            val lastRetrievedTimestamp = success.maxOf { it.timestamp }
+            log.info { "Extracted ${success.size} access log entries from ${allEntries.size} log lines up to $lastRetrievedTimestamp" }
 
-            logsReceived(GetAccessLogEntriesResult(true, mapped, null, lastRetrievedTimestamp, null, context.countRetrievedPages, context.countRetrievedLogLines))
+            logsReceived(GetAccessLogEntriesResult(true, success, null, lastRetrievedTimestamp, null, context.countRetrievedPages, context.countRetrievedLogLines))
         } else {
             log.warn { "Of ${allEntries.size} retrieved log lines could not map any to access log entry" }
         }
@@ -158,13 +158,12 @@ open class LokiAccessLogSource(
                     .plusNanoseconds(if (context.direction == SortOrder.Forward) 1 else 0) // TODO: due to a bug in KmpDateTime we have to use 0 instead of -1
             }
 
-            allEntries.mapNotNull { parseAccessLog(it.timestamp, it.message, context) }
-                .let { mapped ->
-                    log.info { "Retrieved page ${context.countRetrievedPages.toString().padStart(2, '0')}: Extracted ${mapped.size} access log entries from ${allEntries.size} log lines" }
+            val result = allEntries.map { parseAccessLog(it.timestamp, it.message, context) }
+            val success = recordStatsAndGetSuccessfulOnes(result, context)
+            log.info { "Retrieved page ${context.countRetrievedPages.toString().padStart(2, '0')}: Extracted ${success.size} access log entries from ${allEntries.size} log lines" }
 
-                    mapped + (if (allEntries.size < context.pageSize) emptyList()
-                                else getAccessLogAsync(options, context))
-                }
+            success + (if (allEntries.size < context.pageSize) emptyList()
+                    else getAccessLogAsync(options, context))
         }
 
         if (mappedResponse.error != null) {
@@ -174,7 +173,16 @@ open class LokiAccessLogSource(
         return mappedResponse.body.orEmpty()
     }
 
-    protected open fun parseAccessLog(timestamp: Instant, message: String, context: LokiGetAccessLogContext): AccessLogEntry? =
+    private fun recordStatsAndGetSuccessfulOnes(result: List<ParseLogLineResult>, context: LokiGetAccessLogContext): List<AccessLogEntry> {
+        val successful = result.mapNotNull { it.entry }
+        val failed = result.filterNot { it.successful }
+
+        context.recordParsingAccessLogLineFailed(failed)
+
+        return successful
+    }
+
+    protected open fun parseAccessLog(timestamp: Instant, message: String, context: LokiGetAccessLogContext): ParseLogLineResult =
         if (config.isInCriLogFormat) {
             val criLogLine = criLogFormatParser.parse(message)
             if (criLogLine == null && context.hasLoggedInvalidCriLogFormatDetected) {
@@ -189,19 +197,11 @@ open class LokiAccessLogSource(
             parseUnwrappedAccessLog(timestamp, message, context)
         }
 
-    protected open fun parseUnwrappedAccessLog(timestamp: Instant, message: String, context: LokiGetAccessLogContext): AccessLogEntry? =
+    protected open fun parseUnwrappedAccessLog(timestamp: Instant, message: String, context: LokiGetAccessLogContext): ParseLogLineResult =
         if (config.containsKlogLogLines && klogLogFormatParser.isProbablyKlogFormat(message)) {
-            context.countDetectedKlogLogLines++
-            null
+            ParseLogLineResult.isKlogFormat(message)
         } else {
-            val result = accessLogParser.parse(message)
-            if (result.successful) {
-                context.countSuccessfullyParsedLogLines++
-                result.entry
-            } else {
-                context.recordParsingAccessLogLineFailed(result)
-                null
-            }
+            accessLogParser.parse(message)
         }
 
 

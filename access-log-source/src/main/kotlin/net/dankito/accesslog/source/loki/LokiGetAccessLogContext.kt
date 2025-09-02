@@ -38,7 +38,12 @@ data class LokiGetAccessLogContext(
         }
     }
 
+    fun recordParsingAccessLogLineFailed(failedAccessLogParsing: List<ParseLogLineResult>) {
+        failedAccessLogParsing.forEach { recordParsingAccessLogLineFailed(it) }
+    }
+
     fun recordParsingAccessLogLineFailed(result: ParseLogLineResult) = when (result.errorType) {
+        ParseLogLineResultErrorType.IsKlogFormat -> countDetectedKlogLogLines++
         ParseLogLineResultErrorType.DidNotMatchFormat -> countLinesNotMatchingLogFormat++
         ParseLogLineResultErrorType.ParsingDateTimeFailed -> countParsingDateTimeFailed++
         ParseLogLineResultErrorType.ParsingRequestLineFailed -> countParsingRequestLineFailed++

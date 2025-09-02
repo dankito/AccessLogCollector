@@ -1,12 +1,14 @@
 package net.dankito.accesslog.source.loki
 
 import assertk.assertThat
+import assertk.assertions.isEqualTo
+import assertk.assertions.isFalse
 import assertk.assertions.isNotEmpty
-import assertk.assertions.isNull
 import assertk.assertions.isTrue
 import net.codinux.log.loki.client.dto.SortOrder
-import net.dankito.accesslog.model.AccessLogEntry
 import net.dankito.accesslog.model.GetAccessLogOptions
+import net.dankito.accesslog.model.ParseLogLineResult
+import net.dankito.accesslog.model.ParseLogLineResultErrorType
 import net.dankito.accesslog.test.TestInstances
 import net.dankito.datetime.Instant
 import net.dankito.datetime.LocalDate
@@ -18,7 +20,7 @@ import kotlin.test.Test
 class LokiAccessLogSourceTest {
 
     private val underTest = object : LokiAccessLogSource(TestInstances.lokiSourceConfig) {
-        public override fun parseAccessLog(timestamp: Instant, message: String, context: LokiGetAccessLogContext): AccessLogEntry? {
+        public override fun parseAccessLog(timestamp: Instant, message: String, context: LokiGetAccessLogContext): ParseLogLineResult {
             return super.parseAccessLog(timestamp, message, context)
         }
     }
@@ -31,7 +33,8 @@ class LokiAccessLogSourceTest {
 
         val result = underTest.parseAccessLog(Instant.now(), klogLogLine, LokiGetAccessLogContext(SortOrder.Forward, Instant.now()))
 
-        assertThat(result).isNull()
+        assertThat(result::successful).isFalse()
+        assertThat(result::errorType).isEqualTo(ParseLogLineResultErrorType.IsKlogFormat)
     }
 
     @Test
@@ -40,7 +43,8 @@ class LokiAccessLogSourceTest {
 
         val result = underTest.parseAccessLog(Instant.now(), klogLogLineInCriLogFormat, LokiGetAccessLogContext(SortOrder.Forward, Instant.now()))
 
-        assertThat(result).isNull()
+        assertThat(result::successful).isFalse()
+        assertThat(result::errorType).isEqualTo(ParseLogLineResultErrorType.IsKlogFormat)
     }
 
 
