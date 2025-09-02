@@ -2,6 +2,7 @@ package net.dankito.accesslog.source.parser
 
 import net.codinux.log.logger
 import net.dankito.accesslog.model.AccessLogEntry
+import net.dankito.datetime.Instant
 
 /**
  * Parses log lines in [Common Log Format](https://en.wikipedia.org/wiki/Common_Log_Format):
@@ -37,7 +38,11 @@ open class CommonLogFormatParser(
         val timestamp = fieldParser.parseCommonLogFormatLocalTime(groups["timestamp"]!!) ?: return null
         val (httpMethod, path, httpVersion) = fieldParser.parseRequestLine(groups["requestLine"]!!) ?: return null
 
-        return AccessLogEntry(
+        return mapAccessLogEntry(logLine, groups, timestamp, httpMethod, path, httpVersion)
+    }
+
+    protected open fun mapAccessLogEntry(logLine: String, groups: MatchGroupCollection, timestamp: Instant, httpMethod: String, path: String, httpVersion: String) =
+        AccessLogEntry(
             timestamp = timestamp,
             clientIpOrDomain = groups["remoteHost"]!!.value,
 
@@ -57,6 +62,5 @@ open class CommonLogFormatParser(
             restOfLine = groups["remainder"]?.value,
             parsedLogLine = logLine,
         )
-    }
 
 }

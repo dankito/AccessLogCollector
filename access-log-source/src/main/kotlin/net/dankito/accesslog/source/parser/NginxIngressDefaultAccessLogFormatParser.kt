@@ -3,6 +3,7 @@ package net.dankito.accesslog.source.parser
 import net.codinux.log.logger
 import net.dankito.accesslog.model.AccessLogEntry
 import net.dankito.accesslog.model.UpstreamInfo
+import net.dankito.datetime.Instant
 
 /**
  * Parses the Nginx Ingress default access log format
@@ -44,6 +45,11 @@ open class NginxIngressDefaultAccessLogFormatParser(
 
         val timestamp = fieldParser.parseCommonLogFormatLocalTime(groups["timestamp"]!!) ?: return null
         val (httpMethod, path, httpVersion) = fieldParser.parseRequestLine(groups["requestLine"]!!) ?: return null
+
+        return mapAccessLogEntry(logLine, groups, timestamp, httpMethod, path, httpVersion)
+    }
+
+    protected open fun mapAccessLogEntry(logLine: String, groups: MatchGroupCollection, timestamp: Instant, httpMethod: String, path: String, httpVersion: String): AccessLogEntry {
         val restOfLine = groups["remainder"]?.value
 
         return AccessLogEntry(

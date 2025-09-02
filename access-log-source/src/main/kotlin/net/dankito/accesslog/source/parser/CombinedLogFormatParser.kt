@@ -2,10 +2,12 @@ package net.dankito.accesslog.source.parser
 
 import net.codinux.log.logger
 import net.dankito.accesslog.model.AccessLogEntry
+import net.dankito.datetime.Instant
 
 /**
- * Parses log lines in Combined Log Format.
- * Combined Log Format is exactly the same as the Common Log Format (see e.g. [CommonLogFormatParser], with the addition of two more fields.
+ * Parses log lines in `Combined Log Format`.
+ * Combined Log Format is exactly the same as the `Common Log Format` (see e.g. [CommonLogFormatParser], with the
+ * addition of two more fields: HTTP referer and User Agent.
  * ```
  * host ident authuser timestamp request-line status bytes referer userAgent
  * ```
@@ -41,7 +43,11 @@ open class CombinedLogFormatParser(
         val timestamp = fieldParser.parseCommonLogFormatLocalTime(groups["timestamp"]!!) ?: return null
         val (httpMethod, path, httpVersion) = fieldParser.parseRequestLine(groups["requestLine"]!!) ?: return null
 
-        return AccessLogEntry(
+        return mapAccessLogEntry(logLine, groups, timestamp, httpMethod, path, httpVersion)
+    }
+
+    protected open fun mapAccessLogEntry(logLine: String, groups: MatchGroupCollection, timestamp: Instant, httpMethod: String, path: String, httpVersion: String) =
+        AccessLogEntry(
             timestamp = timestamp,
             clientIpOrDomain = groups["remoteHost"]!!.value,
 
@@ -61,6 +67,5 @@ open class CombinedLogFormatParser(
             restOfLine = groups["remainder"]?.value,
             parsedLogLine = logLine,
         )
-    }
 
 }
