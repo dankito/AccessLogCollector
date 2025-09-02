@@ -192,7 +192,12 @@ open class LokiAccessLogSource(
         if (config.containsKlogLogLines && klogLogFormatParser.isProbablyKlogFormat(message)) {
             null
         } else {
-            accessLogParser.parse(message)
+            val result = accessLogParser.parse(message)
+            if (result.successful) {
+                result.entry
+            } else {
+                null
+            }
         }
 
 
