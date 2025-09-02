@@ -11,6 +11,7 @@ import java.net.URISyntaxException
 import java.net.URLDecoder
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.milliseconds
+import kotlin.time.Duration.Companion.seconds
 
 open class LogFieldParser {
 
@@ -113,9 +114,13 @@ open class LogFieldParser {
     fun parseDuration(group: MatchGroup?): Duration? =
         parseDuration(group?.value)
 
-    fun parseDuration(durationString: String?): Duration? = nullIfMissing(durationString)?.let {
-        val (seconds, milliseconds) = it.split('.', limit = 2).map { it.toInt() }
-        (seconds * 1_000 + milliseconds).milliseconds
+    fun parseDuration(durationString: String?): Duration? = nullIfMissing(durationString)?.trim()?.let {
+        if (it.contains('.')) { // seconds separated from microseconds by dot, like "5.113"
+            val (seconds, milliseconds) = it.split('.', limit = 2).map { it.toInt() }
+            (seconds * 1_000 + milliseconds).milliseconds
+        } else { // no microseconds part, only seconds, like "0"
+            it.toInt().seconds
+        }
     }
 
 
