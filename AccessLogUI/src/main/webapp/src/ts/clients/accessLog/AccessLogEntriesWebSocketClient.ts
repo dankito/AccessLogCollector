@@ -35,15 +35,20 @@ export class AccessLogEntriesWebSocketClient {
     this.webSocket = new WebSocket(`${this.baseUrl.replace("http", "ws")}/log-entries/live`)
 
     this.webSocket.onopen = () => this.log.info("Opened WebSocket connection")
-    this.webSocket.onclose = (event) => this.log.info(`Closed WebSocket connection: ${event.code} ${event.reason}`)
 
-    this.webSocket.onerror = (event) => {
-      this.log.error("Error on WebSocket connection", event)
-      setTimeout(() => this.connect(), this.reconnectTimeout)
-      this.reconnectTimeout = Math.min(this.reconnectTimeout * 2, 30000) // exponential backoff
+    this.webSocket.onerror = (event) => this.log.error("Error on WebSocket connection", event)
+
+    this.webSocket.onclose = (event) => {
+      this.log.info(`Closed WebSocket connection: ${event.code} ${event.reason}`)
+      this.reconnect()
     }
 
     return this.webSocket
+  }
+
+  private reconnect() {
+    setTimeout(() => this.connect(), this.reconnectTimeout)
+    this.reconnectTimeout = Math.min(this.reconnectTimeout * 2, 30000) // exponential backoff
   }
 
 }
