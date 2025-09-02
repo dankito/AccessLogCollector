@@ -1,6 +1,5 @@
 package net.dankito.accesslog.source.parser
 
-import net.codinux.log.logger
 import net.dankito.accesslog.model.AccessLogEntry
 import net.dankito.datetime.Instant
 
@@ -18,8 +17,8 @@ import net.dankito.datetime.Instant
  * - NCSA Common: [https://web.archive.org/web/20210224022111/http://publib.boulder.ibm.com/tividd/td/ITWSA/ITWSA_info45/en_US/HTML/guide/c-logs.html#combined](https://web.archive.org/web/20210224022111/http://publib.boulder.ibm.com/tividd/td/ITWSA/ITWSA_info45/en_US/HTML/guide/c-logs.html#combined)
  */
 open class CombinedLogFormatParser(
-    protected open val fieldParser: LogFieldParser = LogFieldParser.Default,
-) : AccessLogParser {
+    fieldParser: LogFieldParser = LogFieldParser.Default,
+) : RegexBasedAccessLogParser(CombinedLogFormatRegex, fieldParser) {
 
     companion object {
         val CombinedLogFormatRegex = Regex(
@@ -32,21 +31,7 @@ open class CombinedLogFormatParser(
     }
 
 
-    protected val log by logger()
-
-
-    override fun parse(logLine: String): AccessLogEntry? {
-        val match = CombinedLogFormatRegex.find(logLine) ?: return null
-
-        val groups = match.groups
-
-        val timestamp = fieldParser.parseCommonLogFormatLocalTime(groups["timestamp"]!!) ?: return null
-        val (httpMethod, path, httpVersion) = fieldParser.parseRequestLine(groups["requestLine"]!!) ?: return null
-
-        return mapAccessLogEntry(logLine, groups, timestamp, httpMethod, path, httpVersion)
-    }
-
-    protected open fun mapAccessLogEntry(logLine: String, groups: MatchGroupCollection, timestamp: Instant, httpMethod: String, path: String, httpVersion: String) =
+    override fun mapAccessLogEntry(logLine: String, groups: MatchGroupCollection, timestamp: Instant, httpMethod: String, path: String, httpVersion: String) =
         AccessLogEntry(
             timestamp = timestamp,
             clientIpOrDomain = groups["remoteHost"]!!.value,

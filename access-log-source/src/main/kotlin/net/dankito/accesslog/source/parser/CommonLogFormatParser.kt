@@ -1,6 +1,5 @@
 package net.dankito.accesslog.source.parser
 
-import net.codinux.log.logger
 import net.dankito.accesslog.model.AccessLogEntry
 import net.dankito.datetime.Instant
 
@@ -14,8 +13,8 @@ import net.dankito.datetime.Instant
  * - Apache: [https://httpd.apache.org/docs/2.2/logs.html#common](https://httpd.apache.org/docs/2.2/logs.html#common).
  */
 open class CommonLogFormatParser(
-    protected open val fieldParser: LogFieldParser = LogFieldParser.Default,
-) : AccessLogParser {
+    fieldParser: LogFieldParser = LogFieldParser.Default,
+) : RegexBasedAccessLogParser(CommonLogFormatRegex, fieldParser), AccessLogParser {
 
     companion object {
         val CommonLogFormatRegex = Regex(
@@ -27,21 +26,7 @@ open class CommonLogFormatParser(
     }
 
 
-    protected val log by logger()
-
-
-    override fun parse(logLine: String): AccessLogEntry? {
-        val match = CommonLogFormatRegex.find(logLine) ?: return null
-
-        val groups = match.groups
-
-        val timestamp = fieldParser.parseCommonLogFormatLocalTime(groups["timestamp"]!!) ?: return null
-        val (httpMethod, path, httpVersion) = fieldParser.parseRequestLine(groups["requestLine"]!!) ?: return null
-
-        return mapAccessLogEntry(logLine, groups, timestamp, httpMethod, path, httpVersion)
-    }
-
-    protected open fun mapAccessLogEntry(logLine: String, groups: MatchGroupCollection, timestamp: Instant, httpMethod: String, path: String, httpVersion: String) =
+    override fun mapAccessLogEntry(logLine: String, groups: MatchGroupCollection, timestamp: Instant, httpMethod: String, path: String, httpVersion: String) =
         AccessLogEntry(
             timestamp = timestamp,
             clientIpOrDomain = groups["remoteHost"]!!.value,
