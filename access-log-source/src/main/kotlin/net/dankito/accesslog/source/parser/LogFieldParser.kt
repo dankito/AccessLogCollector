@@ -58,7 +58,11 @@ open class LogFieldParser {
     open fun decodeQueryParameter(requestedPath: String): String = try {
         val uri = URI(requestedPath)
 
-        uri.path + "?" + URLDecoder.decode(uri.query, Charsets.UTF_8)
+        if (uri.query != null) {
+            uri.path + "?" + URLDecoder.decode(uri.query, Charsets.UTF_8)
+        } else {
+            requestedPath
+        }
     } catch (e: Throwable) {
         log.error(e) { "Could not decode path and query parameters: $requestedPath" }
         requestedPath
