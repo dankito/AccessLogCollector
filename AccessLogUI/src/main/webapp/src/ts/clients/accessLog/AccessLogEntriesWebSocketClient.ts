@@ -13,6 +13,14 @@ export class AccessLogEntriesWebSocketClient {
 
 
   getLogEntriesContinuously(filter: string | null = null, callback: (entries: AccessLogEntryDto[]) => void) {
+    if (this.webSocket.readyState == WebSocket.OPEN) {
+      this.doGetLogEntriesContinuously(filter, callback)
+    } else {
+      this.webSocket.addEventListener("open", () => this.doGetLogEntriesContinuously(filter, callback), { once: true })
+    }
+  }
+
+  private doGetLogEntriesContinuously(filter: string | null = null, callback: (entries: AccessLogEntryDto[]) => void) {
     this.webSocket.send(filter ?? "")
 
     this.webSocket.onmessage = (event) => {
