@@ -19,7 +19,13 @@
   onMount(updateLogEntries)
 
   function updateLogEntries() {
-    client.getLogEntriesContinuously(filter, (entries) => logEntries = entries)
+    client.getLogEntriesContinuously(filter, (message) => {
+      if (message.type == "Initial") {
+        logEntries = message.entries
+      } else {
+        logEntries = [...message.entries, ...logEntries].sort((a, b) => b.timestamp.localeCompare(a.timestamp))
+      }
+    })
   }
 
   function filterChanged(newFilter: string) {

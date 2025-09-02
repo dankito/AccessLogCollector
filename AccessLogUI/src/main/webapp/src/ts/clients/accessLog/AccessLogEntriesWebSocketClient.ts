@@ -1,5 +1,5 @@
 import {LogService} from "../../service/LogService"
-import {AccessLogEntryDto} from "./dto/AccessLogEntryDto"
+import {WebSocketAccessLogEntriesDto} from "./dto/WebSocketAccessLogEntriesDto"
 
 export class AccessLogEntriesWebSocketClient {
 
@@ -12,7 +12,7 @@ export class AccessLogEntriesWebSocketClient {
   }
 
 
-  getLogEntriesContinuously(filter: string | null = null, callback: (entries: AccessLogEntryDto[]) => void) {
+  getLogEntriesContinuously(filter: string | null = null, callback: (message: WebSocketAccessLogEntriesDto) => void) {
     if (this.webSocket.readyState == WebSocket.OPEN) {
       this.doGetLogEntriesContinuously(filter, callback)
     } else {
@@ -20,7 +20,7 @@ export class AccessLogEntriesWebSocketClient {
     }
   }
 
-  private doGetLogEntriesContinuously(filter: string | null = null, callback: (entries: AccessLogEntryDto[]) => void) {
+  private doGetLogEntriesContinuously(filter: string | null = null, callback: (message: WebSocketAccessLogEntriesDto) => void) {
     this.webSocket.send(filter ?? "")
 
     this.webSocket.onmessage = (event) => {

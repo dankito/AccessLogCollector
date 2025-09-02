@@ -7,6 +7,7 @@ import jakarta.ws.rs.QueryParam
 import org.eclipse.microprofile.openapi.annotations.media.Schema
 import org.eclipse.microprofile.openapi.annotations.parameters.Parameter
 import org.jboss.resteasy.reactive.Separator
+import java.time.Instant
 
 // JAX-RS @BeanParam fields have to be mutable, therefore var instead of val, otherwise call to method fails.
 @RegisterForReflection
@@ -21,6 +22,11 @@ data class AccessLogEntryFilter(
     @field:Max(5000)
     @field:Schema(description = "Number of results per page", minimum = "1", maximum = "5000", defaultValue = "100")
     var pageSize: Int = DefaultPageSize,
+
+
+    @field:QueryParam("from")
+    @field:Schema(description = "The minimum timestamp access logs entries may have")
+    var fromTime: Instant? = null,
 
 
     @field:QueryParam("matchIp")

@@ -1,23 +1,16 @@
 package net.codinux.accesslog.api
 
-import io.quarkus.websockets.next.OnClose
-import io.quarkus.websockets.next.OnError
-import io.quarkus.websockets.next.OnOpen
-import io.quarkus.websockets.next.OnTextMessage
-import io.quarkus.websockets.next.WebSocket
-import io.quarkus.websockets.next.WebSocketConnection
+import io.quarkus.websockets.next.*
 import io.quarkus.websockets.next.runtime.WebSocketConnectionBase
-import net.codinux.accesslog.api.dto.AccessLogEntryDto
+import net.codinux.accesslog.api.dto.WebSocketAccessLogEntriesDto
+import net.codinux.accesslog.api.dto.WebSocketMessageType
 import net.codinux.accesslog.service.AccessLogService
 import net.codinux.log.logger
-import net.dankito.accesslog.model.GetAccessLogEntriesResult
-import net.dankito.datetime.toJavaInstant
 import java.time.Instant
 import java.util.concurrent.ConcurrentHashMap
 
 @WebSocket(path = PathConfig.AccessLogEntriesPath + "/live")
 class AccessLogEntriesWebSocket(
-    private val connection: WebSocketConnection,
     private val service: AccessLogService,
 ) {
 
@@ -33,14 +26,14 @@ class AccessLogEntriesWebSocket(
     init {
         service.addAccessLogsRetrievedListener { result ->
             if (result.successful && result.accessLogEntries.isNotEmpty()) {
-                accessLogsRetrieved(result)
+                accessLogsRetrieved()
             }
         }
     }
 
 
     @OnOpen
-    fun onOpen() {
+    fun onOpen(connection: WebSocketConnection) {
         log.info { "WebSocket connection to ${getIdentifier(connection)} opened" }
     }
 
@@ -60,31 +53,33 @@ class AccessLogEntriesWebSocket(
 
 
     @OnTextMessage
-    fun onFilterAccessLogsMessage(filter: String, connection: WebSocketConnection): List<AccessLogEntryDto> {
+    fun onFilterAccessLogsMessage(filter: String, connection: WebSocketConnection): WebSocketAccessLogEntriesDto {
         val entries = service.getAccessLogs(filter)
 
         val lastRetrievedEntryTimestamp = (entries.maxOfOrNull { it.timestamp } ?: Instant.now())
-        connectionStates[connection] = ConnectionState(filter, lastRetrievedEntryTimestamp.plusNanos(1))
+        connectionStates[connection] = ConnectionState(filter, lastRetrievedEntryTimestamp)
 
-        return entries
+        return WebSocketAccessLogEntriesDto(WebSocketMessageType.Initial, entries)
     }
 
 
-    private fun accessLogsRetrieved(result: GetAccessLogEntriesResult) {
+    private fun accessLogsRetrieved() {
         connectionStates.toList().forEach { (connection, state) ->
             try {
-                accessLogsRetrieved(result, connection, state)
+                accessLogsRetrieved(connection, state)
             } catch (e: Throwable) {
                 log.error(e) { "Could not handle access logs retrieved for WebSocket connection ${getIdentifier(connection)}" }
             }
         }
     }
 
-    private fun accessLogsRetrieved(result: GetAccessLogEntriesResult, connection: WebSocketConnection, state: ConnectionState) {
-        // TODO: this is not valid, filter log entries according to state.filter
-        connection.sendTextAndAwait(result.accessLogEntries)
+    private fun accessLogsRetrieved(connection: WebSocketConnection, state: ConnectionState) {
+        val dtos = service.getAccessLogs(state.filter, fromTime = state.lastRetrievedEntryTimestamp.plusNanos(1_000))
+        if (dtos.isNotEmpty()) {
+            connection.sendTextAndAwait(WebSocketAccessLogEntriesDto(WebSocketMessageType.Update, dtos))
 
-        state.lastRetrievedEntryTimestamp = result.accessLogEntries.maxOf { it.timestamp }.toJavaInstant().plusNanos(1)
+            state.lastRetrievedEntryTimestamp = dtos.maxOf { it.timestamp }
+        }
     }
 
 

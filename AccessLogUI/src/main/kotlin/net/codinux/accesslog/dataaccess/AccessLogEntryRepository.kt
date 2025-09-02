@@ -41,8 +41,13 @@ class AccessLogEntryRepository : PanacheRepository<AccessLogEntryEntity> {
         var query = ""
         val parameters = mutableMapOf<String, Any>()
 
+        if (filter.fromTime != null) {
+            query += " timestamp >= :fromTime"
+            parameters["fromTime"] = filter.fromTime!!
+        }
 
         if (filter.ipsToMatch.isNotEmpty()) {
+            if (parameters.isNotEmpty()) query += " AND"
             query += " clientIpOrDomain IN :ipsToMatch"
             parameters["ipsToMatch"] = filter.ipsToMatch
         }
@@ -156,7 +161,8 @@ class AccessLogEntryRepository : PanacheRepository<AccessLogEntryEntity> {
     }
 
     private val AccessLogEntryFilter.isAnyFilterSet: Boolean
-        get() = this.ipsToMatch.isNotEmpty() || this.countriesToMatch.isNotEmpty() || this.citiesToMatch.isNotEmpty() || this.pathsToMatch.isNotEmpty()
+        get() = this.fromTime != null
+                || this.ipsToMatch.isNotEmpty() || this.countriesToMatch.isNotEmpty() || this.citiesToMatch.isNotEmpty() || this.pathsToMatch.isNotEmpty()
                 || this.namespacesToMatch.isNotEmpty() || this.servicesNamesToMatch.isNotEmpty()
                 || this.requestedDomainsToMatch.isNotEmpty() || this.autonomousSystemToMatch.isNotEmpty()
                 || this.excludedIps.isNotEmpty() || this.excludedCountries.isNotEmpty() || this.excludedCities.isNotEmpty() || this.excludedPaths.isNotEmpty()

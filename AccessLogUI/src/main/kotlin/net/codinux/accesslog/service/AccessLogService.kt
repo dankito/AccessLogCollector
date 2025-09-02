@@ -20,6 +20,7 @@ import net.dankito.accesslog.model.GetAccessLogOptions
 import net.dankito.accesslog.source.AccessLogSourceWithContinuousRetrieval
 import net.dankito.accesslog.source.ContinuouslyRetrievingSource
 import net.dankito.datetime.toKmpInstant
+import java.time.Instant
 import java.util.concurrent.CopyOnWriteArrayList
 
 @Singleton
@@ -51,8 +52,8 @@ class AccessLogService(
         accessLogsRetrievedListeners.add(listener)
 
 
-    fun getAccessLogs(filter: String, page: Int? = null, pageSize: Int? = null): List<AccessLogEntryDto> =
-        getAccessLogs(filterParser.parse(filter, page, pageSize))
+    fun getAccessLogs(filter: String, page: Int? = null, pageSize: Int? = null, fromTime: Instant? = null): List<AccessLogEntryDto> =
+        getAccessLogs(filterParser.parse(filter, page, pageSize, fromTime))
 
     fun getAccessLogs(filter: AccessLogEntryFilter): List<AccessLogEntryDto> =
         repository.find(filter).map { mapper.mapAccessLogEntryToDto(it) }
