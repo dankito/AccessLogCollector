@@ -6,6 +6,8 @@ import net.dankito.datetime.LocalDate
 import net.dankito.datetime.LocalDateTime
 import net.dankito.datetime.LocalTime
 import net.dankito.datetime.Month
+import java.net.URI
+import java.net.URLDecoder
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.milliseconds
 
@@ -45,12 +47,22 @@ open class LogFieldParser {
             return Triple("<INVALID>", requestLine, "<INVALID>")
         }
 
-        return Triple(parts[0], parts[1], parts[2].uppercase().substringAfter("HTTP/"))
+        return Triple(parts[0], decodeQueryParameter(parts[1]), parts[2].uppercase().substringAfter("HTTP/"))
     }
 
     private fun isNotAHttpMethod(method: String): Boolean =
         // longest known HTTP method to me is 'BASELINE-CONTROL' from RFC 3253 Versioning Extensions
         method.length > 16 || method.any { it.isUpperCase() == false }
+
+
+    open fun decodeQueryParameter(requestedPath: String): String = try {
+        val uri = URI(requestedPath)
+
+        uri.path + "?" + URLDecoder.decode(uri.query, Charsets.UTF_8)
+    } catch (e: Throwable) {
+        log.error(e) { "Could not decode path and query parameters: $requestedPath" }
+        requestedPath
+    }
 
 
     open fun parseCommonLogFormatLocalTime(group: MatchGroup): Instant? =
