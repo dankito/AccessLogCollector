@@ -21,11 +21,13 @@ open class CombinedLogFormatParser(
 ) : RegexBasedAccessLogParser(CombinedLogFormatRegex, fieldParser) {
 
     companion object {
-        val CombinedLogFormatRegex = Regex(
-            """^(?<remoteHost>(?:\d{1,3}\.){3}\d{1,3})\s+(?<ident>\S+)\s+(?<authuser>\S+)\s+\[(?<timestamp>[^\]]+)\]\s+"(?<requestLine>[^"]*)"\s+(?<status>\d{3})\s+(?<bytesSent>-|\d+)""" + // Common Log Format
-                    """\s+"(?<referer>[^"]*)"\s+"(?<userAgent>[^"]*)"(?:\s+(?<remainder>.*))?""", // Combined Log Format extra fields
+        val CombinedLogFormatFieldsRegex = Regex(
+            """${CommonLogFormatParser.CommonLogFormatFieldsRegex}""" + // Common Log Format
+                    """\s+"(?<referer>[^"]*)"\s+"(?<userAgent>[^"]*)"""", // Combined Log Format extra fields
             RegexOption.MULTILINE
         )
+
+        val CombinedLogFormatRegex = Regex("""^${CombinedLogFormatFieldsRegex}(?:\s+(?<remainder>.*))?""",RegexOption.MULTILINE)
 
         val Default = CombinedLogFormatParser()
     }

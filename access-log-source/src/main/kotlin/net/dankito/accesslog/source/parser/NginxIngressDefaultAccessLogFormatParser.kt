@@ -20,9 +20,7 @@ open class NginxIngressDefaultAccessLogFormatParser(
 ) : RegexBasedAccessLogParser(NginxIngressDefaultAccessLogFormatRegex, fieldParser) {
 
     companion object {
-        val NginxIngressDefaultAccessLogFormatRegex = Regex(
-            """^(?<remoteHost>(?:\d{1,3}\.){3}\d{1,3})\s+(?<ident>\S+)\s+(?<authuser>\S+)\s+\[(?<timestamp>[^\]]+)\]\s+"(?<requestLine>[^"]*)"\s+(?<status>\d{3})\s+(?<bytesSent>\d+|-)""" + // Common Log Format
-                    """\s+"(?<referer>[^"]*)"\s+"(?<userAgent>[^"]*)"""" + // Combined Log Format extra fields
+        val NginxIngressDefaultAccessLogFormatRegex = Regex("^${CombinedLogFormatParser.CombinedLogFormatFieldsRegex}" +
                     """\s+(?<requestLength>-|\d+)\s+(?<requestTime>-|\d+\.\d+)\s+\[(?<upstreamName>[^\]]*)\]\s+\[(?<alternativeUpstreamName>[^\]]*)\]\s+(?<upstreamAddress>-|\S+)""" +
                     """\s+(?<upstreamResponseLength>-|\d+)\s+(?<upstreamResponseTime>-|\d+\.\d+)\s+(?<upstreamStatus>-|\d{3})\s+(?<requestId>\S+)(?:\s+(?<remainder>.*))?""",
             RegexOption.MULTILINE

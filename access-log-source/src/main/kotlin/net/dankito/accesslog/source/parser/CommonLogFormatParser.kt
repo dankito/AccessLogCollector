@@ -17,10 +17,10 @@ open class CommonLogFormatParser(
 ) : RegexBasedAccessLogParser(CommonLogFormatRegex, fieldParser), AccessLogParser {
 
     companion object {
-        val CommonLogFormatRegex = Regex(
-            """^(?<remoteHost>(?:\d{1,3}\.){3}\d{1,3})\s+(?<ident>\S+)\s+(?<authuser>\S+)\s+\[(?<timestamp>[^\]]+)\]\s+"(?<requestLine>[^"]*)"\s+(?<status>\d{3})\s+(?<bytesSent>-|\d+)(?:\s+(?<remainder>.*))?""",
-            RegexOption.MULTILINE
-        )
+        val CommonLogFormatFieldsRegex = Regex(
+            """(?<remoteHost>(?:\d{1,3}\.){3}\d{1,3})\s+(?<ident>\S+)\s+(?<authuser>\S+)\s+\[(?<timestamp>[^\]]+)\]\s+"(?<requestLine>[^"]*)"\s+(?<status>\d{3})\s+(?<bytesSent>-|\d+)""")
+
+        val CommonLogFormatRegex = Regex("""^${CommonLogFormatFieldsRegex}(?:\s+(?<remainder>.*))?""", RegexOption.MULTILINE)
 
         val Default = CommonLogFormatParser()
     }
