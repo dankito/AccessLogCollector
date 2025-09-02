@@ -9,7 +9,7 @@ import java.time.Instant
 class AccessLogFilterParser {
 
     companion object {
-        private val FilterFieldsRegex = Regex("""([a-zA]+)(!)?=([A-Za-z0-9 .,/?%-]+);?""", RegexOption.MULTILINE)
+        private val FilterFieldsRegex = Regex("""([a-zA]+)(!)?=([^=]+?)(?=(?:\s+[a-zA]*!?=|$))""", RegexOption.MULTILINE)
     }
 
 

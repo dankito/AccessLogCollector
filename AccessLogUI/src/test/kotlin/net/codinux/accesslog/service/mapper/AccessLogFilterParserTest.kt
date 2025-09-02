@@ -59,7 +59,7 @@ class AccessLogFilterParserTest {
 
     @Test
     fun matchMultipleClauses() {
-        val result = underTest.parse("city=Hamburg;country=FR;ip=1.2.3.4;city!=Munich;country!=Luxembourg;ip!=5.6.7.8;userAgent=bot;userAgent!=Mozilla")
+        val result = underTest.parse("city=Hamburg country=FR ip=1.2.3.4 city!=Munich country!=Luxembourg ip!=5.6.7.8 userAgent=bot userAgent!=Mozilla")
 
         assertThat(result::citiesToMatch).containsExactly("Hamburg")
         assertThat(result::countriesToMatch).containsExactly("FR")
