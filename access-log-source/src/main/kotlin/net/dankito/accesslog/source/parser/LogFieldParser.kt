@@ -7,6 +7,7 @@ import net.dankito.datetime.LocalDateTime
 import net.dankito.datetime.LocalTime
 import net.dankito.datetime.Month
 import java.net.URI
+import java.net.URISyntaxException
 import java.net.URLDecoder
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.milliseconds
@@ -64,7 +65,9 @@ open class LogFieldParser {
             requestedPath
         }
     } catch (e: Throwable) {
-        log.error(e) { "Could not decode path and query parameters: $requestedPath" }
+        if (e !is URISyntaxException) {
+            log.error(e) { "Could not decode query parameters: $requestedPath" }
+        }
         requestedPath
     }
 
