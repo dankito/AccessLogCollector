@@ -33,17 +33,22 @@ class AccessLogService(
 
     private val continuouslyRetrievingSources = CopyOnWriteArrayList<ContinuouslyRetrievingSource>()
 
+    private val accessLogsRetrievedListeners = CopyOnWriteArrayList<(GetAccessLogEntriesResult) -> Unit>()
+
     private val coroutineScope = CoroutineScope(Dispatchers.IO)
 
     private val log by logger()
 
 
-    fun onStop(@Observes event: ShutdownEvent) {
+    internal fun onStop(@Observes event: ShutdownEvent) {
         continuouslyRetrievingSources.forEach {
             it.stop("Shutting down application")
         }
         log.info { "Closed ${continuouslyRetrievingSources.size} WebSocket(s)." }
     }
+
+    fun addAccessLogsRetrievedListener(listener: (GetAccessLogEntriesResult) -> Unit) =
+        accessLogsRetrievedListeners.add(listener)
 
 
     fun getAccessLogs(filter: String, page: Int? = null, pageSize: Int? = null): List<AccessLogEntryDto> =
@@ -70,7 +75,7 @@ class AccessLogService(
             if (result.successful) {
                 log.info { "Saving ${result.accessLogEntries.size} access logs from source '$source' ..." }
 
-                saveRetrievedData(source, result)
+                saveRetrievedDataAndNotifyListener(source, result)
 
                 log.info { "Retrieved and saved ${result.accessLogEntries.size} new access logs from source '$source' up to ${result.endTimestamp ?: result.endId}." } // log after transactional saveRetrievedData() ended
 
@@ -93,9 +98,15 @@ class AccessLogService(
 
         sourceWithContinuousRetrieval.getAccessLogsContinuously(options) { chunk ->
             if (chunk.successful && chunk.accessLogEntries.isNotEmpty()) {
-                saveRetrievedData(source, chunk)
+                saveRetrievedDataAndNotifyListener(source, chunk)
             }
         }?.let { continuouslyRetrievingSources.add(it) }
+    }
+
+    internal fun saveRetrievedDataAndNotifyListener(source: AccessLogSourceWithEntity, result: GetAccessLogEntriesResult) {
+        saveRetrievedData(source, result)
+
+        accessLogsRetrievedListeners.toList().forEach { it(result) }
     }
 
     @Transactional
