@@ -3,6 +3,7 @@ package net.dankito.accesslog.source.parser
 import net.dankito.accesslog.model.AccessLogEntry
 import net.dankito.accesslog.model.UpstreamInfo
 import net.dankito.datetime.Instant
+import kotlin.time.Duration.Companion.microseconds
 
 /**
  * Parses the Nginx Ingress default access log format
@@ -21,8 +22,8 @@ open class NginxIngressDefaultAccessLogFormatParser(
 
     companion object {
         val NginxIngressDefaultAccessLogFormatRegex = Regex("^${CombinedLogFormatParser.CombinedLogFormatFieldsRegex}" +
-                    """\s+(?<requestLength>-|\d+)\s+(?<requestTime>-|\d+\.\d+)\s+\[(?<upstreamName>[^\]]*)\]\s+\[(?<alternativeUpstreamName>[^\]]*)\]\s+(?<upstreamAddress>-|\S+)""" +
-                    """\s+(?<upstreamResponseLength>-|\d+)\s+(?<upstreamResponseTime>-|\d+\.\d+)\s+(?<upstreamStatus>-|\d{3})\s+(?<requestId>\S+)(?:\s+(?<remainder>.*))?""",
+                    """\s+(?<requestLength>-|\d+)\s+(?<requestTime>-|\d+\.\d+)\s+\[(?<upstreamName>[^\]]*)\]\s+\[(?<alternativeUpstreamName>[^\]]*)\]\s+(?<upstreamAddress>-|\S+(?:,\s*\S+)*)""" +
+                    """\s+(?<upstreamResponseLength>-|\d+(?:,\s*\d+)*)\s+(?<upstreamResponseTime>-|\d+(?:\.\d+)?(?:,\s*\d+(?:\.\d+)?)*)\s+(?<upstreamStatus>-|\d{3}(?:,\s*\d{3})*)\s+(?<requestId>\S+)(?:\s+(?<remainder>.*))?""",
             RegexOption.MULTILINE
         )
 
@@ -79,15 +80,25 @@ open class NginxIngressDefaultAccessLogFormatParser(
             alternativeUpstreamName = alternativeUpstreamName,
             upstreamAddress = fieldParser.nullIfMissing(groups["upstreamAddress"]?.value),
 
-            upstreamResponseStatusCode = fieldParser.nullIfMissing(groups["upstreamStatus"])?.toInt(),
-            upstreamResponseBytes = fieldParser.nullIfMissing(groups["upstreamResponseLength"])?.toLong(),
-            upstreamResponseDuration = fieldParser.parseDuration(groups["upstreamResponseTime"]),
+            // in case of multiple upstreams, e.g. when first upstream failed and another one gets called,
+            // there are multiple upstream addresses, -response status, code -response bytes and -response durations,
+            // each separated by comma. We take the last value except for duration where we sum all single values
+            upstreamResponseStatusCode = takeLastOfMultipleValues(groups["upstreamStatus"])?.toInt(),
+            upstreamResponseBytes = takeLastOfMultipleValues(groups["upstreamResponseLength"])?.toLong(),
+            upstreamResponseDuration = splitMultipleValues(groups["upstreamResponseTime"])
+                ?.sumOf { fieldParser.parseDuration(it)?.inWholeMicroseconds ?: 0 }?.microseconds,
 
             ingressNamespace = namespace,
             serviceName = serviceName,
             servicePort = servicePort,
         )
     }
+
+    protected open fun takeLastOfMultipleValues(group: MatchGroup?): String? =
+        splitMultipleValues(group)?.lastOrNull()?.trim()
+
+    protected open fun splitMultipleValues(group: MatchGroup?): List<String>? =
+        fieldParser.nullIfMissing(group)?.split(',')
 
     /**
      * According to documentation upstream names start with `upstream-`. Never occurred in my environment,
