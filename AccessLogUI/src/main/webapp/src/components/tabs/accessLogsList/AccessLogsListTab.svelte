@@ -95,7 +95,7 @@
           <div class="h-9 grid grid-cols-[155px_115px_145px_145px_44px_56px_175px_minmax(0,1fr)_minmax(0,1fr)] font-bold text-zinc-500 bg-zinc-200 border-b border-zinc-500">
             <div class="flex items-center justify-center">Time</div>
             <div class="flex items-center justify-center">IP</div>
-            <div class="flex items-center justify-center">AS</div>
+            <div class="flex items-center justify-center">Autonom. System</div>
             <div class="flex items-center justify-center">City / Country</div>
             <div class="flex items-center justify-center">Status</div>
             <div class="flex items-center justify-center">Meth.</div>
