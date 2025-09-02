@@ -30,6 +30,7 @@ import net.dankito.web.client.WebClientResult
 import net.dankito.web.client.serialization.KotlinxJsonSerializer
 import net.dankito.web.client.serialization.Serializer
 import java.net.URLEncoder
+import java.util.concurrent.atomic.AtomicReference
 
 open class LokiAccessLogSource(
     protected val config: LokiSourceConfig,
@@ -66,16 +67,21 @@ open class LokiAccessLogSource(
                 "/loki/api/v1/tail?start=$start&delay_for=2&limit=${Int.MAX_VALUE}&query=${URLEncoder.encode(config.accessLogLogQL, Charsets.UTF_8)}"
 
         val context = LokiGetAccessLogContext(SortOrder.Forward, start)
-        val webSocket = connectToWebSocket(url, context, logsReceived)
+        val webSocketHolder = AtomicReference<WebSocket?>(null)
+        val webSocket = connectToWebSocket(url, context, logsReceived) { statusCode, reason ->
+            checkIfShouldReconnectToWebSocket(statusCode, reason, url, context, logsReceived, webSocketHolder)
+        }
+        webSocketHolder.set(webSocket)
 
         return object : ContinuouslyRetrievingSource {
             override fun stop(reason: String?) {
-                webSocket.close(reason)
+                webSocketHolder.get()?.close(reason)
             }
         }
     }
 
-    private fun connectToWebSocket(url: String, context: LokiGetAccessLogContext, logsReceived: (GetAccessLogEntriesResult) -> Unit, serializer: Serializer = KotlinxJsonSerializer()): WebSocket {
+    private fun connectToWebSocket(url: String, context: LokiGetAccessLogContext, logsReceived: (GetAccessLogEntriesResult) -> Unit,
+                                   serializer: Serializer = KotlinxJsonSerializer(), onClose: (Int, String?) -> Unit): WebSocket {
         val webSocket = JavaHttpWebSocket(url, config.authentication)
 
         webSocket.onTextMessage { message ->
@@ -88,9 +94,21 @@ open class LokiAccessLogSource(
 
         webSocket.onClose { statusCode, reason ->
             log.info { "WebSocket to Loki has been closed: $statusCode, $reason" }
+            onClose(statusCode, reason)
         }
 
         return webSocket
+    }
+
+    private fun checkIfShouldReconnectToWebSocket(statusCode: Int, reason: String?, url: String, context: LokiGetAccessLogContext,
+                                                  logsReceived: (GetAccessLogEntriesResult) -> Unit, webSocketHolder: AtomicReference<WebSocket?>) {
+        if (statusCode == 1011 && reason == "reached tail max duration limit") {
+            webSocketHolder.set(connectToWebSocket(url, context, logsReceived) { statusCode, reason ->
+                checkIfShouldReconnectToWebSocket(statusCode, reason, url, context, logsReceived, webSocketHolder)
+            })
+
+            log.info { "Reconnected to Loki WebSocket" }
+        }
     }
 
     protected open fun handleWebSocketMessage(message: String, context: LokiGetAccessLogContext, serializer: Serializer, logsReceived: (GetAccessLogEntriesResult) -> Unit) {
