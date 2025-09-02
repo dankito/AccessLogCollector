@@ -10,11 +10,11 @@ import kotlinx.coroutines.launch
 import net.codinux.accesslog.api.dto.AccessLogEntryDto
 import net.codinux.accesslog.api.dto.AccessLogEntryFilter
 import net.codinux.accesslog.dataaccess.AccessLogEntryRepository
+import net.codinux.accesslog.dataaccess.entities.AccessLogEntryEntity
 import net.codinux.accesslog.service.mapper.AccessLogEntryMapper
 import net.codinux.accesslog.service.mapper.AccessLogFilterParser
 import net.codinux.accesslog.service.model.AccessLogSourceWithEntity
 import net.codinux.log.logger
-import net.dankito.accesslog.model.AccessLogEntry
 import net.dankito.accesslog.model.GetAccessLogEntriesResult
 import net.dankito.accesslog.model.GetAccessLogOptions
 import net.dankito.accesslog.source.AccessLogSourceWithContinuousRetrieval
@@ -105,22 +105,21 @@ class AccessLogService(
     }
 
     internal fun saveRetrievedDataAndNotifyListener(source: AccessLogSourceWithEntity, result: GetAccessLogEntriesResult) {
-        saveRetrievedData(source, result)
+        val accessLogs = result.accessLogEntries.map {
+            val geoInformation = ipService.getGeoInformation(it.clientIpOrDomain)
+            mapper.mapAccessLogEntry(it, geoInformation, source.entity)
+        }
+
+        saveRetrievedData(source, result, accessLogs)
 
         accessLogsRetrievedListeners.toList().forEach { it(result) }
     }
 
     @Transactional
-    internal fun saveRetrievedData(source: AccessLogSourceWithEntity, result: GetAccessLogEntriesResult) {
-        saveAccessLogs(source, result.accessLogEntries)
+    internal fun saveRetrievedData(source: AccessLogSourceWithEntity, result: GetAccessLogEntriesResult, accessLogs: List<AccessLogEntryEntity>) {
+        repository.saveAll(accessLogs)
         sourceService.updateLastRetrievedEntryData(source.entity, result)
     }
-
-    private fun saveAccessLogs(source: AccessLogSourceWithEntity, accessLogs: List<AccessLogEntry>) =
-        repository.saveAll(accessLogs.map {
-            val geoInformation = ipService.getGeoInformation(it.clientIpOrDomain)
-            mapper.mapAccessLogEntry(it, geoInformation, source.entity)
-        })
 
 
     @Transactional
