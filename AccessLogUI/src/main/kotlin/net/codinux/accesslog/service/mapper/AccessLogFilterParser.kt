@@ -19,7 +19,9 @@ class AccessLogFilterParser {
         val matches = FilterFieldsRegex.findAll(filter).toList()
 
         if (matches.isEmpty()) {
-            log.warn { "Found no matches in access log filter string '$filter'" }
+            if (filter.contains("=")) { // an empty filter is of course allowed
+                log.warn { "Found no matches in access log filter string '$filter'" }
+            }
             return AccessLogEntryFilter()
         }
 
