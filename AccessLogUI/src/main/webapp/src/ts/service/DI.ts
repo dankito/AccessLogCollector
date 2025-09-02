@@ -2,6 +2,7 @@ import type {WebClient} from "../clients/web/WebClient"
 import {FetchWebClient} from "../clients/web/FetchWebClient"
 import {LogService} from "./LogService"
 import {AccessLogApiClient} from "../clients/accessLog/AccessLogApiClient"
+import {AccessLogEntriesWebSocketClient} from "../clients/accessLog/AccessLogEntriesWebSocketClient"
 
 export class DI {
 
@@ -10,6 +11,9 @@ export class DI {
   static readonly webClient: WebClient = new FetchWebClient(DI.getBaseUrl(), DI.log, `Access Log Visualizer client; ${navigator.userAgent}`)
 
   static readonly accessLogApiClient: AccessLogApiClient = new AccessLogApiClient(DI.webClient)
+
+  static readonly accessLogEntriesWebSocketClient: AccessLogEntriesWebSocketClient =
+    new AccessLogEntriesWebSocketClient(DI.getBaseUrl(), DI.log)
 
 
   private static getBaseUrl(): string {

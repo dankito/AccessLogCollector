@@ -11,7 +11,7 @@
 
   let logEntries: AccessLogEntryDto[] = $state([])
 
-  const client = DI.accessLogApiClient
+  const client = DI.accessLogEntriesWebSocketClient
 
   const dateTimeFormat = new Intl.DateTimeFormat(navigator.languages, { dateStyle: "short", timeStyle: "medium" })
 
@@ -19,8 +19,7 @@
   onMount(updateLogEntries)
 
   function updateLogEntries() {
-    client.getLogEntries(filter)
-      .then(data => logEntries = data)
+    client.getLogEntriesContinuously(filter, (entries) => logEntries = entries)
   }
 
   function filterChanged(newFilter: string) {
