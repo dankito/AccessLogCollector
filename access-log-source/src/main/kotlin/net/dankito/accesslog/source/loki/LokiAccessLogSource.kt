@@ -1,5 +1,6 @@
 package net.dankito.accesslog.source.loki
 
+import kotlinx.coroutines.runBlocking
 import net.codinux.log.logger
 import net.codinux.log.loki.client.LokiClient
 import net.codinux.log.loki.client.LokiConfig
@@ -9,28 +10,14 @@ import net.codinux.log.loki.extensions.toLokiTimestamp
 import net.codinux.log.loki.model.PrometheusDuration
 import net.codinux.log.loki.model.QueryLogResult
 import net.codinux.log.loki.service.LokiService
-import net.dankito.accesslog.model.AccessLogEntry
-import net.dankito.accesslog.model.AccessLogFormat
-import net.dankito.accesslog.model.GetAccessLogEntriesResult
-import net.dankito.accesslog.model.GetAccessLogOptions
-import net.dankito.accesslog.model.ParseLogLineResult
+import net.dankito.accesslog.model.*
 import net.dankito.accesslog.source.AccessLogSourceWithContinuousRetrieval
 import net.dankito.accesslog.source.ContinuouslyRetrievingSource
-import net.dankito.accesslog.source.parser.AccessLogParser
-import net.dankito.accesslog.source.parser.CombinedLogFormatParser
-import net.dankito.accesslog.source.parser.CommonLogFormatParser
-import net.dankito.accesslog.source.parser.CriLogFormatParser
-import net.dankito.accesslog.source.parser.KlogLogFormatParser
-import net.dankito.accesslog.source.parser.NginxIngressDefaultAccessLogFormatParser
-import net.dankito.accesslog.source.websocket.JavaHttpWebSocket
-import net.dankito.accesslog.source.websocket.WebSocket
+import net.dankito.accesslog.source.parser.*
 import net.dankito.datetime.Instant
 import net.dankito.web.client.JavaHttpClientWebClient
+import net.dankito.web.client.WebClient
 import net.dankito.web.client.WebClientResult
-import net.dankito.web.client.serialization.KotlinxJsonSerializer
-import net.dankito.web.client.serialization.Serializer
-import java.net.URLEncoder
-import java.util.concurrent.atomic.AtomicReference
 
 open class LokiAccessLogSource(
     protected val config: LokiSourceConfig,
@@ -44,7 +31,9 @@ open class LokiAccessLogSource(
         AccessLogFormat.NginxIngressDefaultAccessLogFormat -> NginxIngressDefaultAccessLogFormatParser.Default
     }
 
-    protected val client: LokiClient = createClient(config)
+    protected val webClient = JavaHttpClientWebClient()
+
+    protected val client: LokiClient = createClient(config, webClient)
 
     protected val lokiService: LokiService = LokiService(client)
 
@@ -63,58 +52,24 @@ open class LokiAccessLogSource(
             return null
         }
 
-        val url = config.baseUrl.replace("http", "ws").trimEnd('/') +
-                "/loki/api/v1/tail?start=$start&delay_for=2&limit=${Int.MAX_VALUE}&query=${URLEncoder.encode(config.accessLogLogQL, Charsets.UTF_8)}"
-
         val context = LokiGetAccessLogContext(SortOrder.Forward, start)
-        val webSocketHolder = AtomicReference<WebSocket?>(null)
-        val webSocket = connectToWebSocket(url, context, logsReceived) { statusCode, reason ->
-            checkIfShouldReconnectToWebSocket(statusCode, reason, url, context, logsReceived, webSocketHolder)
+
+        val webSocket = runBlocking {
+            client.tail(config.accessLogLogQL, 2, Int.MAX_VALUE, start.toLokiTimestamp()) { message ->
+                handleWebSocketMessage(message, context, logsReceived)
+            }
         }
-        webSocketHolder.set(webSocket)
 
         return object : ContinuouslyRetrievingSource {
-            override fun stop(reason: String?) {
-                webSocketHolder.get()?.close(reason)
+            override fun stop(reason: String?) = runBlocking {
+                webSocket.close(1001, reason)
             }
         }
     }
 
-    private fun connectToWebSocket(url: String, context: LokiGetAccessLogContext, logsReceived: (GetAccessLogEntriesResult) -> Unit,
-                                   serializer: Serializer = KotlinxJsonSerializer(), onClose: (Int, String?) -> Unit): WebSocket {
-        val webSocket = JavaHttpWebSocket(url, config.authentication)
-
-        webSocket.onTextMessage { message ->
-            handleWebSocketMessage(message, context, serializer, logsReceived)
-        }
-
-        webSocket.onError { error ->
-            log.error(error) { "Retrieved error for WebSocket to Loki" }
-        }
-
-        webSocket.onClose { statusCode, reason ->
-            log.info { "WebSocket to Loki has been closed: $statusCode, $reason" }
-            onClose(statusCode, reason)
-        }
-
-        return webSocket
-    }
-
-    private fun checkIfShouldReconnectToWebSocket(statusCode: Int, reason: String?, url: String, context: LokiGetAccessLogContext,
-                                                  logsReceived: (GetAccessLogEntriesResult) -> Unit, webSocketHolder: AtomicReference<WebSocket?>) {
-        if (statusCode == 1011 && reason == "reached tail max duration limit") {
-            webSocketHolder.set(connectToWebSocket(url, context, logsReceived) { statusCode, reason ->
-                checkIfShouldReconnectToWebSocket(statusCode, reason, url, context, logsReceived, webSocketHolder)
-            })
-
-            log.info { "Reconnected to Loki WebSocket" }
-        }
-    }
-
-    protected open fun handleWebSocketMessage(message: String, context: LokiGetAccessLogContext, serializer: Serializer, logsReceived: (GetAccessLogEntriesResult) -> Unit) {
+    protected open fun handleWebSocketMessage(tailMessage: WebSocketTailMessage, context: LokiGetAccessLogContext, logsReceived: (GetAccessLogEntriesResult) -> Unit) {
         context.countRetrievedPages++
 
-        val tailMessage = serializer.deserialize(message, WebSocketTailMessage::class)
         if (tailMessage.droppedEntries.isNotEmpty()) {
             log.warn { "WebSocket message indicates that ${tailMessage.droppedEntries.size} log entries have been dropped" }
         }
@@ -228,9 +183,9 @@ open class LokiAccessLogSource(
         }
 
 
-    protected open fun createClient(config: LokiSourceConfig) = LokiClient(
+    protected open fun createClient(config: LokiSourceConfig, webClient: WebClient) = LokiClient(
         LokiConfig(config.baseUrl, config.authentication, config.tenantId),
-        JavaHttpClientWebClient()
+        webClient
     )
 
 
