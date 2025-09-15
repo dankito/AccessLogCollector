@@ -117,7 +117,7 @@ class AccessLogService(
 
     internal fun saveRetrievedDataAndNotifyListener(source: AccessLogSourceWithEntity, result: GetAccessLogEntriesResult) {
         val accessLogs = result.accessLogEntries.map {
-            val geoInformation = runBlocking { geoIpService.getGeoInformation(it.clientIpOrDomain) }
+            val geoInformation = geoIpService.getGeoInformation(it.clientIpOrDomain)
             mapper.mapAccessLogEntry(it, geoInformation, source.entity)
         }
 

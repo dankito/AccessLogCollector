@@ -15,7 +15,7 @@ class GeoIpService(
     private val log by logger()
 
 
-    suspend fun getGeoInformation(ipAddress: String): IpGeoInformation? {
+    fun getGeoInformation(ipAddress: String): IpGeoInformation? {
         val result = repository.getBestAvailableGeoIpInformation(ipAddress)
             ?.mapBodyOnSuccess { geoIp ->
                 val city = geoIp.city

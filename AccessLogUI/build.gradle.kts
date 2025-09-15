@@ -43,6 +43,9 @@ dependencies {
     implementation("io.quarkus:quarkus-hibernate-validator")
     implementation("io.quarkus:quarkus-websockets-next")
 
+    implementation("io.quarkus:quarkus-cache")
+    implementation("io.quarkus:quarkus-caffeine") // otherwise Caffeine cache will not work in native mode
+
     implementation("jakarta.persistence:jakarta.persistence-api")
     implementation("io.quarkus:quarkus-hibernate-orm")
     implementation("io.quarkus:quarkus-jdbc-postgresql")
