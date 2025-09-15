@@ -52,8 +52,7 @@ dependencies {
     implementation("io.quarkus:quarkus-micrometer-registry-prometheus")
     implementation("io.quarkus:quarkus-smallrye-openapi")
 
-    implementation("net.codinux.geoip:iplocate-local-geoip-database:$geoIpDatabaseVersion")
-    implementation("net.codinux.geoip:geolite2-local-geoip-database:$geoIpDatabaseVersion")
+    implementation("net.codinux.geoip:geo-ip-rest-api-client:$geoIpDatabaseVersion")
     
 //    implementation("net.dankito.web:ktor-web-client:$webClientVersion")
     implementation("net.dankito.web:java-http-client-web-client:$webClientVersion")

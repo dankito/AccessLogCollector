@@ -9,6 +9,7 @@ import jakarta.transaction.Transactional
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.runBlocking
 import net.codinux.accesslog.api.dto.AccessLogEntryDto
 import net.codinux.accesslog.api.dto.AccessLogEntryFilter
 import net.codinux.accesslog.dataaccess.AccessLogEntryRepository
@@ -116,7 +117,7 @@ class AccessLogService(
 
     internal fun saveRetrievedDataAndNotifyListener(source: AccessLogSourceWithEntity, result: GetAccessLogEntriesResult) {
         val accessLogs = result.accessLogEntries.map {
-            val geoInformation = geoIpService.getGeoInformation(it.clientIpOrDomain)
+            val geoInformation = runBlocking { geoIpService.getGeoInformation(it.clientIpOrDomain) }
             mapper.mapAccessLogEntry(it, geoInformation, source.entity)
         }
 
