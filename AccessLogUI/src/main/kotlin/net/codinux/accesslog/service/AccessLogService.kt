@@ -1,6 +1,8 @@
 package net.codinux.accesslog.service
 
 import io.quarkus.runtime.ShutdownEvent
+import io.quarkus.runtime.Startup
+import jakarta.annotation.PostConstruct
 import jakarta.enterprise.event.Observes
 import jakarta.inject.Singleton
 import jakarta.transaction.Transactional
@@ -23,6 +25,7 @@ import net.dankito.datetime.toKmpInstant
 import java.time.Instant
 import java.util.concurrent.CopyOnWriteArrayList
 
+@Startup
 @Singleton
 class AccessLogService(
     private val ipService: IpService,
@@ -40,6 +43,11 @@ class AccessLogService(
 
     private val log by logger()
 
+
+    @PostConstruct
+    fun init() {
+        readNewAccessLogsOfAllSources()
+    }
 
     internal fun onStop(@Observes event: ShutdownEvent) {
         continuouslyRetrievingSources.forEach {
