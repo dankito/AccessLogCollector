@@ -29,7 +29,7 @@ import java.util.concurrent.CopyOnWriteArrayList
 @Startup
 @Singleton
 class AccessLogService(
-    private val ipService: IpService,
+    private val geoIpService: GeoIpService,
     private val sourceService: AccessLogSourceService,
     private val repository: AccessLogEntryRepository,
     private val filterParser: AccessLogFilterParser,
@@ -116,7 +116,7 @@ class AccessLogService(
 
     internal fun saveRetrievedDataAndNotifyListener(source: AccessLogSourceWithEntity, result: GetAccessLogEntriesResult) {
         val accessLogs = result.accessLogEntries.map {
-            val geoInformation = ipService.getGeoInformation(it.clientIpOrDomain)
+            val geoInformation = geoIpService.getGeoInformation(it.clientIpOrDomain)
             mapper.mapAccessLogEntry(it, geoInformation, source.entity)
         }
 

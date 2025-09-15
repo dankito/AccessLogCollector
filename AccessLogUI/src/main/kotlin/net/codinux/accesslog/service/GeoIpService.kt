@@ -15,7 +15,7 @@ import kotlin.io.path.name
 import kotlin.io.path.outputStream
 
 @Singleton
-class IpService {
+class GeoIpService {
 
     private val extractionDir by lazy { Files.createTempDirectory("GeoIpDatabases") }
 
@@ -72,11 +72,11 @@ class IpService {
 
 
     private fun getResourcePath(resourceFile: String): Path {
-        val url = IpService::class.java.classLoader.getResource(resourceFile)!!
+        val url = GeoIpService::class.java.classLoader.getResource(resourceFile)!!
 
         return if (url.protocol == "jar" || url.protocol == "resource") {
             val destination = extractionDir.resolve(Path(resourceFile).name)
-            IpService::class.java.classLoader.getResourceAsStream(resourceFile)!!.use { inputStream ->
+            GeoIpService::class.java.classLoader.getResourceAsStream(resourceFile)!!.use { inputStream ->
                 destination.outputStream().use {
                     inputStream.copyTo(it)
                 }
