@@ -1,7 +1,11 @@
 package net.codinux.accesslog.config
 
 import io.quarkus.runtime.annotations.RegisterForReflection
+import jakarta.enterprise.inject.Produces
 import jakarta.inject.Singleton
+import net.dankito.web.client.JavaHttpClientWebClient
+//import net.dankito.web.client.KtorWebClient
+import net.dankito.web.client.WebClient
 
 @Singleton
 @RegisterForReflection(registerFullHierarchy = true, classNames = [
@@ -13,4 +17,11 @@ import jakarta.inject.Singleton
     "com.maxmind.geoip2.model.CountryResponse", "com.maxmind.geoip2.model.CityResponse", "com.maxmind.geoip2.model.AsnResponse",
     "com.maxmind.db.Metadata",
 ])
-class QuarkusConfig
+class QuarkusConfig {
+
+    @Produces
+    fun webClient(): WebClient =
+        JavaHttpClientWebClient()
+        // KtorWebClient(enableWebSocket = true)
+
+}

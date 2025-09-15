@@ -23,6 +23,7 @@ kotlin {
 val quarkusVersion: String by project
 
 val geoIpDatabaseVersion: String by project
+val webClientVersion: String by project
 
 val klfVersion: String by project
 val logFormatterVersion: String by project
@@ -53,6 +54,9 @@ dependencies {
 
     implementation("net.codinux.geoip:iplocate-local-geoip-database:$geoIpDatabaseVersion")
     implementation("net.codinux.geoip:geolite2-local-geoip-database:$geoIpDatabaseVersion")
+    
+//    implementation("net.dankito.web:ktor-web-client:$webClientVersion")
+    implementation("net.dankito.web:java-http-client-web-client:$webClientVersion")
 
     implementation("net.codinux.log:klf-graal:$klfVersion")
     implementation("net.codinux.log:quarkus-log-formatter:$logFormatterVersion")

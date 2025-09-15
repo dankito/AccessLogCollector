@@ -19,6 +19,7 @@ import net.dankito.accesslog.source.AccessLogSource
 import net.dankito.accesslog.source.loki.LokiAccessLogSource
 import net.dankito.accesslog.source.loki.LokiSourceConfig
 import net.dankito.datetime.toJavaInstant
+import net.dankito.web.client.WebClient
 import net.dankito.web.client.auth.BasicAuthAuthentication
 
 @Singleton
@@ -98,14 +99,14 @@ class AccessLogEntryMapper {
     }
 
 
-    fun mapSource(source: AccessLogSourceEntity): AccessLogSource = when (source.type) {
+    fun mapSource(source: AccessLogSourceEntity, webClient: WebClient): AccessLogSource = when (source.type) {
         AccessLogSourceType.Loki -> LokiAccessLogSource(LokiSourceConfig(
             source.name, source.sourceUrl, source.filter!!,
             source.accessLogFormat, source.isInCriLogFormat, source.containsKlogLogLines,
             mapSourceAuthentication(source),
             source.lokiTenantId,
             source.fromTime, source.toTime,
-        ))
+        ), webClient)
     }
 
     private fun mapSourceAuthentication(source: AccessLogSourceEntity): BasicAuthAuthentication? =

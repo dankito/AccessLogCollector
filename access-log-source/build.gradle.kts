@@ -23,7 +23,6 @@ dependencies {
     implementation("net.codinux.log.loki:loki-client:$lokiClientVersion")
 
     api("net.dankito.web:web-client-api:$webClientVersion")
-    implementation("net.dankito.web:java-http-client-web-client:$webClientVersion")
     api("net.dankito.datetime:kmp-datetime:$kmpDateTimeVersion")
 
     implementation("net.codinux.log:klf:$klfVersion")
@@ -32,6 +31,8 @@ dependencies {
     testImplementation(kotlin("test"))
 
     testImplementation("com.willowtreeapps.assertk:assertk:$assertKVersion")
+
+    testImplementation("net.dankito.web:java-http-client-web-client:$webClientVersion")
 }
 
 

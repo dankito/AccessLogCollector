@@ -12,6 +12,7 @@ import net.dankito.accesslog.model.ParseLogLineResultErrorType
 import net.dankito.accesslog.test.TestInstances
 import net.dankito.datetime.Instant
 import net.dankito.datetime.LocalDate
+import net.dankito.web.client.JavaHttpClientWebClient
 import kotlin.concurrent.atomics.ExperimentalAtomicApi
 import kotlin.test.Ignore
 import kotlin.test.Test
@@ -19,7 +20,7 @@ import kotlin.test.Test
 @OptIn(ExperimentalAtomicApi::class)
 class LokiAccessLogSourceTest {
 
-    private val underTest = object : LokiAccessLogSource(TestInstances.lokiSourceConfig) {
+    private val underTest = object : LokiAccessLogSource(TestInstances.lokiSourceConfig, JavaHttpClientWebClient()) {
         public override fun parseAccessLog(timestamp: Instant, message: String, context: LokiGetAccessLogContext): ParseLogLineResult {
             return super.parseAccessLog(timestamp, message, context)
         }

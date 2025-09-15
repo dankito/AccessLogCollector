@@ -15,12 +15,12 @@ import net.dankito.accesslog.source.AccessLogSourceWithContinuousRetrieval
 import net.dankito.accesslog.source.ContinuouslyRetrievingSource
 import net.dankito.accesslog.source.parser.*
 import net.dankito.datetime.Instant
-import net.dankito.web.client.JavaHttpClientWebClient
 import net.dankito.web.client.WebClient
 import net.dankito.web.client.WebClientResult
 
 open class LokiAccessLogSource(
     protected val config: LokiSourceConfig,
+    webClient: WebClient,
     protected val criLogFormatParser: CriLogFormatParser = CriLogFormatParser.Default,
     protected val klogLogFormatParser: KlogLogFormatParser = KlogLogFormatParser.Default,
 ) : AccessLogSourceWithContinuousRetrieval {
@@ -30,8 +30,6 @@ open class LokiAccessLogSource(
         AccessLogFormat.CombinedLogFormat -> CombinedLogFormatParser.Default
         AccessLogFormat.NginxIngressDefaultAccessLogFormat -> NginxIngressDefaultAccessLogFormatParser.Default
     }
-
-    protected val webClient = JavaHttpClientWebClient()
 
     protected val client: LokiClient = createClient(config, webClient)
 

@@ -22,6 +22,7 @@ import net.dankito.accesslog.model.GetAccessLogOptions
 import net.dankito.accesslog.source.AccessLogSourceWithContinuousRetrieval
 import net.dankito.accesslog.source.ContinuouslyRetrievingSource
 import net.dankito.datetime.toKmpInstant
+import net.dankito.web.client.WebClient
 import java.time.Instant
 import java.util.concurrent.CopyOnWriteArrayList
 
@@ -33,6 +34,7 @@ class AccessLogService(
     private val repository: AccessLogEntryRepository,
     private val filterParser: AccessLogFilterParser,
     private val mapper: AccessLogEntryMapper,
+    private val webClient: WebClient,
 ) {
 
     private val continuouslyRetrievingSources = CopyOnWriteArrayList<ContinuouslyRetrievingSource>()
@@ -135,7 +137,7 @@ class AccessLogService(
         val sources = sourceService.getSources()
 
         return sources.map {
-            AccessLogSourceWithEntity(it.name, mapper.mapSource(it), it)
+            AccessLogSourceWithEntity(it.name, mapper.mapSource(it, webClient), it)
         }
     }
 
