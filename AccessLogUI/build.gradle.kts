@@ -96,6 +96,6 @@ val buildWebAppTask = tasks.register<NpxTask>("buildWebApp") {
     args.addAll("run", "buildQuarkusDist")
 }
 
-tasks.named("quarkusBuild") {
+tasks.named("processResources") {
     dependsOn(buildWebAppTask)
 }
